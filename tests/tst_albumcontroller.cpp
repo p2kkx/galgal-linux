@@ -138,6 +138,29 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(nc.exists("/galgal-collections/Renamed.galgal.json"), 8000);
         QTRY_COMPARE_WITH_TIMEOUT(c.syncState(), int(AlbumController::SyncIdle), 8000);
     }
+    void exportRunsInBackgroundAndReports()
+    {
+        AlbumController c(nullptr);
+        const qint64 album = c.createAlbum("Export me");
+        AlbumRepository().addMedia(album, {localPicture("e1.jpg"), localPicture("e2.jpg")});
+        QSignalSpy done(&c, &AlbumController::exportFinished);
+        QSignalSpy progress(&c, &AlbumController::exportProgress);
+        c.exportToFolder(album, work.filePath("exports"));
+        QVERIFY(c.exporting());
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 8000);
+        QVERIFY(!c.exporting());
+        QVERIFY(done[0][0].toBool());
+        QVERIFY(QFile::exists(work.filePath("exports/Export me/e1.jpg")));
+        QVERIFY(progress.size() >= 1);
+        c.exportToZip(album, work.filePath("exports/export.zip"));
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 2, 8000);
+        QVERIFY(done[1][0].toBool());
+        QVERIFY(QFileInfo(work.filePath("exports/export.zip")).size() > 100);
+        // nothing to export from an unknown album: reported, not crashed
+        c.exportToZip(424242, work.filePath("exports/none.zip"));
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 3, 8000);
+        QVERIFY(!done[2][0].toBool());
+    }
     void withoutAccountAlbumsStayLocal()
     {
         AlbumController c(nullptr);

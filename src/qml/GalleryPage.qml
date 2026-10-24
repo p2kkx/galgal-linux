@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
@@ -143,6 +144,38 @@ Kirigami.Page {
             onTriggered: { addToAlbum.ids = model.selectedIds(); addToAlbum.open(); }
         },
         Kirigami.Action {
+            text: i18n("Rename album…")
+            icon.name: "edit-rename"
+            visible: page.albumId > 0
+            onTriggered: { albumRenameField.text = page.albumName; albumRenameDialog.open(); }
+        },
+        Kirigami.Action {
+            text: i18n("Export")
+            icon.name: "document-export"
+            visible: page.albumId > 0
+            enabled: !AlbumController.exporting
+            Kirigami.Action {
+                text: i18n("As folder…")
+                onTriggered: exportFolderDialog.open()
+            }
+            Kirigami.Action {
+                text: i18n("As ZIP file…")
+                onTriggered: exportZipDialog.open()
+            }
+        },
+        Kirigami.Action {
+            text: i18n("Cancel export")
+            icon.name: "dialog-cancel"
+            visible: AlbumController.exporting
+            onTriggered: AlbumController.cancelExport()
+        },
+        Kirigami.Action {
+            text: i18n("Delete album…")
+            icon.name: "edit-delete"
+            visible: page.albumId > 0
+            onTriggered: albumDeleteDialog.open()
+        },
+        Kirigami.Action {
             text: i18n("Remove from album")
             icon.name: "list-remove"
             visible: page.albumId > 0 && model.selectedCount > 0
@@ -243,6 +276,50 @@ Kirigami.Page {
 
     AddToAlbumDialog {
         id: addToAlbum
+    }
+
+    Kirigami.PromptDialog {
+        id: albumRenameDialog
+        title: i18n("Rename album")
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        onAccepted: { AlbumController.renameAlbum(page.albumId, albumRenameField.text); page.albumName = albumRenameField.text; }
+        onOpened: albumRenameField.forceActiveFocus()
+        QQC2.TextField {
+            id: albumRenameField
+            onAccepted: albumRenameDialog.accept()
+        }
+    }
+    Kirigami.PromptDialog {
+        id: albumDeleteDialog
+        title: i18n("Delete album?")
+        subtitle: i18n("“%1” is removed on all devices. The pictures stay unless you also delete them.", page.albumName)
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: [
+            Kirigami.Action {
+                text: i18n("Delete album only")
+                icon.name: "edit-delete"
+                onTriggered: { AlbumController.deleteAlbum(page.albumId, false); albumDeleteDialog.close(); applicationWindow().pageStack.pop(); }
+            },
+            Kirigami.Action {
+                text: i18n("Delete album and pictures")
+                icon.name: "edit-delete"
+                onTriggered: { AlbumController.deleteAlbum(page.albumId, true); albumDeleteDialog.close(); applicationWindow().pageStack.pop(); }
+            }
+        ]
+    }
+    FolderDialog {
+        id: exportFolderDialog
+        title: i18n("Export album into a folder")
+        onAccepted: AlbumController.exportToFolder(page.albumId, decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, "")))
+    }
+    FileDialog {
+        id: exportZipDialog
+        title: i18n("Export album as ZIP file")
+        fileMode: FileDialog.SaveFile
+        nameFilters: [i18n("ZIP files (*.zip)")]
+        defaultSuffix: "zip"
+        currentFile: "file://" + page.albumName + ".zip"
+        onAccepted: AlbumController.exportToZip(page.albumId, decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")))
     }
 
     CloudDeleteDialog {

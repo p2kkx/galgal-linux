@@ -211,9 +211,9 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Produces:** `class AlbumExporter { AlbumExporter(AlbumRepository&, CloudThumbnails*/WebDavClient*); struct Result { int exported=0, skipped=0, failed=0; QString path; }; Result toFolder(qint64 albumId, const QString &targetDir, std::function<bool(int,int)> progress); /* Unterordner = Albumname (bereinigt) */ Result toZip(qint64 albumId, const QString &zipPath, std::function<bool(int,int)> progress); /* gespeichert, nicht komprimiert („stored") */ };` Cloud-Elemente werden temporär geladen und danach entfernt; nicht verfügbare Einträge zählen als `skipped`; Abbruch über `progress` lässt keine halbe ZIP-Datei zurück; Namenskollisionen → Suffix.
 
-- [ ] **Step 1: Tests** – `folderExportCopiesLocalAndCloud`; `zipIsStoredAndReadable` (ZIP wird mit `unzip -t` bzw. einem eigenen Mini-Leser geprüft, Methode 0); `cancelRemovesPartialZip`; `unavailableItemsAreSkipped`; `oddAlbumNames`.
-- [ ] **Step 2–4:** FAIL → implementieren (ZIP-Schreiber selbst, Methode „stored", CRC32) → PASS.
-- [ ] **Step 5:** Commit `Albums: export as folder or ZIP`.
+- [x] **Step 1: Tests** – `folderExportCopiesLocalAndCloud`; `zipIsStoredAndReadable` (ZIP wird mit `unzip -t` bzw. einem eigenen Mini-Leser geprüft, Methode 0); `cancelRemovesPartialZip`; `unavailableItemsAreSkipped`; `oddAlbumNames`.
+- [x] **Step 2–4:** (Abweichungen: Ergebnis hat `cancelled`/`error`; ZIP-Einträge liegen unter `<Albumname>/`; ein Abbruch des Ordner-Exports lässt das bereits Kopierte stehen (normaler Ordner); `AlbumController.exportToFolder/exportToZip/cancelExport` mit Fortschrittssignalen, Menüpunkte in der Album-Galerie; Test prüft die ZIP zusätzlich mit `unzip -t`) FAIL → implementieren (ZIP-Schreiber selbst, Methode „stored", CRC32) → PASS.
+- [x] **Step 5:** Commit `Albums: export as folder or ZIP`.
 
 ### Task 15: Abschluss Meilenstein 3
 

@@ -208,6 +208,7 @@ Kirigami.ApplicationWindow {
             }
         }
         function onMessage(text) { root.showPassiveNotification(text); }
+        function onExportFinished(ok, text) { root.showPassiveNotification(text, "long"); }
     }
 
     Component {

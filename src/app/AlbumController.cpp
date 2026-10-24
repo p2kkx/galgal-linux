@@ -2,8 +2,10 @@
 
 #include <KLocalizedString>
 #include <QFutureWatcher>
+#include <QStandardPaths>
 #include <QtConcurrent>
 
+#include "AlbumExporter.h"
 #include "AlbumUploader.h"
 #include "CollectionSync.h"
 #include "MediaRepository.h"
@@ -215,6 +217,61 @@ QList<qint64> AlbumController::albumIds() const
         out << a.id;
     }
     return out;
+}
+
+void AlbumController::exportToFolder(qint64 albumId, const QString &targetDir)
+{
+    runExport(albumId, targetDir, false);
+}
+
+void AlbumController::exportToZip(qint64 albumId, const QString &zipPath)
+{
+    runExport(albumId, zipPath, true);
+}
+
+void AlbumController::runExport(qint64 albumId, const QString &target, bool zip)
+{
+    if (m_exporting) {
+        Q_EMIT message(i18n("An export is already running."));
+        return;
+    }
+    m_exporting = true;
+    m_cancelExport = false;
+    Q_EMIT exportingChanged();
+    auto *watcher = new QFutureWatcher<AlbumExporter::Result>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher] {
+        const auto r = watcher->result();
+        watcher->deleteLater();
+        m_exporting = false;
+        Q_EMIT exportingChanged();
+        if (r.cancelled) {
+            Q_EMIT exportFinished(false, i18n("The export was cancelled."));
+        } else if (!r.error.isEmpty() || (r.exported == 0 && r.path.isEmpty())) {
+            Q_EMIT exportFinished(false, r.error.isEmpty() ? i18n("Nothing to export.") : r.error);
+        } else {
+            QString text = i18np("Exported %1 picture to %2", "Exported %1 pictures to %2", r.exported, r.path);
+            if (r.skipped + r.failed > 0) {
+                text += QLatin1Char(' ') + i18n("(%1 not available or failed)", r.skipped + r.failed);
+            }
+            Q_EMIT exportFinished(true, text);
+        }
+    });
+    NextcloudController *nextcloud = m_nextcloud;
+    watcher->setFuture(QtConcurrent::run([this, albumId, target, zip, nextcloud] {
+        AlbumRepository albums;
+        // cloud pictures are fetched through the account's client; the cache lives under the system temp directory
+        std::unique_ptr<CloudThumbnails> cloud;
+        if (nextcloud && nextcloud->account().isValid()) {
+            cloud = std::make_unique<CloudThumbnails>(QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/galgal-export"),
+                                                       QString(), [nextcloud] { return nextcloud->makeClient(); });
+        }
+        AlbumExporter exporter(albums, cloud.get());
+        const auto progress = [this](int done, int total) {
+            QMetaObject::invokeMethod(this, [this, done, total] { Q_EMIT exportProgress(done, total); }, Qt::QueuedConnection);
+            return !m_cancelExport.load();
+        };
+        return zip ? exporter.toZip(albumId, target, progress) : exporter.toFolder(albumId, target, progress);
+    }));
 }
 
 void AlbumController::syncNow()

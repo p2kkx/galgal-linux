@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
+#include <atomic>
 
 #include "AlbumRepository.h"
 
@@ -16,6 +17,7 @@ class AlbumController : public QObject
     Q_PROPERTY(qint64 lastUsedAlbum READ lastUsedAlbum NOTIFY albumsChanged)
     Q_PROPERTY(int syncState READ syncState NOTIFY syncStateChanged)
     Q_PROPERTY(QString syncStatus READ syncStatus NOTIFY syncStateChanged)
+    Q_PROPERTY(bool exporting READ exporting NOTIFY exportingChanged)
     Q_PROPERTY(QString collectionsFolder READ collectionsFolder WRITE setCollectionsFolder NOTIFY folderSettingsChanged)
     Q_PROPERTY(QString uploadsFolder READ uploadsFolder WRITE setUploadsFolder NOTIFY folderSettingsChanged)
 
@@ -33,6 +35,7 @@ public:
     void setCollectionsFolder(const QString &folder);
     QString uploadsFolder() const { return m_uploads; }
     void setUploadsFolder(const QString &folder);
+    bool exporting() const { return m_exporting; }
     void setSyncDelayMs(int ms) { m_debounce.setInterval(ms); } // tests
 
     Q_INVOKABLE qint64 createAlbum(const QString &name); // 0 for an empty name
@@ -48,6 +51,9 @@ public:
     Q_INVOKABLE QString albumName(qint64 albumId) const;
     Q_INVOKABLE QStringList albumModelNames() const;
     Q_INVOKABLE QList<qint64> albumIds() const; // same order as albumModelNames()
+    Q_INVOKABLE void exportToFolder(qint64 albumId, const QString &targetDir);
+    Q_INVOKABLE void exportToZip(qint64 albumId, const QString &zipPath);
+    Q_INVOKABLE void cancelExport() { m_cancelExport = true; }
     Q_INVOKABLE void syncNow();
 
 Q_SIGNALS:
@@ -55,6 +61,9 @@ Q_SIGNALS:
     void syncStateChanged();
     void folderSettingsChanged();
     void syncFinished();
+    void exportingChanged();
+    void exportProgress(int done, int total);
+    void exportFinished(bool ok, const QString &message);
     void localOnlyDecisionNeeded(qint64 albumId, const QList<qint64> &mediaIds);
     void deleteFilesRequested(const QList<qint64> &mediaIds);
     void message(const QString &text);
@@ -63,6 +72,7 @@ Q_SIGNALS:
 private:
     void scheduleSync();
     void runSync();
+    void runExport(qint64 albumId, const QString &target, bool zip);
     void setState(SyncState state, const QString &detail = {});
 
     NextcloudController *m_nextcloud;
@@ -72,4 +82,6 @@ private:
     QString m_collections = QStringLiteral("galgal-collections");
     QString m_uploads = QStringLiteral("galgal-uploads");
     bool m_running = false, m_again = false;
+    bool m_exporting = false;
+    std::atomic_bool m_cancelExport{false};
 };
