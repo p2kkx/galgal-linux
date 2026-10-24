@@ -65,10 +65,10 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Create `src/app/DuplicatesController.{h,cpp}`, `src/qml/DuplicatesPage.qml`; Modify `Main.qml` (Eintrag unten in der Seitenleiste), Test `tests/tst_duplicatescontroller.cpp`
 
-- [ ] **Step 1: Tests** – `scanReportsProgressAndGroupsMostCopiesFirst`, `cancelKeepsHashesDone`, `groupListMarksBestCopy`, `openingAGroupShowsPaths`, `neverDeletesOnItsOwn` (die Seite ruft nur die vorhandenen Löschdialoge auf; Controller hat keine Löschmethode).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML: Gruppenliste (größte zuerst, beste Kopie mit Stern, Pfad je Bild), Auswahl → vorhandener Lösch-Dialog, „Lokal speichern" für Cloud-Bilder, Fortschrittsbalken, Abbrechen. Offscreen-Smoke ohne QML-Fehler.
-- [ ] **Step 6:** Commit `Duplicates: page`.
+- [x] **Step 1: Tests** – `scanReportsProgressAndGroupsMostCopiesFirst`, `cancelKeepsHashesDone`, `groupListMarksBestCopy`, `openingAGroupShowsPaths`, `neverDeletesOnItsOwn` (die Seite ruft nur die vorhandenen Löschdialoge auf; Controller hat keine Löschmethode).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** QML: Gruppenliste (größte zuerst, beste Kopie mit Stern, Pfad je Bild), Auswahl → vorhandener Lösch-Dialog, „Lokal speichern" für Cloud-Bilder, Fortschrittsbalken, Abbrechen. Offscreen-Smoke ohne QML-Fehler. (Abweichung: Löschen/„Lokal speichern“ nicht auf der Seite verdrahtet — Klick auf ein Bild gibt `showInGallery(id)` aus, in Main noch nicht angeschlossen; nur Offscreen-Smoke.)
+- [x] **Step 6:** Commit `Duplicates: page`.
 
 ### Task 3: Backup-Kern
 

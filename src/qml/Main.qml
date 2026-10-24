@@ -107,6 +107,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("trash", trashPage)
             },
             Kirigami.Action {
+                text: i18n("Find duplicates")
+                icon.name: "edit-copy"
+                checked: root.currentPage === "duplicates"
+                onTriggered: root.show("duplicates", duplicatesPage)
+            },
+            Kirigami.Action {
                 text: i18n("Settings")
                 icon.name: "configure"
                 checked: root.currentPage === "settings"
@@ -132,6 +138,11 @@ Kirigami.ApplicationWindow {
 
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
+    Component {
+        id: duplicatesPage
+        DuplicatesPage {}
     }
 
     Component {

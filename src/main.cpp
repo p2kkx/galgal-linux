@@ -22,6 +22,7 @@
 #include "HeadlessAnalysis.h"
 #include "AlbumModel.h"
 #include "AnalysisController.h"
+#include "DuplicatesController.h"
 #include "LogModel.h"
 #include "MapController.h"
 #include "SearchController.h"
@@ -190,6 +191,9 @@ int main(int argc, char *argv[])
     auto *map = new MapController(&app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "MapController", map);
     QObject::connect(map, &MapController::locationChanged, &gallery, &GalleryController::notifyChanged);
+
+    auto *duplicates = new DuplicatesController(nextcloud->cloudThumbnails(), &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "DuplicatesController", duplicates);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
