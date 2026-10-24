@@ -134,7 +134,7 @@ QHash<QString, MediaRecord> MediaRepository::byFolderPrefix(const QString &prefi
     return out;
 }
 
-QList<MediaRecord> MediaRepository::list(SortMode mode, const MediaFilter &filter) const
+QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *binds)
 {
     QStringList where;
     if (filter.favoritesOnly) {
@@ -143,19 +143,29 @@ QList<MediaRecord> MediaRepository::list(SortMode mode, const MediaFilter &filte
     if (!filter.tag.isEmpty()) {
         where << QStringLiteral("EXISTS (SELECT 1 FROM media_tags mt JOIN tags t ON t.id = mt.tag_id"
                                 " WHERE mt.media_id = media.id AND t.name = :tag AND (mt.source = 0 OR mt.confidence >= :minConfidence))");
+        binds->insert(QStringLiteral(":tag"), filter.tag);
+        binds->insert(QStringLiteral(":minConfidence"), filter.minConfidence);
     }
     if (!filter.folder.isEmpty()) {
         where << QStringLiteral("(folder = :folder OR substr(folder, 1, length(:folder) + 1) = :folder || '/')");
+        binds->insert(QStringLiteral(":folder"), filter.folder);
     }
+    for (int i = 0; i < filter.excludedFolders.size(); ++i) {
+        const QString name = QStringLiteral(":ex%1").arg(i);
+        where << QStringLiteral("NOT (folder = %1 OR substr(folder, 1, length(%1) + 1) = %1 || '/')").arg(name);
+        binds->insert(name, filter.excludedFolders[i]);
+    }
+    return where.isEmpty() ? QString() : QStringLiteral("WHERE ") + where.join(QStringLiteral(" AND "));
+}
+
+QList<MediaRecord> MediaRepository::list(SortMode mode, const MediaFilter &filter) const
+{
+    QVariantMap binds;
+    const QString where = whereClause(filter, &binds);
     QSqlQuery q(Database::connection());
-    q.prepare(QStringLiteral("SELECT %1 FROM media %2 ORDER BY %3")
-                  .arg(columns, where.isEmpty() ? QString() : QStringLiteral("WHERE ") + where.join(QStringLiteral(" AND ")), orderBy(mode)));
-    if (!filter.tag.isEmpty()) {
-        q.bindValue(QStringLiteral(":tag"), filter.tag);
-        q.bindValue(QStringLiteral(":minConfidence"), filter.minConfidence);
-    }
-    if (!filter.folder.isEmpty()) {
-        q.bindValue(QStringLiteral(":folder"), filter.folder);
+    q.prepare(QStringLiteral("SELECT %1 FROM media %2 ORDER BY %3").arg(columns, where, orderBy(mode)));
+    for (auto it = binds.cbegin(); it != binds.cend(); ++it) {
+        q.bindValue(it.key(), it.value());
     }
     QList<MediaRecord> out;
     if (q.exec()) {

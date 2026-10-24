@@ -136,6 +136,33 @@ void MediaGridModel::setMinConfidence(double value)
     }
 }
 
+void MediaGridModel::setExcludedFolders(const QStringList &folders)
+{
+    if (folders != m_filter.excludedFolders) {
+        m_filter.excludedFolders = folders;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
+void MediaGridModel::revealMedia(qint64 id)
+{
+    for (int i = 0; i < m_records.size(); ++i) {
+        if (m_records[i].id != id) {
+            continue;
+        }
+        for (int s = 0; s < m_sections.size(); ++s) {
+            if (i >= m_sections[s].firstIndex && i < m_sections[s].firstIndex + m_sections[s].count) {
+                if (isSectionCollapsed(s)) {
+                    toggleSection(s);
+                }
+                return;
+            }
+        }
+        return;
+    }
+}
+
 void MediaGridModel::setFolder(const QString &folder)
 {
     if (folder != m_filter.folder) {

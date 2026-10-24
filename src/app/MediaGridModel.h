@@ -16,6 +16,7 @@ class MediaGridModel : public QAbstractListModel
     Q_PROPERTY(bool favoritesOnly READ favoritesOnly WRITE setFavoritesOnly NOTIFY favoritesOnlyChanged)
     Q_PROPERTY(QString tag READ tag WRITE setTag NOTIFY filterChanged)
     Q_PROPERTY(double minConfidence READ minConfidence WRITE setMinConfidence NOTIFY filterChanged)
+    Q_PROPERTY(QStringList excludedFolders READ excludedFolders WRITE setExcludedFolders NOTIFY filterChanged)
     Q_PROPERTY(QString folder READ folder WRITE setFolder NOTIFY filterChanged)
     Q_PROPERTY(QVariantList jumpMarks READ jumpMarks NOTIFY jumpMarksChanged)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
@@ -54,6 +55,8 @@ public:
     void setTag(const QString &tag);
     double minConfidence() const { return m_filter.minConfidence; }
     void setMinConfidence(double value);
+    QStringList excludedFolders() const { return m_filter.excludedFolders; }
+    void setExcludedFolders(const QStringList &folders);
     QString folder() const { return m_filter.folder; }
     void setFolder(const QString &folder);
     QVariantList jumpMarks() const { return m_jumpMarks; }
@@ -62,6 +65,8 @@ public:
 
     Q_INVOKABLE void reload();
     Q_INVOKABLE void toggleSection(int sectionIndex);
+    // Opens the section that holds the medium if it is collapsed.
+    Q_INVOKABLE void revealMedia(qint64 id);
     Q_INVOKABLE int rowForSection(int sectionIndex) const;
     int sectionTotal() const { return m_sections.size(); }
     QString sectionLabel(int s) const { return m_sections.value(s).label; }

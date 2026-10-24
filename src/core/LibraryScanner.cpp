@@ -227,6 +227,17 @@ struct Walker {
         }
     }
 
+    // hidden, not deleted: favourites and tags must survive an exclusion
+    bool underExcluded(const QString &path) const
+    {
+        for (const QString &ex : options.excludedFolders) {
+            if (isInside(path, QDir::cleanPath(ex))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     bool underUnreadable(const QString &path) const
     {
         for (const QString &d : unreadableDirs) {
@@ -260,7 +271,7 @@ ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions
         }
         QStringList gone;
         for (auto it = w.known.cbegin(); it != w.known.cend(); ++it) {
-            if (!w.seen.contains(it.key()) && !w.underUnreadable(it.key())) {
+            if (!w.seen.contains(it.key()) && !w.underUnreadable(it.key()) && !w.underExcluded(it.key())) {
                 gone.append(it.key());
             }
         }

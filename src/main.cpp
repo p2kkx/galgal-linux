@@ -16,6 +16,8 @@
 #include "Database.h"
 #include "EditorController.h"
 #include "EditorImageProvider.h"
+#include "FolderRepository.h"
+#include "FolderTreeModel.h"
 #include "GalleryController.h"
 #include "GridRowsModel.h"
 #include "MediaGridModel.h"
@@ -65,6 +67,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    qmlRegisterType<FolderTreeModel>("org.galgal.linux", 1, 0, "FolderTreeModel");
     qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
     qmlRegisterType<ViewerController>("org.galgal.linux", 1, 0, "ViewerController");
     auto *galleryPtr = new GalleryController(&app); // destroyed after the QML engine
@@ -74,6 +77,7 @@ int main(int argc, char *argv[])
         ScanOptions options;
         options.roots = Settings::libraryFolders();
         options.hideHidden = Settings::hideHiddenFolders();
+        options.excludedFolders = Settings::excludedFolders();
         gallery.configure(options);
     };
     auto *tagController = new TagController(&app);
@@ -85,6 +89,18 @@ int main(int argc, char *argv[])
     configureGallery();
     tagController->setQueueState(gallery.writeQueue()->pendingCount(), gallery.writeQueue()->parkedCount());
     QObject::connect(Settings::self(), &Settings::libraryFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
+    QObject::connect(Settings::self(), &Settings::excludedFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
+    // camera folder: until the user picks one, the folder named DCIM/Camera with the most media
+    const auto guessCameraFolder = [] {
+        if (Settings::cameraFolder().isEmpty()) {
+            const QString guess = FolderRepository().guessCameraFolder();
+            if (!guess.isEmpty()) {
+                Settings::setCameraFolder(guess);
+            }
+        }
+    };
+    guessCameraFolder();
+    QObject::connect(&gallery, &GalleryController::libraryChanged, &app, guessCameraFolder);
     QObject::connect(Settings::self(), &Settings::hideHiddenFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     gallery.rescan();
 

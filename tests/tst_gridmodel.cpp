@@ -137,6 +137,26 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
     }
 
+    void excludedFoldersHideAndRevealMediaExpandsSection()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        const qint64 oldest = m.mediaIdAt(m.rowCount() - 1); // d.jpg, 400 days ago, last section
+        const int lastSection = m.sectionTotal() - 1;
+        m.toggleSection(lastSection);
+        QCOMPARE(m.rowForMedia(oldest), -1);
+        m.revealMedia(oldest);
+        QVERIFY(m.rowForMedia(oldest) >= 0);
+        m.revealMedia(oldest); // already open: stays open
+        QVERIFY(m.rowForMedia(oldest) >= 0);
+        m.revealMedia(424242); // unknown id: harmless
+        m.setExcludedFolders({"/lib"});
+        QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 0, 5000);
+        m.setExcludedFolders({"/lib/other"});
+        QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
+    }
+
     void favoritesOnlyAndSortChange()
     {
         fill();

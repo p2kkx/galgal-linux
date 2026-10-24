@@ -27,6 +27,10 @@ ListView {
         columns: list.columns
     }
 
+    function scrollToGridRow(gridRow: int): void {
+        list.positionViewAtIndex(rows.layoutRowForGridRow(gridRow), ListView.Contain);
+    }
+
     function tileClicked(gridRow: int, modifiers: int): void {
         const multi = modifiers & (Qt.ControlModifier | Qt.ShiftModifier);
         if (multi) {

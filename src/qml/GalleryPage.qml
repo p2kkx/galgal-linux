@@ -25,6 +25,7 @@ Kirigami.Page {
         tag: page.tag
         minConfidence: page.minConfidence
         folder: page.folder
+        excludedFolders: Settings.excludedFolders
         Component.onCompleted: reload()
     }
 
@@ -66,6 +67,37 @@ Kirigami.Page {
     Connections {
         target: GalleryController
         function onLibraryChanged() { model.reload(); }
+    }
+
+    // Shows the medium in the unfiltered gallery: clears filters, opens its section, scrolls to it and selects it.
+    property double pendingShow: 0
+    function showMedia(id: double): void {
+        const filtered = tag !== "" || folder !== "";
+        pendingShow = id;
+        tag = "";
+        folder = "";
+        if (!filtered) {
+            finishShow();
+        } // otherwise the model reloads first and onReloaded continues
+    }
+    function finishShow(): void {
+        const id = pendingShow;
+        pendingShow = 0;
+        if (id === 0) {
+            return;
+        }
+        model.revealMedia(id);
+        Qt.callLater(() => {
+            const row = model.rowForMedia(id);
+            if (row >= 0) {
+                grid.scrollToGridRow(row);
+                model.selectIds([id], false);
+            }
+        });
+    }
+    Connections {
+        target: model
+        function onReloaded() { if (page.pendingShow !== 0) page.finishShow(); }
     }
 
     function setSort(mode: int): void {

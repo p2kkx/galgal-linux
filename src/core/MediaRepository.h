@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QList>
 #include <QString>
+#include <QVariantMap>
 #include <optional>
 
 #include "MediaTypes.h"
@@ -42,6 +43,8 @@ public:
     QStringList allFolders() const;
     int removeFolderTree(const QString &folder); // rows in `folder` and below, returns how many
     QHash<QString, MediaRecord> byFolderPrefix(const QString &prefix) const;
+    // "WHERE …" (or empty) for `filter` on table `media`, with its named bind values added to `binds`.
+    static QString whereClause(const MediaFilter &filter, QVariantMap *binds);
     QList<MediaRecord> list(SortMode mode, const MediaFilter &filter) const;
     QList<MediaRecord> list(SortMode mode, bool favoritesOnly) const;
     std::optional<MediaRecord> get(qint64 id) const;
