@@ -26,6 +26,7 @@ add_library(galgalapp STATIC
     app/GridRowsModel.cpp
     app/ViewerController.cpp
     app/TrashModel.cpp
+    app/TagController.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
@@ -50,6 +51,7 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/DeleteDialog.qml
     qml/TrashPage.qml
     qml/ZoomableImage.qml
+    qml/TagChips.qml
     qml/DetailsPanel.qml
     qml/ExpandableSection.qml
 )

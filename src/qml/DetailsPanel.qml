@@ -10,6 +10,12 @@ QQC2.ScrollView {
 
     property var info: ({})
     property bool showAll: false
+    property double mediaId: 0
+
+    function focusTags(): void {
+        tagsSection.expanded = true;
+        tagChips.focusInput();
+    }
 
     implicitWidth: Kirigami.Units.gridUnit * 20
     contentWidth: availableWidth
@@ -42,6 +48,20 @@ QQC2.ScrollView {
             }
             QQC2.Label { text: i18n("Size"); font.bold: true }
             QQC2.Label { text: panel.info.size ?? "" }
+        }
+
+        ExpandableSection {
+            id: tagsSection
+            Layout.fillWidth: true
+            title: i18n("Tags")
+            expanded: Settings.detailsTagsExpanded
+            onToggled: e => { Settings.detailsTagsExpanded = e; Settings.save(); }
+
+            TagChips {
+                id: tagChips
+                Layout.fillWidth: true
+                mediaIds: panel.mediaId ? [panel.mediaId] : []
+            }
         }
 
         ExpandableSection {

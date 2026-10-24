@@ -59,6 +59,16 @@ Kirigami.Page {
             onTriggered: deleteDialog.open()
         },
         Kirigami.Action {
+            text: i18n("Tags")
+            icon.name: "tag"
+            shortcut: "T"
+            enabled: viewer.mediaId !== 0
+            onTriggered: {
+                page.showDetails = true;
+                details.focusTags();
+            }
+        },
+        Kirigami.Action {
             text: i18n("Details")
             icon.name: "documentinfo"
             shortcut: "I"
@@ -136,6 +146,8 @@ Kirigami.Page {
         Kirigami.Separator { visible: page.showDetails; Layout.fillHeight: true }
 
         DetailsPanel {
+            id: details
+            mediaId: viewer.mediaId
             visible: page.showDetails
             Layout.fillHeight: true
             info: page.info

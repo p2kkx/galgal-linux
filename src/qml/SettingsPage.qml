@@ -52,6 +52,21 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: i18n("Tags")
+    }
+    FormCard.FormCard {
+        FormCard.FormSwitchDelegate {
+            text: i18n("Write tags into the image files")
+            description: i18n("Tags are stored as XMP (dc:subject) so other programs and the phone app see them.")
+            checked: Settings.writeTagsToFiles
+            onToggled: {
+                Settings.writeTagsToFiles = checked;
+                Settings.save();
+            }
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Appearance")
     }
     FormCard.FormCard {

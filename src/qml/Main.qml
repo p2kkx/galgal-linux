@@ -120,6 +120,15 @@ Kirigami.ApplicationWindow {
         SettingsPage {}
     }
 
+    footer: QQC2.ToolBar {
+        visible: TagController.queuePending > 0 || TagController.queueParked > 0
+        contentItem: QQC2.Label {
+            text: TagController.queuePending > 0
+                ? i18n("Writing tags to files … %1 open", TagController.queuePending)
+                : i18np("%1 file is not writable, its tags are only stored in galgal", "%1 files are not writable, their tags are only stored in galgal", TagController.queueParked)
+        }
+    }
+
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
     Component.onCompleted: pageStack.push(galleryPage)
 }

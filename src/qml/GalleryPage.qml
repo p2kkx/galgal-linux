@@ -48,6 +48,13 @@ Kirigami.Page {
             }
         },
         Kirigami.Action {
+            text: i18n("Tags…")
+            icon.name: "tag"
+            visible: model.selectedCount > 0
+            shortcut: "T"
+            onTriggered: { tagField.text = ""; tagDialog.open(); tagField.forceActiveFocus(); }
+        },
+        Kirigami.Action {
             text: i18n("Delete")
             icon.name: "edit-delete"
             visible: model.selectedCount > 0
@@ -99,6 +106,21 @@ Kirigami.Page {
         sequences: ["Space"]
         enabled: model.selectedCount > 0
         onActivated: page.openMedia(model, model.rowForMedia(model.selectedIds()[0]))
+    }
+
+    Kirigami.PromptDialog {
+        id: tagDialog
+        title: i18n("Add tags")
+        subtitle: i18n("Separate several tags with “;”.")
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        onAccepted: { TagController.addTags(model.selectedIds(), tagField.text); model.clearSelection(); }
+        onOpened: tagField.forceActiveFocus()
+
+        QQC2.TextField {
+            id: tagField
+            placeholderText: i18n("e.g. Holiday; Grandma")
+            onAccepted: tagDialog.accept()
+        }
     }
 
     DeleteDialog {

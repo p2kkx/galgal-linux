@@ -19,6 +19,7 @@
 #include "MediaGridModel.h"
 #include "MediaRangeModel.h"
 #include "Settings.h"
+#include "TagController.h"
 #include "ThumbnailImageProvider.h"
 #include "TrashImageProvider.h"
 #include "TrashModel.h"
@@ -71,7 +72,14 @@ int main(int argc, char *argv[])
         options.hideHidden = Settings::hideHiddenFolders();
         gallery.configure(options);
     };
+    auto *tagController = new TagController(&app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "TagController", tagController);
+    tagController->setWriteToFiles(Settings::writeTagsToFiles());
+    QObject::connect(Settings::self(), &Settings::writeTagsToFilesChanged, tagController, [tagController] { tagController->setWriteToFiles(Settings::writeTagsToFiles()); });
+    QObject::connect(tagController, &TagController::tagsChanged, &gallery, &GalleryController::notifyChanged);
+    QObject::connect(gallery.writeQueue(), &WriteQueue::progress, tagController, &TagController::setQueueState);
     configureGallery();
+    tagController->setQueueState(gallery.writeQueue()->pendingCount(), gallery.writeQueue()->parkedCount());
     QObject::connect(Settings::self(), &Settings::libraryFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     QObject::connect(Settings::self(), &Settings::hideHiddenFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     gallery.rescan();
