@@ -170,9 +170,9 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Consumes:** `Collection` (Task 9). **Produces:** `Collection CollectionMerge::merge(const Collection &local, const Collection &remote, const MergeContext &ctx);` mit `struct MergeContext { QDateTime now; QString device; bool localChangedSinceLastSync; QDateTime lastSyncAt; };` Regeln (Spec 4.2): Vereinigung der `items` nach Schlüssel (`path`, sonst `localOnly.device+name+size`); `removed` mit `removedAt` > `addedAt` gewinnt; Tombstones älter als 90 Tage werden verworfen; `name` und `modifiedAt` von der jüngeren Seite; `deleted`: Löschung gewinnt, außer das lokale Gerät hat seit `lastSyncAt` Änderungen nach `deletedAt` (dann lebt das Album mit den lokalen Änderungen weiter); zwei Dateien mit gleicher `id` → `QList<Collection> pickByModified(...)`: die mit größerem `modifiedAt` gewinnt, die andere wird zum Löschen gemeldet. Reihenfolge der Ausgabe deterministisch (nach `addedAt`, dann Schlüssel).
 
-- [ ] **Step 1: Tests** – `unionByKey`; `removedBeatsOlderAdd`; `addAfterRemoveWins`; `tombstonesOlderThan90DaysDropped`; `deleteWinsWithoutLocalChanges`; `localChangesAfterDeleteKeepAlbumAlive`; `sameIdNewestModifiedWins`; `localOnlyKeyedByDevice` (zwei Geräte, gleicher Name+Größe → zwei Einträge); `mergeIsCommutativeForItems` (a⊕b == b⊕a bei Einträgen/Tombstones) und `mergeIsIdempotent`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Albums: merge core`.
+- [x] **Step 1: Tests** – `unionByKey`; `removedBeatsOlderAdd`; `addAfterRemoveWins`; `tombstonesOlderThan90DaysDropped`; `deleteWinsWithoutLocalChanges`; `localChangesAfterDeleteKeepAlbumAlive`; `sameIdNewestModifiedWins`; `localOnlyKeyedByDevice` (zwei Geräte, gleicher Name+Größe → zwei Einträge); `mergeIsCommutativeForItems` (a⊕b == b⊕a bei Einträgen/Tombstones) und `mergeIsIdempotent`.
+- [x] **Step 2–4:** (Abweichung: `newestIndex(QList<Collection>)` statt `pickByModified`; ein lokal gelöschtes Album lebt auch dann weiter, wenn die Gegenseite danach geändert hat (Spiegelfall der Spec-Regel); Zusatztest `nameFromTheNewerSide`) FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Albums: merge core`.
 
 ### Task 11: CollectionSync mit WebDAV
 
