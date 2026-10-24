@@ -4,7 +4,10 @@
 #include <QNetworkInformation>
 #include <QtConcurrent>
 
+#include <KLocalizedString>
+
 #include "AnalysisPipeline.h"
+#include "AnalysisState.h"
 #include "FaceRepository.h"
 #include "ModelLocator.h"
 #include "OpenCvSteps.h"
@@ -190,4 +193,20 @@ void AnalysisController::writeMetadataNow(bool tags, bool faces)
         return;
     }
     m_writeWatcher.setFuture(QtConcurrent::run([tags, faces] { return AnalysisExport::writeNow(tags, faces); }));
+}
+
+QVariantMap AnalysisController::detailsOf(qint64 mediaId) const
+{
+    FaceRepository repo;
+    QStringList people;
+    QList<qint64> seen;
+    for (const FaceRecord &f : repo.facesOf(mediaId)) {
+        if (f.personId <= 0 || seen.contains(f.personId)) {
+            continue;
+        }
+        seen << f.personId;
+        const auto p = repo.person(f.personId);
+        people << (p && !p->name.isEmpty() ? p->name : i18n("Unknown person"));
+    }
+    return {{QStringLiteral("people"), people}, {QStringLiteral("text"), AnalysisState().ocrText(mediaId)}};
 }

@@ -21,6 +21,9 @@
 #include "AlbumController.h"
 #include "HeadlessAnalysis.h"
 #include "AlbumModel.h"
+#include "AnalysisController.h"
+#include "LogModel.h"
+#include "PersonsModel.h"
 #include "Database.h"
 #include "VideoController.h"
 #include "EditorController.h"
@@ -93,6 +96,8 @@ int main(int argc, char *argv[])
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
     qmlRegisterType<AlbumModel>("org.galgal.linux", 1, 0, "AlbumModel");
+    qmlRegisterType<PersonsModel>("org.galgal.linux", 1, 0, "PersonsModel");
+    qmlRegisterType<LogModel>("org.galgal.linux", 1, 0, "LogModel");
     qmlRegisterType<FolderListModel>("org.galgal.linux", 1, 0, "FolderListModel");
     qmlRegisterType<FolderTreeModel>("org.galgal.linux", 1, 0, "FolderTreeModel");
     qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
@@ -169,6 +174,10 @@ int main(int argc, char *argv[])
     cloudTimer->setInterval(OnlineFolderRepository::kRefreshIntervalMs);
     QObject::connect(cloudTimer, &QTimer::timeout, nextcloud, &NextcloudController::refreshIfDue);
     cloudTimer->start();
+
+    auto *analysis = new AnalysisController(dataDir, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "AnalysisController", analysis);
+    QObject::connect(analysis, &AnalysisController::personsChanged, &gallery, &GalleryController::notifyChanged);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

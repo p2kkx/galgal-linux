@@ -13,13 +13,15 @@ Kirigami.Page {
     property real minConfidence: Settings.tagMinConfidence
     property string folder: ""
     property double albumId: 0
+    property double personId: 0
+    property string personName: ""
     property int mediaType: -1
     property string albumName: ""
     readonly property alias gridModel: model
     // Flat grid row of the clicked medium; the main window opens the viewer.
     signal openMedia(var gridModel, int gridRow)
 
-    title: mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    title: mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : personId > 0 ? personName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
     padding: 0
 
     MediaGridModel {
@@ -30,6 +32,7 @@ Kirigami.Page {
         minConfidence: page.minConfidence
         folder: page.folder
         albumId: page.albumId
+        personId: page.personId
         mediaType: page.mediaType
         excludedFolders: Settings.excludedFolders
         Component.onCompleted: reload()

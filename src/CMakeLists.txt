@@ -109,6 +109,8 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/VideoPlayer.qml
     qml/VideoEditorPage.qml
     qml/AlbumsPage.qml
+    qml/PersonsPage.qml
+    qml/LogPage.qml
     qml/AddToAlbumDialog.qml
     qml/LocalOnlyDialog.qml
     qml/OnlineFoldersPage.qml

@@ -65,6 +65,38 @@ QQC2.ScrollView {
         }
 
         ExpandableSection {
+            id: analysisSection
+            Layout.fillWidth: true
+            title: i18n("Faces and text")
+            expanded: true
+            visible: (details.people ?? []).length > 0 || (details.text ?? "") !== ""
+            property var details: panel.mediaId ? AnalysisController.detailsOf(panel.mediaId) : ({})
+            Connections {
+                target: AnalysisController
+                function onPersonsChanged() { analysisSection.details = panel.mediaId ? AnalysisController.detailsOf(panel.mediaId) : ({}); }
+            }
+
+            QQC2.Label { visible: (analysisSection.details.people ?? []).length > 0; text: i18n("People"); font.bold: true }
+            QQC2.Label {
+                visible: (analysisSection.details.people ?? []).length > 0
+                Layout.fillWidth: true
+                text: (analysisSection.details.people ?? []).join(", ")
+                wrapMode: Text.Wrap
+            }
+            QQC2.Label { visible: (analysisSection.details.text ?? "") !== ""; text: i18n("Text in the picture"); font.bold: true }
+            QQC2.TextArea {
+                visible: (analysisSection.details.text ?? "") !== ""
+                Layout.fillWidth: true
+                readOnly: true
+                wrapMode: TextEdit.Wrap
+                text: analysisSection.details.text ?? ""
+                background: null
+                padding: 0
+                selectByMouse: true
+            }
+        }
+
+        ExpandableSection {
             Layout.fillWidth: true
             title: i18n("Photo details")
             expanded: Settings.detailsExifExpanded

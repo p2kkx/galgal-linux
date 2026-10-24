@@ -50,7 +50,7 @@ public:
     void setUnitDir(const QString &dir) { m_unitDir = dir; }
     void setExePath(const QString &path) { m_exe = path; }
     void setServiceRunner(ServiceUnits::Runner runner) { m_runner = std::move(runner); }
-    void setRunOptions(bool faces, bool tags, bool ocr, bool largeModel, bool onlyOnAc, bool onlyUnmetered);
+    Q_INVOKABLE void setRunOptions(bool faces, bool tags, bool ocr, bool largeModel, bool onlyOnAc, bool onlyUnmetered);
 
     Q_INVOKABLE void refresh(); // models and service state
     Q_INVOKABLE void start();
@@ -60,6 +60,8 @@ public:
     Q_INVOKABLE bool renamePerson(qint64 personId, const QString &name);
     Q_INVOKABLE void mergePersons(qint64 from, qint64 into);
     Q_INVOKABLE void writeMetadataNow(bool tags, bool faces);
+    // {people: [names or "Unknown #n" labels], text: recognised text} for the details panel
+    Q_INVOKABLE QVariantMap detailsOf(qint64 mediaId) const;
 
 Q_SIGNALS:
     void runningChanged();

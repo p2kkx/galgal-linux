@@ -59,6 +59,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("albums", albumsPage)
             },
             Kirigami.Action {
+                text: i18n("People")
+                icon.name: "im-user"
+                checked: root.currentPage === "people"
+                onTriggered: root.show("people", personsPage)
+            },
+            Kirigami.Action {
                 text: i18n("Online folders")
                 icon.name: "folder-cloud"
                 checked: root.currentPage === "online"
@@ -114,6 +120,19 @@ Kirigami.ApplicationWindow {
 
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
+    Component {
+        id: personsPage
+        PersonsPage {
+            onPersonRequested: (personId, name) => root.pageStack.push(galleryPage, {personId: personId, personName: name})
+            onLogRequested: root.pageStack.push(logPage)
+        }
+    }
+
+    Component {
+        id: logPage
+        LogPage {}
     }
 
     Component {

@@ -176,10 +176,10 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `AnalysisController`: Start/Stopp in der App, Fortschritt, Status der Modelle (`modelStatus`), Optionen je Schritt (Aus/Modell), Bedingungen, Dienst an/aus (`ServiceUnits`), `Q_INVOKABLE writeMetadataNow(bool tags, bool faces, bool ocr)` (mit Zählern; Tags als `galgal:Tags` mit `Confidence`, Namen als MWG-`RegionList` Typ `Face`; vorhandene fremde Regionen bleiben; Zeiten bleiben), Personen: `renamePerson` mit Rückfrage-Signal bei Zusammenführung. `XmpTags::writeAuto(path, QList<XmpGalgalTag> autos, appVersion)` ersetzt nur Einträge mit Konfidenz; `writeFaceNames(path, QList<FaceRegion>)` ersetzt nur eigene Regionen (Marker `galgal` im `mwg-rs:Extensions`/Name-Präfix nicht nötig: eigene Regionen sind die mit `Type=Face` und passender Fläche; fremde Regionen anderer Typen bleiben).
 
-- [ ] **Step 1: Tests** – `writeAutoKeepsManualAndForeignXmp`, `writeFaceNamesKeepsForeignRegions`, `writeNowCountsAndSkipsUnsupportedFormats`, `renameToExistingNameSignalsMerge`, `personsModelShowsUnknownNumbering` („Unbekannt #n"), `modelStatusListsMissingModels`, `serviceToggleUsesInstallAndEnable`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML: Personen-Raster (Kreise wie Alben), Klick → Galerie der Person (`MediaFilter.personId`), Umbenennen/Zusammenführen-Dialog mit Warnung, Protokoll-Seite (Klick öffnet das Bild), Einstellungen „Analyse" (je Schritt Aus/Modell, Netzteil/unbegrenzte Verbindung, Dienst, Status letzter Lauf), „Jetzt schreiben" mit Bestätigung und Ergebnis. Sichtprüfung per Screenshot, Interaktionen in `PROGRESS.md`.
-- [ ] **Step 6:** Commit `Analysis: persons, log, settings, write metadata now`.
+- [x] **Step 1: Tests** – `writeAutoKeepsManualAndForeignXmp`, `writeFaceNamesKeepsForeignRegions`, `writeNowCountsAndSkipsUnsupportedFormats`, `renameToExistingNameSignalsMerge`, `personsModelShowsUnknownNumbering` („Unbekannt #n"), `modelStatusListsMissingModels`, `serviceToggleUsesInstallAndEnable`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** QML: Personen-Raster (Kreise wie Alben), Klick → Galerie der Person (`MediaFilter.personId`), Umbenennen/Zusammenführen-Dialog mit Warnung, Protokoll-Seite (Klick öffnet das Bild), Einstellungen „Analyse" (je Schritt Aus/Modell, Netzteil/unbegrenzte Verbindung, Dienst, Status letzter Lauf), „Jetzt schreiben" mit Bestätigung und Ergebnis. Sichtprüfung per Screenshot, Interaktionen in `PROGRESS.md`. (Abweichungen: Protokoll-Klick öffnet kein Bild (kein Einzel-Viewer ohne Raster), OCR-Text wird nicht in Dateien geschrieben, Zusammenführen nur über Umbenennen, Sichtprüfung nur per Offscreen-Smoke-Test der Seiten ohne QML-Fehler; Tests liegen in tst_xmpwrite/tst_analysiscontroller.)
+- [x] **Step 6:** Commit `Analysis: persons, log, settings, write metadata now`.
 
 ### Task 12: Volltextsuche
 
