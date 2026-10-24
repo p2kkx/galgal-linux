@@ -7,6 +7,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 
+#include "CloudLinker.h"
 #include "Database.h"
 #include "MediaDates.h"
 #include "MediaRepository.h"
@@ -72,6 +73,7 @@ struct Walker {
     QStringList unreadableDirs;
     int rootEntries = 0; // entries found directly in the folder being scanned
     TagRepository tags;
+    CloudLinker linker;
     struct Pending {
         MediaRecord record;
         bool isNew;
@@ -98,6 +100,9 @@ struct Walker {
                 ++(p.isNew ? result.added : result.updated);
                 if (p.xmp) {
                     applyXmp(id, p.record.path, *p.xmp);
+                }
+                if (linker.active()) {
+                    linker.link(id, p.record.path);
                 }
             }
         }
@@ -204,6 +209,9 @@ struct Walker {
         const auto it = known.constFind(path);
         const bool isKnown = it != known.constEnd();
         if (isKnown && it->size == size && it->mtimeMs == mtime && it->ctimeMs == ctime) {
+            if (linker.active() && it->source == 0) {
+                linker.link(it->id, path); // the sync folder was set up after this file was indexed
+            }
             return;
         }
         const ImageMetadata meta = type == MediaType::Photo ? MetadataReader::read(path) : MetadataReader::readVideo(path);
@@ -266,7 +274,7 @@ struct Walker {
 // make the whole library look deleted.
 ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel, bool protectEmptyRoot)
 {
-    Walker w{options, cancel, {}, {}, {}, {}, {}, 0, {}, {}};
+    Walker w{options, cancel, {}, {}, {}, {}, {}, 0, {}, CloudLinker(options.syncFolders), {}};
     for (const QString &root : roots) {
         w.known = w.repo.byFolderPrefix(root);
         w.seen.clear();
@@ -280,17 +288,22 @@ ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions
         if (protectEmptyRoot && w.rootEntries == 0 && !w.known.isEmpty()) {
             continue;
         }
-        QStringList gone;
+        QList<MediaRecord> goneRows;
         for (auto it = w.known.cbegin(); it != w.known.cend(); ++it) {
             if (!w.seen.contains(it.key()) && !w.underUnreadable(it.key()) && !w.underExcluded(it.key())) {
-                gone.append(it.key());
+                goneRows.append(it.value());
             }
         }
         QSqlDatabase db = Database::connection();
         db.transaction();
+        const int goneCount = int(goneRows.size());
+        QStringList gone;
+        for (const MediaRecord &r : w.linker.unlink(goneRows)) {
+            gone.append(r.path);
+        }
         w.repo.removeByPaths(gone);
         db.commit();
-        w.result.removed += gone.size();
+        w.result.removed += goneCount;
     }
     return w.result;
 }
@@ -313,6 +326,9 @@ ScanResult LibraryScanner::scan(const ScanOptions &options, std::atomic_bool *ca
         QSqlDatabase db = Database::connection();
         db.transaction();
         for (const QString &folder : repo.allFolders()) {
+            if (folder.startsWith(QLatin1String("nextcloud:"))) {
+                continue; // cloud rows belong to the online folders, not to a library root
+            }
             bool inside = false;
             for (const QString &root : roots) {
                 inside = inside || isInside(folder, root);

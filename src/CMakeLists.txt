@@ -23,6 +23,8 @@ add_library(galgalcore STATIC
     core/WebDavClient.cpp
     core/OnlineFolderRepository.cpp
     core/CloudThumbnails.cpp
+    core/NextcloudClientConfig.cpp
+    core/CloudLinker.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)

@@ -128,12 +128,33 @@ OnlineFolderRepository::RefreshResult OnlineFolderRepository::refresh(WebDavClie
 
     MediaRepository media;
     const QHash<QString, MediaRecord> known = media.byFolderPrefix(rowPrefix(folder));
+    // pictures the desktop client syncs to this computer are local + cloud rows already (source 2): only their etag follows
+    QHash<QString, MediaRecord> synced;
+    {
+        QSqlQuery q(Database::connection());
+        q.prepare(QStringLiteral("SELECT id FROM media WHERE source = 2 AND remote_path IS NOT NULL"
+                                 " AND (:f = '/' OR remote_path = :f OR substr(remote_path, 1, length(:f) + 1) = :f || '/')"));
+        q.bindValue(QStringLiteral(":f"), folder);
+        if (q.exec()) {
+            while (q.next()) {
+                if (const auto r = media.get(q.value(0).toLongLong())) {
+                    synced.insert(r->remotePath, *r);
+                }
+            }
+        }
+    }
     QSet<QString> seen;
     QSqlDatabase db = Database::connection();
     db.transaction();
     for (const DavEntry &e : std::as_const(files)) {
         const auto type = typeFor(e.path);
         if (!type) {
+            continue;
+        }
+        if (const auto link = synced.constFind(e.path); link != synced.constEnd()) {
+            if (link->remoteEtag != e.etag) {
+                media.updateCloud(link->id, 2, e.path, e.etag, 0);
+            }
             continue;
         }
         const QString rowPath = QStringLiteral("nextcloud:") + e.path;

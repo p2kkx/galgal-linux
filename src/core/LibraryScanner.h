@@ -1,7 +1,10 @@
 #pragma once
 
+#include <QList>
 #include <QStringList>
 #include <atomic>
+
+#include "NextcloudClientConfig.h"
 
 struct ScanOptions {
     QStringList roots;
@@ -10,6 +13,8 @@ struct ScanOptions {
     // false: tags are not written into the files, so the database may know tags the file lacks; the file's tags are
     // then only added to the database, never used to replace it
     bool writeTagsToFiles = true;
+    // Nextcloud desktop client folders: local files in them are "local + cloud" rows (source 2)
+    QList<SyncFolder> syncFolders;
 };
 
 struct ScanResult {
