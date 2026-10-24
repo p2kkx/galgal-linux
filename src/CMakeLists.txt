@@ -13,6 +13,7 @@ add_library(galgalcore STATIC
     core/Rotation.cpp
     core/TagRepository.cpp
     core/XmpTags.cpp
+    core/WriteQueue.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)

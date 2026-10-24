@@ -24,6 +24,7 @@ void GalleryController::configure(const ScanOptions &options)
     m_options = options;
     m_trash.setScanOptions(options);
     m_watcher.start(options);
+    m_writeQueue.start(); // resumes rows left over from the last run
 }
 
 void GalleryController::rescan()

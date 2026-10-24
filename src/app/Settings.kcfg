@@ -14,6 +14,7 @@
     <entry name="themeMode" type="Int"><default>0</default><min>0</min><max>2</max></entry>
     <entry name="logarithmicJumpMarks" type="Bool"><default>false</default></entry>
     <entry name="detailsStorageExpanded" type="Bool"><default>true</default></entry>
+    <entry name="writeTagsToFiles" type="Bool"><default>true</default></entry>
     <entry name="detailsExifExpanded" type="Bool"><default>true</default></entry>
   </group>
 </kcfg>

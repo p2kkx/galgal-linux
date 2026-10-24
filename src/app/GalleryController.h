@@ -5,6 +5,7 @@
 #include "LibraryScanner.h"
 #include "LibraryWatcher.h"
 #include "TrashService.h"
+#include "WriteQueue.h"
 
 // Scan orchestration and library-wide actions; selection lives in MediaGridModel.
 class GalleryController : public QObject
@@ -21,6 +22,7 @@ public:
 
     Q_INVOKABLE void rescan();
     TrashService *trashService() { return &m_trash; }
+    WriteQueue *writeQueue() { return &m_writeQueue; }
     Q_INVOKABLE void trash(const QList<qint64> &mediaIds) { m_trash.trash(mediaIds); }
     Q_INVOKABLE void deleteFilesPermanently(const QList<qint64> &mediaIds) { m_trash.deleteFilesPermanently(mediaIds); }
     Q_INVOKABLE void restoreFromTrash(const QList<qint64> &recordIds) { m_trash.restore(recordIds); }
@@ -42,6 +44,7 @@ private:
     ScanOptions m_options;
     LibraryWatcher m_watcher;
     TrashService m_trash;
+    WriteQueue m_writeQueue;
     bool m_scanning = false;
     bool m_rescanQueued = false;
 };
