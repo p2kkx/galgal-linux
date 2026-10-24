@@ -77,9 +77,9 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 
 **Files:** Create `scripts/setup-toolchain.sh`
 
-- [ ] **Step 1:** Skript mit `sudo apt install --no-install-recommends` und genau diesen Paketen: `cmake ninja-build extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-svg-dev qt6-tools-dev qt6-multimedia-dev qt6-location-dev qt6-positioning-dev qml6-module-qtlocation libkirigami-dev kirigami-addons-dev libkf6i18n-dev libkf6config-dev libkf6coreaddons-dev libkf6kio-dev libkf6purpose-dev libkf6dbusaddons-dev libkf6iconthemes-dev qtkeychain-qt6-dev libexiv2-dev libopencv-dev libtesseract-dev tesseract-ocr-deu ffmpeg gettext`.
-- [ ] **Step 2:** Nutzer führt `! sudo bash scripts/setup-toolchain.sh` aus. Prüfen: `cmake --version` → 3.31.x, `pkg-config --modversion exiv2` → 0.28.5.
-- [ ] **Step 3:** Commit `Toolchain: apt package list for Debian 13`.
+- [x] **Step 1:** Skript mit `sudo apt install --no-install-recommends` und genau diesen Paketen: `cmake ninja-build extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-svg-dev qt6-tools-dev qt6-multimedia-dev qt6-location-dev qt6-positioning-dev qml6-module-qtlocation libkirigami-dev kirigami-addons-dev libkf6i18n-dev libkf6config-dev libkf6coreaddons-dev libkf6kio-dev libkf6purpose-dev libkf6dbusaddons-dev libkf6iconthemes-dev qtkeychain-qt6-dev libexiv2-dev libopencv-dev libtesseract-dev tesseract-ocr-deu ffmpeg gettext`.
+- [x] **Step 2:** Nutzer führt `! sudo bash scripts/setup-toolchain.sh` aus. Prüfen: `cmake --version` → 3.31.x, `pkg-config --modversion exiv2` → 0.28.5.
+- [x] **Step 3:** Commit `Toolchain: apt package list for Debian 13`.
 
 ### Task 1: Gerüst – leeres Kirigami-Fenster mit Seitenleiste und Einstellungen
 
