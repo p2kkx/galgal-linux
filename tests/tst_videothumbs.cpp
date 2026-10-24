@@ -56,7 +56,7 @@ private Q_SLOTS:
     void localFrameHasRequestedSize()
     {
         const QImage big = VideoThumbnails::frameFromFile(video, 400);
-        QCOMPARE(big.size(), QSize(320, 240)); // never enlarged beyond the video
+        QCOMPARE(big.size(), QSize(400, 300)); // long edge = requested edge
         QImage small = VideoThumbnails::frameFromFile(video, 160);
         QCOMPARE(small.width(), 160);
         QCOMPARE(small.height(), 120);

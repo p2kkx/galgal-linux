@@ -49,8 +49,8 @@ QString VideoThumbnails::sidecarPath(const QString &remote)
 
 QImage VideoThumbnails::frameFromFile(const QString &source, int maxEdge)
 {
-    // never enlarge: min(iw, edge)
-    const QString scale = QStringLiteral("scale='if(gt(iw,ih),min(%1,iw),-2)':'if(gt(iw,ih),-2,min(%1,ih))'").arg(maxEdge);
+    // long edge = maxEdge (small videos are scaled up too, like the grid tiles of M1 expect)
+    const QString scale = QStringLiteral("scale='if(gt(iw,ih),%1,-2)':'if(gt(iw,ih),-2,%1)'").arg(maxEdge);
     for (const char *seek : {"1", "0"}) {
         const QByteArray out = runFfmpeg({QStringLiteral("-v"), QStringLiteral("quiet"), QStringLiteral("-ss"), QLatin1String(seek), QStringLiteral("-i"), source,
                                           QStringLiteral("-frames:v"), QStringLiteral("1"), QStringLiteral("-vf"), scale, QStringLiteral("-c:v"),

@@ -16,7 +16,7 @@ class VideoThumbnails
 public:
     VideoThumbnails(CloudVideoProxy *proxy, std::function<std::unique_ptr<WebDavClient>()> clientFactory);
 
-    // The frame at 1 s (0 s for very short videos), long edge at most maxEdge, never enlarged. Null if ffmpeg is missing
+    // The frame at 1 s (0 s for very short videos), long edge exactly maxEdge. Null if ffmpeg is missing
     // or the file is no video. `source` may be a file path or an http URL. Waits with an event loop, so it is safe to call
     // from any thread that has one.
     static QImage frameFromFile(const QString &source, int maxEdge = 400);
