@@ -87,11 +87,11 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 
 **Interfaces:** Produces `Settings` (KConfigXT-Singleton, QML-registriert als `org.galgal.linux.Settings`) mit Feldern: `libraryFolders: QStringList` (Default `[XDG Pictures, XDG Videos]`), `hideHiddenFolders: bool=true`, `sortMode: int=0` (Smart), `columnCount: int=5` (2–12), `themeMode: int=0` (System/Hell/Dunkel), `logarithmicJumpMarks: bool=false`, `detailsStorageExpanded/detailsExifExpanded: bool=true`.
 
-- [ ] **Step 1:** CMake mit `find_package(ECM 6.13)`, `KDEInstallDirs`, `KDECMakeSettings`, `KDECompilerSettings`, `ECMQmlModule`, `ECMAddTests`; Qt-Komponenten Core Gui Quick QuickControls2 Sql Concurrent Test; KF6 Kirigami I18n Config CoreAddons KIO; `pkg_check_modules(EXIV2 REQUIRED exiv2)`. Bibliothek `galgalcore` (static) + Executable `galgal-linux`.
-- [ ] **Step 2:** `Main.qml`: `Kirigami.ApplicationWindow`, `GlobalDrawer` (bei Breite ≥ 900 px `modal: false`, angeheftet) mit Einträgen Galerie, Favoriten, Papierkorb, Einstellungen (Rest folgt in späteren Meilensteinen); Theme-Umschaltung über `Kirigami.Theme`/`QStyleHints::setColorScheme`.
-- [ ] **Step 3:** `SettingsPage.qml` (FormCard): Bibliotheksordner (Liste + Hinzufügen per `FolderDialog` + Entfernen), Versteckte Ordner ausblenden, Theme, Logarithmische Sprungmarken.
-- [ ] **Step 4:** Build + Start prüfen: `cmake -B build -G Ninja && cmake --build build && ./build/bin/galgal-linux` → Fenster mit Seitenleiste; `ctest --test-dir build` → 0 Tests, Exit 0.
-- [ ] **Step 5:** README (Bauen/Starten), PROGRESS.md (Toolchain, bindende Entscheidungen, Meilenstein-Liste aus Spec §7). Commit `Scaffold: Kirigami app with drawer and settings`.
+- [x] **Step 1:** CMake mit `find_package(ECM 6.13)`, `KDEInstallDirs`, `KDECMakeSettings`, `KDECompilerSettings`, `ECMQmlModule`, `ECMAddTests`; Qt-Komponenten Core Gui Quick QuickControls2 Sql Concurrent Test; KF6 Kirigami I18n Config CoreAddons KIO; `pkg_check_modules(EXIV2 REQUIRED exiv2)`. Bibliothek `galgalcore` (static) + Executable `galgal-linux`.
+- [x] **Step 2:** `Main.qml`: `Kirigami.ApplicationWindow`, `GlobalDrawer` (bei Breite ≥ 900 px `modal: false`, angeheftet) mit Einträgen Galerie, Favoriten, Papierkorb, Einstellungen (Rest folgt in späteren Meilensteinen); Theme-Umschaltung über `Kirigami.Theme`/`QStyleHints::setColorScheme`.
+- [x] **Step 3:** `SettingsPage.qml` (FormCard): Bibliotheksordner (Liste + Hinzufügen per `FolderDialog` + Entfernen), Versteckte Ordner ausblenden, Theme, Logarithmische Sprungmarken.
+- [x] **Step 4:** Build + Start prüfen: `cmake -B build -G Ninja && cmake --build build && ./build/bin/galgal-linux` → Fenster mit Seitenleiste; `ctest --test-dir build` → 0 Tests, Exit 0.
+- [x] **Step 5:** README (Bauen/Starten), PROGRESS.md (Toolchain, bindende Entscheidungen, Meilenstein-Liste aus Spec §7). Commit `Scaffold: Kirigami app with drawer and settings`.
 
 ### Task 2: Smart-Datum und Datenbank
 

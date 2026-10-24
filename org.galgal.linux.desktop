@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=galgal
+GenericName=Photo gallery
+Comment=Photo and video gallery
+Exec=galgal-linux %F
+Icon=org.galgal.linux
+Terminal=false
+Categories=Qt;KDE;Graphics;Viewer;
+StartupWMClass=galgal-linux

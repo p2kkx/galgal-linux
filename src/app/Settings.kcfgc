@@ -1,0 +1,7 @@
+File=Settings.kcfg
+ClassName=Settings
+NameSpace=
+Singleton=true
+Mutators=true
+GenerateProperties=true
+DefaultValueGetters=true
