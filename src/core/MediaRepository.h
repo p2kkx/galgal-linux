@@ -34,6 +34,13 @@ struct GeoBounds {
     double south = -90, west = -180, north = 90, east = 180; // west > east: the box crosses the antimeridian
 };
 
+// What the analysis results belong to: the picture itself. Metadata writes (XMP, GPS) change the file size but not this;
+// a crop or rotation changes the dimensions or the orientation.
+inline qint64 analysisStamp(const MediaRecord &r)
+{
+    return r.mtimeMs * 31 + qint64(r.width) * 7919 + qint64(r.height) * 104729 + r.orientation;
+}
+
 struct MediaFilter {
     bool favoritesOnly = false;
     QString tag;               // manual, or automatic with confidence >= minConfidence

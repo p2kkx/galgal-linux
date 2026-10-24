@@ -17,7 +17,6 @@
 namespace {
 constexpr qint64 kMaxPixels = 100'000'000; // anything bigger is a decompression bomb or not worth the memory
 constexpr int kMaxEdge = 3000;
-constexpr int kMinFacePixels = 16;
 
 struct Job {
     MediaRecord row;
@@ -76,7 +75,7 @@ AnalysisPipeline::Stats AnalysisPipeline::runOnce(std::atomic_bool *cancel)
         if (r.source == 1 && !inMlFolder(r)) {
             continue;
         }
-        const qint64 stamp = mediaStamp(r);
+        const qint64 stamp = analysisStamp(r);
         Job j;
         j.row = r;
         j.faces = doFaces && state.isDue(r.id, stamp, AnalysisState::Faces);
@@ -100,7 +99,7 @@ AnalysisPipeline::Stats AnalysisPipeline::runOnce(std::atomic_bool *cancel)
         }
         const Job &job = jobs[i];
         const MediaRecord &row = job.row;
-        const qint64 stamp = mediaStamp(row);
+        const qint64 stamp = analysisStamp(row);
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         auto markAll = [&] {
             if (job.faces) {
@@ -181,13 +180,7 @@ AnalysisPipeline::Stats AnalysisPipeline::runOnce(std::atomic_bool *cancel)
             faceRepo.clearFacesOf(row.id);
             const QString version = m_steps.embedder->version();
             for (const DetectedFace &d : m_steps.detector->detect(image)) {
-                const QRectF px(d.box.x() * image.width(), d.box.y() * image.height(), d.box.width() * image.width(), d.box.height() * image.height());
-                const QRectF grown = px.adjusted(-px.width() * 0.2, -px.height() * 0.2, px.width() * 0.2, px.height() * 0.2);
-                const QRect crop = grown.toAlignedRect().intersected(image.rect());
-                if (crop.width() < kMinFacePixels || crop.height() < kMinFacePixels) {
-                    continue;
-                }
-                const auto emb = m_steps.embedder->embed(image.copy(crop));
+                const auto emb = m_steps.embedder->embedFace(image, d);
                 if (!emb) {
                     continue;
                 }

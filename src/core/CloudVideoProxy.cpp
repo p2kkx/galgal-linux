@@ -5,11 +5,13 @@
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QTcpSocket>
+#include <QThread>
 #include <QtConcurrent>
 
 namespace {
 
 constexpr qint64 kChunk = 1 << 20;
+constexpr qint64 kMaxPending = 4 << 20; // bytes queued for the player before the transfer waits
 constexpr qint64 kMaxRequestBytes = 16 * 1024;
 
 QString reasonFor(int status)
@@ -79,6 +81,7 @@ CloudVideoProxy::CloudVideoProxy(std::function<std::unique_ptr<WebDavClient>()> 
 CloudVideoProxy::~CloudVideoProxy()
 {
     closeAll();
+    m_pool.waitForDone(); // no timeout: a worker must not outlive the members it uses
 }
 
 QUrl CloudVideoProxy::urlFor(const QString &remotePath)
@@ -185,16 +188,27 @@ void CloudVideoProxy::onReadyRead(QTcpSocket *socket)
     const QString remotePath = remote.value();
     const int generation = m_generation.load();
     QPointer<QTcpSocket> guarded(socket);
-    (void)QtConcurrent::run(&m_pool, [this, guarded, closed, remotePath, method, range, generation] { serve(guarded, closed, remotePath, method, range, generation); });
+    const auto pending = std::make_shared<std::atomic<qint64>>(0);
+    (void)QtConcurrent::run(&m_pool, [this, guarded, closed, pending, remotePath, method, range, generation] { serve(guarded, closed, pending, remotePath, method, range, generation); });
 }
 
-void CloudVideoProxy::write(const QPointer<QTcpSocket> &socket, const QByteArray &data, bool close)
+void CloudVideoProxy::write(const QPointer<QTcpSocket> &socket, const QByteArray &data, bool close, const Pending &pending)
 {
+    if (pending) {
+        pending->fetch_add(data.size());
+    }
     QMetaObject::invokeMethod(
         this,
-        [socket, data, close] {
+        [socket, data, close, pending] {
             if (!socket) {
+                if (pending) {
+                    pending->fetch_sub(data.size());
+                }
                 return;
+            }
+            if (pending && !socket->property("galgalPendingHooked").toBool()) {
+                socket->setProperty("galgalPendingHooked", true);
+                connect(socket, &QIODevice::bytesWritten, socket, [pending](qint64 n) { pending->fetch_sub(n); });
             }
             socket->write(data);
             if (close) {
@@ -239,7 +253,7 @@ qint64 CloudVideoProxy::totalSize(const QString &remotePath, int *status)
     return total;
 }
 
-void CloudVideoProxy::serve(const QPointer<QTcpSocket> &socket, const std::shared_ptr<std::atomic_bool> &closed, const QString &remotePath,
+void CloudVideoProxy::serve(const QPointer<QTcpSocket> &socket, const std::shared_ptr<std::atomic_bool> &closed, const Pending &pending, const QString &remotePath,
                             const QByteArray &method, const QByteArray &rangeHeader, int generation)
 {
     const auto header = [](int status, const QMap<QString, QString> &h) {
@@ -285,6 +299,10 @@ void CloudVideoProxy::serve(const QPointer<QTcpSocket> &socket, const std::share
     // the first chunk decides the status; later chunks that fail end the transfer (the player asks again)
     bool first = true;
     for (qint64 at = from; at <= to; at += kChunk) {
+        // a player that reads slowly (or is paused) must not make us pull the whole file into memory
+        while (pending->load() > kMaxPending && !closed->load() && generation == m_generation.load()) {
+            QThread::msleep(15);
+        }
         if (closed->load() || generation != m_generation.load()) {
             return;
         }
@@ -298,7 +316,7 @@ void CloudVideoProxy::serve(const QPointer<QTcpSocket> &socket, const std::share
             }
             return;
         }
-        write(socket, (first ? header(ranged ? 206 : 200, common) : QByteArray()) + part.body, last == to);
+        write(socket, (first ? header(ranged ? 206 : 200, common) : QByteArray()) + part.body, last == to, pending);
         first = false;
     }
 }

@@ -21,12 +21,12 @@ bool probe(const QString &path, Probe *out)
 {
     QProcess p;
     p.start(QStringLiteral("ffprobe"), {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
-                                        QStringLiteral("-show_entries"), QStringLiteral("stream=width,height:format=duration"), QStringLiteral("-of"),
+                                        QStringLiteral("-show_entries"), QStringLiteral("stream=width,height:stream_side_data=rotation:stream_tags=rotate:format=duration"), QStringLiteral("-of"),
                                         QStringLiteral("default=noprint_wrappers=1"), path});
     if (!p.waitForFinished(15000) || p.exitCode() != 0) {
         return false;
     }
-    int w = 0, h = 0;
+    int w = 0, h = 0, rotation = 0;
     double d = 0;
     for (const QByteArray &line : p.readAllStandardOutput().split('\n')) {
         const QList<QByteArray> kv = line.trimmed().split('=');
@@ -39,10 +39,16 @@ bool probe(const QString &path, Probe *out)
             h = kv[1].toInt();
         } else if (kv[0] == "duration") {
             d = kv[1].toDouble();
+        } else if (kv[0] == "rotation" || kv[0] == "TAG:rotate") {
+            rotation = qRound(kv[1].toDouble());
         }
     }
     if (w <= 0 || h <= 0 || d <= 0) {
         return false;
+    }
+    // ffmpeg turns the picture before the filters run: crop works on the displayed size, not the stored one
+    if (qAbs(rotation) % 180 == 90) {
+        std::swap(w, h);
     }
     *out = {d, QSize(w, h)};
     return true;

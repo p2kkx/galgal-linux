@@ -232,6 +232,42 @@ private Q_SLOTS:
         QCOMPARE(incremental[0], QString("drittel:7"));
         QCOMPARE(incremental[1], QString("wurfel:20"));
     }
+    void reusedIdsAndRenamedRowsAreReindexed()
+    {
+        add("alt.jpg");
+        index.syncMissing();
+        QCOMPARE(find("alt").size(), 1);
+        MediaRepository().removeByPaths({"/x/alt.jpg"});
+        const qint64 neu = add("neu.jpg"); // SQLite hands out the freed id again
+        index.syncMissing();
+        QVERIFY(find("alt").isEmpty());
+        QCOMPARE(find("neu"), QList<qint64>{neu});
+        // the same path under a new name (file replaced) is looked at again
+        MediaRecord r = *MediaRepository().get(neu);
+        r.name = "umbenannt.jpg";
+        MediaRepository().upsert(r);
+        index.syncMissing();
+        QCOMPARE(find("umbenannt"), QList<qint64>{neu});
+        QVERIFY(find("neu").isEmpty());
+    }
+    void syncMissingIsNotQuadratic()
+    {
+        QSqlDatabase db = Database::connection();
+        db.transaction();
+        QSqlQuery ins(db);
+        ins.prepare("INSERT INTO media(path, folder, name, size, mtime_ms, ctime_ms, birth_ms, smart_ms, media_type) VALUES (?, '/x', ?, 1, 1, 1, 1, 1, 0)");
+        for (int i = 0; i < 20000; ++i) {
+            ins.addBindValue(QString("/x/q_%1.jpg").arg(i));
+            ins.addBindValue(QString("q_%1.jpg").arg(i));
+            QVERIFY(ins.exec());
+        }
+        db.commit();
+        QElapsedTimer t;
+        t.start();
+        index.syncMissing();
+        QVERIFY2(t.elapsed() < 6000, qPrintable(QString("syncMissing took %1 ms").arg(t.elapsed())));
+        QCOMPARE(find("q 19999").size(), 1);
+    }
     void resultsFollowTheSortMode()
     {
         const qint64 old = add("hund_a.jpg", 1'000'000'000'000);

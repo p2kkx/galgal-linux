@@ -115,6 +115,21 @@ private Q_SLOTS:
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(sizeOf(r.path), QSize(160, 120));
     }
+    void cropOnAPortraitPhoneVideoUsesTheDisplayedPicture()
+    {
+        // stored 320×240 but flagged "rotate 90°": shown as 240×320
+        const QString plain = makeVideo("plain.mp4");
+        const QString rotated = QFileInfo(plain).absolutePath() + "/rotated.mp4";
+        QCOMPARE(QProcess::execute("ffmpeg", {"-v", "quiet", "-y", "-display_rotation", "90", "-i", plain, "-c", "copy", rotated}), 0);
+        VideoEdit e;
+        e.cropFraction = QRectF(0, 0, 1.0, 0.5); // the whole width of what is shown, its upper half
+        const auto r = exportVideo(rotated, e, SaveMode::SaveCopy);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(sizeOf(r.path), QSize(240, 160)); // not "invalid crop" and not the wrong region
+        VideoEdit pixels;
+        pixels.crop = QRect(0, 0, 240, 320); // pixel crops are in displayed coordinates as well
+        QVERIFY(exportVideo(rotated, pixels, SaveMode::SaveCopy).ok);
+    }
     void copyNamingAndOriginalUntouched()
     {
         const QString v = makeVideo();

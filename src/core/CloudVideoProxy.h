@@ -37,17 +37,18 @@ private:
     void onConnection();
     void onReadyRead(QTcpSocket *socket);
     void respond(QTcpSocket *socket, int status, const QMap<QString, QString> &headers, const QByteArray &body = {});
-    void serve(const QPointer<QTcpSocket> &socket, const std::shared_ptr<std::atomic_bool> &closed, const QString &remotePath,
+    using Pending = std::shared_ptr<std::atomic<qint64>>; // bytes handed to the socket and not yet sent to the player
+    void serve(const QPointer<QTcpSocket> &socket, const std::shared_ptr<std::atomic_bool> &closed, const Pending &pending, const QString &remotePath,
                const QByteArray &method, const QByteArray &rangeHeader, int generation);
-    void write(const QPointer<QTcpSocket> &socket, const QByteArray &data, bool close);
+    void write(const QPointer<QTcpSocket> &socket, const QByteArray &data, bool close, const Pending &pending = {});
     qint64 totalSize(const QString &remotePath, int *status);
 
     std::function<std::unique_ptr<WebDavClient>()> m_factory;
     QTcpServer m_server;
-    QThreadPool m_pool;
     QHash<QString, QString> m_tokens; // token → remote path
     QHash<QTcpSocket *, Connection> m_connections;
     QMutex m_sizeLock;
     QHash<QString, qint64> m_sizes;
     std::atomic_int m_generation{0};
+    QThreadPool m_pool; // last: destroyed first, and its destructor waits for workers that still use the members above
 };

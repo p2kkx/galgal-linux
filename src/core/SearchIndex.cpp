@@ -20,6 +20,7 @@ struct Row {
 void insertRow(QSqlQuery &q, qint64 id, const Row &r)
 {
     q.addBindValue(id);
+    q.addBindValue(id);
     q.addBindValue(r.name);
     q.addBindValue(r.tags);
     q.addBindValue(r.people);
@@ -45,7 +46,8 @@ Row rowFor(const MediaRecord &m, double minConfidence)
     return r;
 }
 
-const QString kInsert = QStringLiteral("INSERT INTO search_fts(media_id, name, tags, people, ocr) VALUES (?, ?, ?, ?, ?)");
+// rowid = media id: deleting by it is an index lookup (media_id itself is UNINDEXED and every delete by it scans the table)
+const QString kInsert = QStringLiteral("INSERT INTO search_fts(rowid, media_id, name, tags, people, ocr) VALUES (?, ?, ?, ?, ?, ?)");
 
 }
 
@@ -64,7 +66,7 @@ void SearchIndex::reindexMedia(qint64 mediaId)
 void SearchIndex::remove(qint64 mediaId)
 {
     QSqlQuery q(Database::connection());
-    q.prepare(QStringLiteral("DELETE FROM search_fts WHERE media_id = ?"));
+    q.prepare(QStringLiteral("DELETE FROM search_fts WHERE rowid = ?"));
     q.addBindValue(mediaId);
     q.exec();
 }
@@ -85,10 +87,11 @@ void SearchIndex::reindexAll()
 void SearchIndex::syncMissing()
 {
     QSqlDatabase db = Database::connection();
-    QSqlQuery(db).exec(QStringLiteral("DELETE FROM search_fts WHERE media_id NOT IN (SELECT id FROM media)"));
+    // entries of rows that are gone, and entries written before the rowid was the media id
+    QSqlQuery(db).exec(QStringLiteral("DELETE FROM search_fts WHERE rowid NOT IN (SELECT id FROM media) OR rowid != media_id"));
     QList<qint64> missing;
     QSqlQuery q(db);
-    if (q.exec(QStringLiteral("SELECT id FROM media WHERE id NOT IN (SELECT media_id FROM search_fts)"))) {
+    if (q.exec(QStringLiteral("SELECT id FROM media WHERE id NOT IN (SELECT rowid FROM search_fts)"))) {
         while (q.next()) {
             missing << q.value(0).toLongLong();
         }
@@ -96,11 +99,15 @@ void SearchIndex::syncMissing()
     if (missing.isEmpty()) {
         return;
     }
-    db.transaction();
-    for (const qint64 id : std::as_const(missing)) {
-        reindexMedia(id);
+    // batches: the write lock is never held for long, other writers (scanner, tag edits) get their turn
+    constexpr int kBatch = 500;
+    for (qsizetype i = 0; i < missing.size(); i += kBatch) {
+        db.transaction();
+        for (qsizetype j = i; j < std::min<qsizetype>(i + kBatch, missing.size()); ++j) {
+            reindexMedia(missing[j]);
+        }
+        db.commit();
     }
-    db.commit();
 }
 
 QString SearchIndex::matchExpression(const SearchQuery &query)

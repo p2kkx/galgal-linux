@@ -88,6 +88,39 @@ private Q_SLOTS:
         const Answer middle = request(url, "GET", "bytes=1000-2999");
         QCOMPARE(middle.body, data.mid(1000, 2000));
     }
+    void aSlowPlayerDoesNotMakeTheProxyBufferTheWholeFile()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/V/huge.mp4", pattern(60 * 1000 * 1000));
+        CloudVideoProxy proxy(factory(nc));
+        const QUrl url = proxy.urlFor("/V/huge.mp4");
+        QTcpSocket player;
+        player.connectToHost(url.host(), quint16(url.port()));
+        QVERIFY(player.waitForConnected(3000));
+        player.write(QByteArray("GET ") + url.path().toUtf8() + " HTTP/1.1\r\nHost: 127.0.0.1\r\nRange: bytes=0-\r\n\r\n");
+        player.flush();
+        player.setReadBufferSize(64 * 1024); // the player reads next to nothing
+        QTest::qWait(2500);
+        // the proxy stops fetching once its send buffer and the socket buffers are full (a few MB), it does not pull 60 MB
+        QVERIFY2(nc.requestCount("GET") < 30, qPrintable(QString("%1 GET requests").arg(nc.requestCount("GET"))));
+        player.abort();
+        QTest::qWait(300);
+    }
+    void destroyingTheProxyWhileATransferRunsIsSafe()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/V/long.mp4", pattern(30 * 1000 * 1000));
+        auto proxy = std::make_unique<CloudVideoProxy>(factory(nc));
+        const QUrl url = proxy->urlFor("/V/long.mp4");
+        QTcpSocket player;
+        player.connectToHost(url.host(), quint16(url.port()));
+        QVERIFY(player.waitForConnected(3000));
+        player.write(QByteArray("GET ") + url.path().toUtf8() + " HTTP/1.1\r\nHost: x\r\n\r\n");
+        player.flush();
+        QTest::qWait(300);
+        proxy.reset(); // must neither crash nor hang
+        QVERIFY(true);
+    }
     void withoutRangeTheWholeFileIsServed()
     {
         FakeNextcloud nc;

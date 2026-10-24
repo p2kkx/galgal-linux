@@ -3,6 +3,17 @@
 #include <cmath>
 #include <cstring>
 
+std::optional<QVector<float>> FaceEmbedder::embedFace(const QImage &upright, const DetectedFace &face)
+{
+    const QRectF px(face.box.x() * upright.width(), face.box.y() * upright.height(), face.box.width() * upright.width(), face.box.height() * upright.height());
+    const QRectF grown = px.adjusted(-px.width() * 0.2, -px.height() * 0.2, px.width() * 0.2, px.height() * 0.2);
+    const QRect crop = grown.toAlignedRect().intersected(upright.rect());
+    if (crop.width() < 16 || crop.height() < 16) {
+        return std::nullopt;
+    }
+    return embed(upright.copy(crop));
+}
+
 namespace FaceMath {
 
 bool l2Normalize(QVector<float> &v)

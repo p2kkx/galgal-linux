@@ -1,4 +1,7 @@
+#include <QDir>
 #include <QImage>
+#include <QtConcurrent>
+#include <atomic>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -73,6 +76,48 @@ private Q_SLOTS:
         QCOMPARE(QString::fromStdString(e->exifData()["Exif.Image.Make"].toString()), QString("TestCam"));
         QCOMPARE(QString::fromStdString(e->exifData()["Exif.Photo.DateTimeOriginal"].toString()), QString("2020:05:06 07:08:09"));
         QVERIFY(!QFileInfo::exists(work.filePath(".b.galgal-xmp.jpg"))); // no temp leftovers
+    }
+    void concurrentWritersToOneFileLoseNothing()
+    {
+        const QString p = jpeg("race.jpg");
+        std::atomic_int failures{0};
+        auto gps = QtConcurrent::run([&] {
+            for (int i = 0; i < 25; ++i) {
+                if (GpsWriter::set(p, 10.0 + i, 20.0) != XmpWriteResult::Ok) {
+                    ++failures;
+                }
+            }
+        });
+        auto tags = QtConcurrent::run([&] {
+            for (int i = 0; i < 25; ++i) {
+                if (XmpTags::writeManual(p, {"Oma", "Urlaub"}, "1.0") != XmpWriteResult::Ok) {
+                    ++failures;
+                }
+            }
+        });
+        auto faces = QtConcurrent::run([&] {
+            for (int i = 0; i < 25; ++i) {
+                if (XmpTags::writeFaceNames(p, {{"Opa", QRectF(0.3, 0.2, 0.2, 0.3)}}) != XmpWriteResult::Ok) {
+                    ++failures;
+                }
+            }
+        });
+        gps.waitForFinished();
+        tags.waitForFinished();
+        faces.waitForFinished();
+        QCOMPARE(failures.load(), 0);
+        const auto m = MetadataReader::read(p);
+        QVERIFY(m.lat && qAbs(*m.lat - 34.0) < 1e-3); // the last GPS write is still there
+        const auto x = XmpTags::read(p);
+        QCOMPARE(x.subjects, (QStringList{"Oma", "Urlaub"}));
+        QVERIFY(x.faceNames.contains("Opa"));
+        QStringList leftovers;
+        for (const QString &f : QDir(work.path()).entryList(QDir::Files | QDir::Hidden)) {
+            if (f.contains("galgal-xmp")) {
+                leftovers << f;
+            }
+        }
+        QVERIFY2(leftovers.isEmpty(), qPrintable(leftovers.join(",")));
     }
     void gpsWriterRejectsBadInput()
     {

@@ -121,7 +121,13 @@ qint64 MediaRepository::upsert(const MediaRecord &r)
     q.addBindValue(r.remoteEtag.isEmpty() ? QVariant() : QVariant(r.remoteEtag));
     q.addBindValue(r.missingListings);
     if (q.exec() && q.next()) {
-        return q.value(0).toLongLong();
+        const qint64 id = q.value(0).toLongLong();
+        // the name or content may have changed (or the id was freed and reused): SearchIndex::syncMissing indexes it again
+        QSqlQuery drop(Database::connection());
+        drop.prepare(QStringLiteral("DELETE FROM search_fts WHERE rowid = ?"));
+        drop.addBindValue(id);
+        drop.exec();
+        return id;
     }
     qWarning("upsert failed: %s", qPrintable(q.lastError().text()));
     return 0;
@@ -129,9 +135,13 @@ qint64 MediaRepository::upsert(const MediaRecord &r)
 
 void MediaRepository::removeByPaths(const QStringList &paths)
 {
+    QSqlQuery drop(Database::connection());
+    drop.prepare(QStringLiteral("DELETE FROM search_fts WHERE rowid IN (SELECT id FROM media WHERE path = ?)"));
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral("DELETE FROM media WHERE path = ?"));
     for (const auto &p : paths) {
+        drop.addBindValue(p);
+        drop.exec();
         q.addBindValue(p);
         q.exec();
     }
@@ -289,6 +299,10 @@ QStringList MediaRepository::allFolders() const
 
 int MediaRepository::removeFolderTree(const QString &folder)
 {
+    QSqlQuery drop(Database::connection());
+    drop.prepare(QStringLiteral("DELETE FROM search_fts WHERE rowid IN (SELECT id FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/')"));
+    drop.bindValue(QStringLiteral(":p"), folder);
+    drop.exec();
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral("DELETE FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/'"));
     q.bindValue(QStringLiteral(":p"), folder);

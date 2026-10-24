@@ -133,7 +133,7 @@ private Q_SLOTS:
         QCOMPARE(AnalysisState().ocrText(id), QString("Hallo Welt"));
         AnalysisState st;
         for (const auto step : {AnalysisState::Faces, AnalysisState::Classify, AnalysisState::Ocr}) {
-            QVERIFY(!st.isDue(id, mediaStamp(*MediaRepository().get(id)), step));
+            QVERIFY(!st.isDue(id, analysisStamp(*MediaRepository().get(id)), step));
         }
     }
     void secondRunSkipsUnchangedAndRerunsChangedFiles()
@@ -315,6 +315,25 @@ private Q_SLOTS:
         QCOMPARE(run(p).processed, 1);
         QCOMPARE(AnalysisLog().entries(10).size(), 1);
         Q_UNUSED(id);
+    }
+    void metadataWritesDoNotMakeTheAnalysisRunAgain()
+    {
+        const QString path = makeImage("m.png");
+        const qint64 id = addRow(path);
+        AnalysisPipeline p(steps(), allOn(), {}, nullptr);
+        run(p);
+        QCOMPARE(detector.calls, 1);
+        // our own XMP/GPS writes change the size but not the picture
+        MediaRecord r = *MediaRepository().get(id);
+        r.size += 4096;
+        MediaRepository().upsert(r);
+        QCOMPARE(run(p).processed, 0);
+        QCOMPARE(detector.calls, 1);
+        // a different picture (crop) is analysed again, even if the modification time was restored
+        r.width += 10;
+        MediaRepository().upsert(r);
+        QCOMPARE(run(p).processed, 1);
+        QCOMPARE(detector.calls, 2);
     }
     void cloudGpsIsReadFromTheHeader()
     {

@@ -68,6 +68,41 @@ private Q_SLOTS:
         QVERIFY(qAbs(ef[224 * 224] - (20 - 127) / 128.f) < 1e-6);
         QVERIFY(Preprocess::yunetInput(QImage(), &size).isEmpty());
     }
+    void scoresBecomeProbabilitiesWhetherOrNotTheModelEndsInSoftmax()
+    {
+        // already probabilities (non-negative, sum 1): left alone, a second softmax would flatten them to ~1/N
+        const QVector<double> probs = Preprocess::probabilities({0.9f, 0.05f, 0.05f});
+        QVERIFY(qAbs(probs[0] - 0.9) < 1e-6);
+        // logits: softmax
+        const QVector<double> soft = Preprocess::probabilities({2.f, 1.f, 0.f});
+        QVERIFY(qAbs(soft[0] + soft[1] + soft[2] - 1.0) < 1e-9);
+        QVERIFY(soft[0] > soft[1] && soft[1] > soft[2]);
+        QVERIFY(qAbs(soft[0] - 0.6652) < 1e-3);
+        // negative values can only be logits
+        const QVector<double> neg = Preprocess::probabilities({-1.f, 0.5f});
+        QVERIFY(neg[1] > neg[0] && qAbs(neg[0] + neg[1] - 1.0) < 1e-9);
+        QVERIFY(Preprocess::probabilities({}).isEmpty());
+        // 1000 near-uniform non-negative scores that do not sum to 1 are logits, not probabilities
+        QVector<float> flat(1000, 0.5f);
+        QVERIFY(qAbs(Preprocess::probabilities(flat)[0] - 0.001) < 1e-9);
+    }
+    void landmarksAlignTheCropForEmbedding()
+    {
+        // the default embedding path crops with a margin, so an embedder without alignment still gets a usable image
+        struct Spy : FaceEmbedder {
+            QSize seen;
+            QString version() const override { return "spy"; }
+            std::optional<QVector<float>> embed(const QImage &c) override { seen = c.size(); return QVector<float>{1.f}; }
+        } spy;
+        QImage img(200, 100, QImage::Format_RGB32);
+        img.fill(Qt::gray);
+        DetectedFace f;
+        f.box = QRectF(0.25, 0.25, 0.5, 0.5);
+        QVERIFY(spy.embedFace(img, f).has_value());
+        QCOMPARE(spy.seen, QSize(140, 70)); // 100×50 box + 20 % margin on each side
+        f.box = QRectF(0.0, 0.0, 0.01, 0.01); // too small to be a face
+        QVERIFY(!spy.embedFace(img, f).has_value());
+    }
     void l2NormalisationAndCosine()
     {
         QVector<float> v{3, 4};

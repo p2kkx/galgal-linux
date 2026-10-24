@@ -12,6 +12,8 @@ namespace Preprocess {
 QVector<float> yunetInput(const QImage &img, QSize *size);
 QVector<float> sfaceInput(const QImage &faceCrop);                     // 112×112, BGR 0…255
 QVector<float> efficientNetInput(const QImage &img, int edge);         // edge×edge, RGB, (x − 127) / 128
+// Class scores → probabilities: scores that already are (all ≥ 0, sum ≈ 1) stay, anything else goes through softmax.
+QVector<double> probabilities(const QVector<float> &scores);
 }
 
 // nullptr when the model or the OpenCV build is missing.
