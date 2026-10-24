@@ -66,6 +66,9 @@ public:
     qint64 albumId() const { return m_filter.albumId; }
     qint64 personId() const { return m_filter.personId; }
     void setPersonId(qint64 id);
+    // Restricts the grid to the full text search result (see SearchIndex); dates are "yyyy-MM-dd" or empty.
+    Q_INVOKABLE void setSearch(const QString &text, bool name, bool tags, bool people, bool ocr, const QString &from, const QString &to);
+    Q_INVOKABLE void clearSearch();
     void setAlbumId(qint64 id);
     QString folder() const { return m_filter.folder; }
     void setFolder(const QString &folder);

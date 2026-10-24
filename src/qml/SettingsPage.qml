@@ -243,6 +243,12 @@ FormCard.FormCardPage {
             enabled: !AnalysisController.running
             onClicked: writeNowDialog.open()
         }
+        FormCard.FormButtonDelegate {
+            text: SearchController.indexing ? i18n("Rebuilding the search index…") : i18n("Rebuild the search index")
+            icon.name: "view-refresh"
+            enabled: !SearchController.indexing
+            onClicked: SearchController.rebuild()
+        }
         FormCard.FormTextDelegate {
             visible: AnalysisController.missingModels.length > 0
             text: i18n("Missing models in %1: %2", AnalysisController.modelDir, AnalysisController.missingModels.join(", "))

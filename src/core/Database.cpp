@@ -156,9 +156,17 @@ bool migrateToV6(QSqlDatabase &db)
     return true;
 }
 
+// Full text search over names, tags, people and recognised text. Kept up to date by SearchIndex, not by triggers.
+bool migrateToV7(QSqlDatabase &db)
+{
+    return exec(db,
+                QStringLiteral("CREATE VIRTUAL TABLE search_fts USING fts5(media_id UNINDEXED, name, tags, people, ocr,"
+                               " tokenize='unicode61 remove_diacritics 2')"));
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7};
     return list;
 }
 

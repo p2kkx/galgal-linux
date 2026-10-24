@@ -14,6 +14,7 @@ Kirigami.Page {
     property string folder: ""
     property double albumId: 0
     property double personId: 0
+    property bool searchMode: false
     property string personName: ""
     property int mediaType: -1
     property string albumName: ""
@@ -21,7 +22,7 @@ Kirigami.Page {
     // Flat grid row of the clicked medium; the main window opens the viewer.
     signal openMedia(var gridModel, int gridRow)
 
-    title: mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : personId > 0 ? personName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    title: searchMode ? i18n("Search") : mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : personId > 0 ? personName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
     padding: 0
 
     MediaGridModel {
@@ -38,9 +39,46 @@ Kirigami.Page {
         Component.onCompleted: reload()
     }
 
+    function runSearch(): void {
+        if (page.searchMode) {
+            model.setSearch(searchField.text, nameBox.checked, tagsBox.checked, peopleBox.checked, ocrBox.checked, fromField.text, toField.text);
+        }
+    }
+    Timer {
+        id: searchDelay
+        interval: 250
+        onTriggered: page.runSearch()
+    }
+    Component.onCompleted: if (page.searchMode) { SearchController.sync(); page.runSearch(); }
+    Connections {
+        target: SearchController
+        function onIndexed() { page.runSearch(); }
+    }
+
     header: QQC2.ToolBar {
-        visible: page.tag !== "" || page.folder !== ""
-        contentItem: RowLayout {
+        visible: page.searchMode || page.tag !== "" || page.folder !== ""
+        contentItem: ColumnLayout {
+          spacing: 0
+          RowLayout {
+            visible: page.searchMode
+            Layout.fillWidth: true
+            Kirigami.SearchField {
+                id: searchField
+                Layout.fillWidth: true
+                placeholderText: i18n("Search names, tags, people and text in pictures")
+                onTextChanged: searchDelay.restart()
+                Component.onCompleted: if (page.searchMode) forceActiveFocus()
+            }
+            QQC2.CheckBox { id: nameBox; text: i18n("Name"); checked: true; onToggled: searchDelay.restart() }
+            QQC2.CheckBox { id: tagsBox; text: i18n("Tags"); checked: true; onToggled: searchDelay.restart() }
+            QQC2.CheckBox { id: peopleBox; text: i18n("People"); checked: true; onToggled: searchDelay.restart() }
+            QQC2.CheckBox { id: ocrBox; text: i18n("Text"); checked: true; onToggled: searchDelay.restart() }
+            QQC2.TextField { id: fromField; implicitWidth: Kirigami.Units.gridUnit * 8; placeholderText: i18n("From (yyyy-mm-dd)"); onTextChanged: searchDelay.restart() }
+            QQC2.TextField { id: toField; implicitWidth: Kirigami.Units.gridUnit * 8; placeholderText: i18n("To (yyyy-mm-dd)"); onTextChanged: searchDelay.restart() }
+          }
+          RowLayout {
+            Layout.fillWidth: true
+            visible: page.tag !== "" || page.folder !== ""
             spacing: Kirigami.Units.largeSpacing
             Kirigami.Chip {
                 visible: page.tag !== ""
@@ -70,6 +108,7 @@ Kirigami.Page {
                 text: Math.round(page.minConfidence * 100) + " %"
             }
             Item { Layout.fillWidth: true }
+          }
         }
     }
 

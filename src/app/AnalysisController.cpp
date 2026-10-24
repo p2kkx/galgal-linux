@@ -12,6 +12,7 @@
 #include "ModelLocator.h"
 #include "OpenCvSteps.h"
 #include "PowerState.h"
+#include "SearchIndex.h"
 #include "TesseractOcr.h"
 
 AnalysisController::AnalysisController(const QString &dataDir, QObject *parent)
@@ -170,6 +171,7 @@ bool AnalysisController::renamePerson(qint64 personId, const QString &name)
     const auto r = repo.rename(personId, name);
     switch (r.kind) {
     case FaceRepository::RenameResult::Renamed:
+        reindexPerson(personId);
         Q_EMIT personsChanged();
         return true;
     case FaceRepository::RenameResult::WouldMerge:
@@ -183,7 +185,12 @@ bool AnalysisController::renamePerson(qint64 personId, const QString &name)
 
 void AnalysisController::mergePersons(qint64 from, qint64 into)
 {
+    const QList<qint64> media = FaceRepository().mediaOfPerson(from);
     FaceRepository().merge(from, into);
+    SearchIndex index;
+    for (const qint64 id : media) {
+        index.reindexMedia(id);
+    }
     Q_EMIT personsChanged();
 }
 
@@ -209,4 +216,12 @@ QVariantMap AnalysisController::detailsOf(qint64 mediaId) const
         people << (p && !p->name.isEmpty() ? p->name : i18n("Unknown person"));
     }
     return {{QStringLiteral("people"), people}, {QStringLiteral("text"), AnalysisState().ocrText(mediaId)}};
+}
+
+void AnalysisController::reindexPerson(qint64 personId) const
+{
+    SearchIndex index;
+    for (const qint64 id : FaceRepository().mediaOfPerson(personId)) {
+        index.reindexMedia(id);
+    }
 }

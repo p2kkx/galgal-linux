@@ -23,6 +23,7 @@
 #include "AlbumModel.h"
 #include "AnalysisController.h"
 #include "LogModel.h"
+#include "SearchController.h"
 #include "PersonsModel.h"
 #include "Database.h"
 #include "VideoController.h"
@@ -178,6 +179,12 @@ int main(int argc, char *argv[])
     auto *analysis = new AnalysisController(dataDir, &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "AnalysisController", analysis);
     QObject::connect(analysis, &AnalysisController::personsChanged, &gallery, &GalleryController::notifyChanged);
+
+    auto *search = new SearchController(&app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "SearchController", search);
+    search->setMinConfidence(Settings::tagMinConfidence());
+    QObject::connect(&gallery, &GalleryController::libraryChanged, search, &SearchController::sync);
+    QTimer::singleShot(1500, search, &SearchController::sync);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

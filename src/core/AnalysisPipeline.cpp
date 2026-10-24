@@ -11,6 +11,7 @@
 #include "FaceRepository.h"
 #include "MetadataReader.h"
 #include "OnlineFolderRepository.h"
+#include "SearchIndex.h"
 #include "TagRepository.h"
 
 namespace {
@@ -43,6 +44,7 @@ AnalysisPipeline::Stats AnalysisPipeline::runOnce(std::atomic_bool *cancel)
     FaceClustering clustering(faceRepo);
     TagRepository tags;
     MediaRepository media;
+    SearchIndex index;
 
     const bool doFaces = m_options.faces && m_steps.detector && m_steps.embedder;
     const bool doClassify = m_options.tags && m_steps.classifier;
@@ -223,6 +225,7 @@ AnalysisPipeline::Stats AnalysisPipeline::runOnce(std::atomic_bool *cancel)
             }
         });
 
+        index.reindexMedia(row.id);
         if (failed) {
             ++stats.failed;
         } else {

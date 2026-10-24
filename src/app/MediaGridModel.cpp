@@ -1,5 +1,7 @@
 #include "MediaGridModel.h"
 
+#include "SearchIndex.h"
+
 #include <QDateTime>
 #include <QLocale>
 #include <QtConcurrent>
@@ -189,6 +191,40 @@ void MediaGridModel::setPersonId(qint64 id)
 {
     if (id != m_filter.personId) {
         m_filter.personId = id;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
+void MediaGridModel::setSearch(const QString &text, bool name, bool tags, bool people, bool ocr, const QString &from, const QString &to)
+{
+    SearchQuery q;
+    q.text = text;
+    q.useName = name;
+    q.useTags = tags;
+    q.usePeople = people;
+    q.useOcr = ocr;
+    const QDate f = QDate::fromString(from, Qt::ISODate), t = QDate::fromString(to, Qt::ISODate);
+    if (f.isValid()) {
+        q.from = f;
+    }
+    if (t.isValid()) {
+        q.to = t;
+    }
+    const MediaFilter s = SearchIndex::filterFor(q);
+    m_filter.fts = s.fts;
+    m_filter.smartFrom = s.smartFrom;
+    m_filter.smartTo = s.smartTo;
+    Q_EMIT filterChanged();
+    reload();
+}
+
+void MediaGridModel::clearSearch()
+{
+    if (m_filter.fts || m_filter.smartFrom || m_filter.smartTo) {
+        m_filter.fts.reset();
+        m_filter.smartFrom.reset();
+        m_filter.smartTo.reset();
         Q_EMIT filterChanged();
         reload();
     }

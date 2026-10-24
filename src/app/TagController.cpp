@@ -1,5 +1,7 @@
 #include "TagController.h"
 
+#include "SearchIndex.h"
+
 #include <QSqlDatabase>
 #include <QVariantMap>
 
@@ -11,6 +13,14 @@
 TagController::TagController(QObject *parent)
     : QObject(parent)
 {
+}
+
+void TagController::reindex(const QList<qint64> &ids) const
+{
+    SearchIndex index;
+    for (const qint64 id : ids) {
+        index.reindexMedia(id);
+    }
 }
 
 void TagController::setWriteToFiles(bool on)
@@ -60,6 +70,7 @@ void TagController::addTags(const QList<qint64> &ids, const QString &input)
     }
     db.commit();
     queueFiles(ids);
+    reindex(ids);
     Q_EMIT tagsChanged();
 }
 
@@ -71,6 +82,7 @@ void TagController::removeTag(const QList<qint64> &ids, const QString &name)
     m_tags.remove(ids, name, TagSource::Auto);
     db.commit();
     queueFiles(ids);
+    reindex(ids);
     Q_EMIT tagsChanged();
 }
 
@@ -78,6 +90,7 @@ void TagController::renameTag(const QString &from, const QString &to)
 {
     const QList<qint64> affected = m_tags.rename(from, to);
     queueFiles(affected);
+    reindex(affected);
     Q_EMIT tagsChanged();
 }
 

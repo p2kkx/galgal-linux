@@ -80,6 +80,7 @@ private:
     };
     RunResult runAnalysis();
     void setProgress(int done, int total);
+    void reindexPerson(qint64 personId) const;
 
     QString m_dataDir, m_modelDir, m_unitDir, m_exe;
     ServiceUnits::Runner m_runner;

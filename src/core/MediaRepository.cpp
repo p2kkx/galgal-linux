@@ -166,6 +166,22 @@ QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *bin
         where << QStringLiteral("media.id IN (SELECT media_id FROM album_items WHERE album_id = :album AND media_id IS NOT NULL)");
         binds->insert(QStringLiteral(":album"), filter.albumId);
     }
+    if (filter.fts) {
+        if (filter.fts->isEmpty()) {
+            where << QStringLiteral("0");
+        } else {
+            where << QStringLiteral("media.id IN (SELECT media_id FROM search_fts WHERE search_fts MATCH :fts)");
+            binds->insert(QStringLiteral(":fts"), *filter.fts);
+        }
+    }
+    if (filter.smartFrom) {
+        where << QStringLiteral("media.smart_ms >= :smartFrom");
+        binds->insert(QStringLiteral(":smartFrom"), *filter.smartFrom);
+    }
+    if (filter.smartTo) {
+        where << QStringLiteral("media.smart_ms <= :smartTo");
+        binds->insert(QStringLiteral(":smartTo"), *filter.smartTo);
+    }
     if (filter.personId > 0) {
         where << QStringLiteral("media.id IN (SELECT media_id FROM faces WHERE person_id = :person)");
         binds->insert(QStringLiteral(":person"), filter.personId);

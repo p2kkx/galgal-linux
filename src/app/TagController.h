@@ -45,6 +45,7 @@ Q_SIGNALS:
 
 private:
     void queueFiles(const QList<qint64> &ids) const;
+    void reindex(const QList<qint64> &ids) const; // keeps the search index in step
 
     TagRepository m_tags;
     bool m_writeToFiles = true;

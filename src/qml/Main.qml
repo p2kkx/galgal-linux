@@ -59,6 +59,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("albums", albumsPage)
             },
             Kirigami.Action {
+                text: i18n("Search")
+                icon.name: "edit-find"
+                checked: root.currentPage === "search"
+                onTriggered: root.show("search", searchPage)
+            },
+            Kirigami.Action {
                 text: i18n("People")
                 icon.name: "im-user"
                 checked: root.currentPage === "people"
@@ -120,6 +126,14 @@ Kirigami.ApplicationWindow {
 
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
+    Component {
+        id: searchPage
+        GalleryPage {
+            searchMode: true
+            onOpenMedia: (model, row) => root.openViewer(model, row)
+        }
     }
 
     Component {
