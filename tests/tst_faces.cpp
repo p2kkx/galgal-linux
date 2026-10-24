@@ -201,6 +201,21 @@ private Q_SLOTS:
         MediaRepository().removeByPaths({"/x/1.jpg"});
         QCOMPARE(scalar("SELECT COUNT(*) FROM analysis_state"), 0);
     }
+    void filterByPerson()
+    {
+        const qint64 m1 = addMedia("/x/1.jpg");
+        const qint64 m2 = addMedia("/x/2.jpg");
+        addMedia("/x/3.jpg");
+        const qint64 anna = personWith({m1, m2}, "Anna");
+        personWith({m2});
+        MediaFilter f;
+        f.personId = anna;
+        QCOMPARE(MediaRepository().list(SortMode::Name, f).size(), 2);
+        f.personId = 999999;
+        QCOMPARE(MediaRepository().list(SortMode::Name, f).size(), 0);
+        f.personId = 0;
+        QCOMPARE(MediaRepository().list(SortMode::Name, f).size(), 3); // no person = no restriction
+    }
     void ocrTextTableExists()
     {
         const qint64 m = addMedia("/x/1.jpg");

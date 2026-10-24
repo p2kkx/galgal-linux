@@ -37,6 +37,7 @@ struct MediaFilter {
     QString folder;            // including subfolders
     QStringList excludedFolders;
     std::optional<MediaType> type; // photos or videos only
+    qint64 personId = 0; // pictures with a face of this person
     qint64 albumId = 0; // members of this album that are available on this device
 };
 

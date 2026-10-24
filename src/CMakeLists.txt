@@ -42,6 +42,7 @@ add_library(galgalcore STATIC
     core/FaceClustering.cpp
     core/AnalysisPipeline.cpp
     core/AnalysisLock.cpp
+    core/AnalysisExport.cpp
     core/PowerState.cpp
     core/ServiceUnits.cpp
     core/ModelLocator.cpp
@@ -76,6 +77,9 @@ add_library(galgalapp STATIC
     app/AlbumController.cpp
     app/VideoController.cpp
     app/AlbumModel.cpp
+    app/AnalysisController.cpp
+    app/PersonsModel.cpp
+    app/LogModel.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)

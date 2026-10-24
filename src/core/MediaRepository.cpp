@@ -166,6 +166,10 @@ QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *bin
         where << QStringLiteral("media.id IN (SELECT media_id FROM album_items WHERE album_id = :album AND media_id IS NOT NULL)");
         binds->insert(QStringLiteral(":album"), filter.albumId);
     }
+    if (filter.personId > 0) {
+        where << QStringLiteral("media.id IN (SELECT media_id FROM faces WHERE person_id = :person)");
+        binds->insert(QStringLiteral(":person"), filter.personId);
+    }
     for (int i = 0; i < filter.excludedFolders.size(); ++i) {
         const QString name = QStringLiteral(":ex%1").arg(i);
         where << QStringLiteral("NOT (folder = %1 OR substr(folder, 1, length(%1) + 1) = %1 || '/')").arg(name);
