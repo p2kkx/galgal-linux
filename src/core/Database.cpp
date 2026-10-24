@@ -79,9 +79,15 @@ bool migrateToV2(QSqlDatabase &db)
     return exec(db, QStringLiteral("UPDATE media SET ctime_ms = 0"));
 }
 
+// generation: bumped by every enqueue so the worker can tell whether a request arrived while it was writing
+bool migrateToV3(QSqlDatabase &db)
+{
+    return exec(db, QStringLiteral("ALTER TABLE write_queue ADD COLUMN generation INTEGER NOT NULL DEFAULT 0"));
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3};
     return list;
 }
 

@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Tasks 0–11 committet, 19/19 Tests grün. Als Nächstes: Review-Befunde M2 abarbeiten, dann Plan für Meilenstein 3 (Nextcloud, Alben) schreiben und dem Nutzer geben. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
+Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch, 7 wichtig) behoben, 19/19 Tests grün. Als Nächstes: Plan für Meilenstein 3 (Nextcloud, Alben) dem Nutzer zur Durchsicht geben. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -84,3 +84,8 @@ Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Tasks 0–11 committet, 19
 ## Hinweise M2 Abschluss
 - Voll-Build `-j1` ohne Warnungen aus eigenem Code (nur `-Wmissing-field-initializers` in `tst_scanner.cpp` aus M1 und Qt-Paketrauschen). `po/` neu extrahiert (C++ als C++, QML als JavaScript), 158 Meldungen, `msgfmt -c` ok.
 - Gesamt nicht interaktiv geprüft (kein Eingabewerkzeug): siehe die Hinweise zu Task 4, 5, 8, 9/10. Beim Nutzertest besonders: Tag-Eingabe/Chips, Tags-Seite (Rechtsklick-Menü), Editor (Ziehen, Stift, Verpixeln, Speichern-Dialog), Ordnerbaum-Häkchen.
+
+## Review M2 (frischer Reviewer, Opus) – behoben
+- Kritisch: (C1) Tags nur in der DB gingen beim Scan verloren, wenn „Tags in Dateien schreiben“ aus war → `ScanOptions.writeTagsToFiles`, dann werden Datei-Tags nur hinzugefügt. (C2) Lost Update in der Schreibwarteschlange → Spalte `generation` (Migration v3), Worker löscht/aktualisiert nur bei gleicher Generation.
+- Wichtig: (I1) Lesefehler zählte als „keine Tags“ → `XmpTagData::ok`, Scanner überspringt. (I2) entfernte/umbenannte AUTO-Tags kamen aus der Datei zurück → `writeManual(…, keepAuto)` aus der DB. (I3) Unterordner unter ausgeschlossenem Elternordner lassen sich nicht einzeln einschließen (`locked`), sonst würden dessen eigene Dateien sichtbar. (I4) XMP-Schreiben jetzt atomar über Kopie + `rename` (Ordner muss beschreibbar sein, sonst `ReadOnly`). (I5) Zuschneide-Rahmen folgt `stateChanged` (Drehen/Undo). (I6) Worker prüft den Stopp zwischen den Dateien. (I7) Kachel-Stempel in `sameList`, damit „Original ersetzen“ im Raster ankommt.
+- Zurückgestellt (Minor, bewusst): siehe Ledger-Liste M1–M19 – u.a. Umlaute bei Tag-Groß/Klein (SQLite NOCASE nur ASCII), Tag-Namen die mit „type=“ beginnen, Vorschau-Leistung bei 24-MP-Bildern, Tastenkürzel verdeckter Seiten (Strg+G/Strg+E im Editor – beim Nutzertest prüfen!), „Als Kopie speichern“ zeigt weiter das Original, Statusleiste der Queue nur nach vollem Durchlauf.

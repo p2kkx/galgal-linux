@@ -286,6 +286,35 @@ private Q_SLOTS:
         scanner.scan({{lib}});
         QCOMPARE(manualNames(id), (QStringList{"Fremd", "Zwei"}));
     }
+    void tagsOnlyInTheDatabaseSurviveWhenFileWritingIsOff()
+    {
+        const QString lib = freshLibrary();
+        LibraryScanner scanner;
+        ScanOptions options{{lib}};
+        options.writeTagsToFiles = false;
+        scanner.scan(options);
+        const qint64 id = idOf(lib, "photo.jpg");
+        TagRepository().addManual({id}, "Nur DB"); // never reaches the file: writing is off
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Extern"}, "1"), XmpWriteResult::Ok); // file changes elsewhere
+        scanner.scan(options);
+        QCOMPARE(manualNames(id), (QStringList{"Extern", "Nur DB"})); // file tags are added, DB tags kept
+    }
+    void readErrorDoesNotWipeTags()
+    {
+        const QString lib = freshLibrary();
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Urlaub"}, "1"), XmpWriteResult::Ok);
+        LibraryScanner scanner;
+        scanner.scan({{lib}});
+        const qint64 id = idOf(lib, "photo.jpg");
+        QCOMPARE(manualNames(id), QStringList{"Urlaub"});
+        // the file becomes unreadable for exiv2 (garbage, new size): reading fails, tags must stay
+        QFile f(lib + "/photo.jpg");
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("garbage that is no image at all");
+        f.close();
+        scanner.scan({{lib}});
+        QCOMPARE(manualNames(id), QStringList{"Urlaub"});
+    }
     void galgalTagsWithConfidenceAreAuto()
     {
         const QString lib = freshLibrary();

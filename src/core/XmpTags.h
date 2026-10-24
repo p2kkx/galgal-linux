@@ -15,6 +15,7 @@ struct XmpTagData {
     QStringList subjects;            // dc:subject
     QList<XmpGalgalTag> galgalTags;  // galgal:Tags (format of the phone app)
     QStringList faceNames;           // mwg-rs:RegionList entries of Type=Face (read only)
+    bool ok = true;                  // false: the file could not be read (not the same as "has no tags")
 };
 
 enum class XmpWriteResult { Ok, ReadOnly, Unsupported, Failed };
@@ -26,9 +27,12 @@ bool supportsWriting(const QString &path);
 XmpTagData read(const QString &path);
 // dc:subject plus galgal:Tags entries without Confidence, deduplicated case-insensitively.
 QStringList manualTags(const XmpTagData &data);
-// Read-modify-write: replaces dc:subject and the confidence-less galgal:Tags entries, keeps everything else
-// (other XMP, EXIF, AUTO tags) and the file's access/modification times. Never throws.
 // Number of read() calls so far (lets tests assert that unchanged files are not re-read).
 int readCount();
-XmpWriteResult writeManual(const QString &path, const QStringList &manual, const QString &appVersion);
+// Read-modify-write on a copy that replaces the file atomically (a crash or a full disk leaves the original intact,
+// so the folder must be writable): replaces dc:subject and the confidence-less galgal:Tags entries, keeps everything
+// else (other XMP, EXIF) and the file's access/modification times. AUTO tags (with confidence) stay, or, if
+// `keepAuto` is given, only those whose label is listed there (the user removed the others). Never throws.
+XmpWriteResult writeManual(const QString &path, const QStringList &manual, const QString &appVersion,
+                           const std::optional<QStringList> &keepAuto = std::nullopt);
 }

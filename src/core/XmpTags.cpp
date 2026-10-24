@@ -1,10 +1,12 @@
 #include "XmpTags.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QMap>
 #include <QRegularExpression>
 #include <QSet>
 #include <atomic>
+#include <cstdio>
 #include <exiv2/exiv2.hpp>
 #include <mutex>
 
@@ -144,7 +146,9 @@ XmpTagData XmpTags::read(const QString &path)
         out.galgalTags = galgalTags(xmp);
         out.faceNames = faceNames(xmp);
     } catch (const std::exception &) {
-        return {};
+        XmpTagData failed;
+        failed.ok = false;
+        return failed;
     }
     return out;
 }
@@ -170,7 +174,8 @@ QStringList XmpTags::manualTags(const XmpTagData &data)
     return out;
 }
 
-XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manual, const QString &appVersion)
+XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manual, const QString &appVersion,
+                                    const std::optional<QStringList> &keepAuto)
 {
     if (!supportsWriting(path)) {
         return XmpWriteResult::Unsupported;
@@ -179,23 +184,31 @@ XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manu
     if (!info.exists()) {
         return XmpWriteResult::Failed;
     }
-    if (!info.isWritable()) {
+    const QString target = info.canonicalFilePath(); // a symlink is replaced by content, not by a file
+    const QFileInfo targetInfo(target);
+    if (!targetInfo.isWritable() || !QFileInfo(targetInfo.absolutePath()).isWritable()) {
         return XmpWriteResult::ReadOnly;
     }
     registerNamespace();
-    const auto times = FileTimes::save(path);
+    const auto times = FileTimes::save(target);
     if (!times) {
         return XmpWriteResult::Failed;
     }
+    const QString tmp = targetInfo.absolutePath() + QStringLiteral("/.") + targetInfo.completeBaseName() + QStringLiteral(".galgal-xmp.")
+        + targetInfo.suffix();
+    QFile::remove(tmp);
+    if (!QFile::copy(target, tmp)) {
+        return XmpWriteResult::Failed;
+    }
     try {
-        auto image = Exiv2::ImageFactory::open(path.toStdString());
+        auto image = Exiv2::ImageFactory::open(tmp.toStdString());
         image->readMetadata();
         Exiv2::XmpData &xmp = image->xmpData();
 
         QList<XmpGalgalTag> entries;
         for (const XmpGalgalTag &t : galgalTags(xmp)) {
-            if (t.confidence) {
-                entries << t; // AUTO tags stay as they are
+            if (t.confidence && (!keepAuto || keepAuto->contains(t.label, Qt::CaseInsensitive))) {
+                entries << t;
             }
         }
         for (const QString &name : manual) {
@@ -225,9 +238,14 @@ XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manu
         }
         image->writeMetadata();
     } catch (const std::exception &) {
-        FileTimes::restore(path, *times);
+        QFile::remove(tmp);
         return XmpWriteResult::Failed;
     }
-    FileTimes::restore(path, *times);
+    QFile::setPermissions(tmp, QFile::permissions(target));
+    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(target).constData()) != 0) {
+        QFile::remove(tmp);
+        return XmpWriteResult::Failed;
+    }
+    FileTimes::restore(target, *times);
     return XmpWriteResult::Ok;
 }

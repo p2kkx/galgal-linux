@@ -116,7 +116,15 @@ struct Walker {
         if (queued.exec() && queued.next()) {
             return;
         }
-        tags.replaceManual(id, XmpTags::manualTags(xmp));
+        QStringList manual = XmpTags::manualTags(xmp);
+        if (!options.writeTagsToFiles) {
+            for (const MediaTag &t : tags.tagsOf(id)) {
+                if (t.source == TagSource::Manual && !manual.contains(t.name, Qt::CaseInsensitive)) {
+                    manual << t.name;
+                }
+            }
+        }
+        tags.replaceManual(id, manual);
         QList<MediaTag> autos;
         QSet<QString> fromFile;
         for (const XmpGalgalTag &t : xmp.galgalTags) {
@@ -220,6 +228,9 @@ struct Walker {
         std::optional<XmpTagData> xmp;
         if (type == MediaType::Photo && XmpTags::supportsWriting(path)) {
             xmp = XmpTags::read(path);
+            if (!xmp->ok) {
+                xmp.reset(); // unreadable right now: keep what the database knows
+            }
         }
         pending.append({r, !isKnown, xmp});
         if (pending.size() >= kBatchSize) {

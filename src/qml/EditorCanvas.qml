@@ -38,7 +38,8 @@ Item {
 
     Connections {
         target: root.controller
-        function onRotationChanged() { if (root.tool === "crop") root.resetCropBox(); }
+        // rotation, undo/redo and loading all end up here; the box follows the committed crop
+        function onStateChanged() { if (root.tool === "crop") root.resetCropBox(); }
         function onLoadedChanged() { if (root.tool === "crop") root.resetCropBox(); }
     }
 

@@ -14,7 +14,7 @@ class FolderTreeModel : public QAbstractItemModel
     Q_PROPERTY(QStringList excludedFolders READ excludedFolders WRITE setExcludedFolders NOTIFY excludedFoldersChanged)
 
 public:
-    enum Roles { NameRole = Qt::UserRole + 1, PathRole, CountRole, CheckStateRole, IsRootRole };
+    enum Roles { NameRole = Qt::UserRole + 1, PathRole, CountRole, CheckStateRole, IsRootRole, LockedRole };
     Q_ENUM(Roles)
 
     explicit FolderTreeModel(QObject *parent = nullptr);
@@ -26,6 +26,7 @@ public:
     void setExcludedFolders(const QStringList &folders); // from the settings, does not emit excludedFoldersChanged
 
     Q_INVOKABLE void reload();
+    // LockedRole: hidden only because a parent folder is excluded; such a folder cannot be included on its own.
     // Unchecked = excluded (or inside an excluded folder), PartiallyChecked = something below is excluded.
     Q_INVOKABLE void setExcluded(const QModelIndex &index, bool excluded);
 

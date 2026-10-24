@@ -25,10 +25,10 @@ class tst_Database : public QObject
     Q_OBJECT
     QTemporaryDir dir;
 private Q_SLOTS:
-    void freshDbIsVersion2()
+    void freshDbIsVersion3()
     {
         QVERIFY(Database::open(dir.filePath("a.db")));
-        QCOMPARE(Database::schemaVersion(), 2);
+        QCOMPARE(Database::schemaVersion(), 3);
     }
     void v1DbIsUpgradedAndKeepsData()
     {
@@ -40,12 +40,12 @@ private Q_SLOTS:
         r.ctimeMs = 7;
         const qint64 id = repo.upsert(r);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 2);
+        QCOMPARE(Database::schemaVersion(), 3);
         QVERIFY(repo.get(id).has_value());
         QCOMPARE(repo.get(id)->ctimeMs, 0); // forces one re-scan so existing XMP tags get imported
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT COUNT(*) FROM tags"));
-        QVERIFY(q.exec("SELECT COUNT(*) FROM write_queue"));
+        QVERIFY(q.exec("SELECT COUNT(*), MAX(generation) FROM write_queue"));
     }
     void reopenDoesNotMigrateAgain()
     {
@@ -54,7 +54,7 @@ private Q_SLOTS:
         MediaRepository repo;
         repo.upsert(rec("/x/a.jpg", 1));
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 2);
+        QCOMPARE(Database::schemaVersion(), 3);
         QCOMPARE(repo.list(SortMode::Smart, false).size(), 1);
     }
     void upsertSamePathUpdates()

@@ -128,12 +128,17 @@ private Q_SLOTS:
         m.setExcluded(find(m, "/lib/a/other"), true); // already hidden through its parent
         QCOMPARE(m.excludedFolders(), QStringList{"/lib/a"});
         QCOMPARE(find(m, "/lib/a/sub/deep").data(FolderTreeModel::CheckStateRole).toInt(), int(Qt::Unchecked));
-        // including a child of an excluded folder keeps its siblings excluded
+        // a child of an excluded folder cannot be included on its own: files directly in the parent would reappear
+        // and folders that do not exist yet would show up
         m.setExcluded(find(m, "/lib/a/other"), false);
+        QCOMPARE(m.excludedFolders(), QStringList{"/lib/a"});
+        QVERIFY(find(m, "/lib/a/other").data(FolderTreeModel::LockedRole).toBool());
+        QVERIFY(!find(m, "/lib/a").data(FolderTreeModel::LockedRole).toBool());
+        QVERIFY(!find(m, "/lib").data(FolderTreeModel::LockedRole).toBool());
+        // the excluded folder itself can be included again, which frees everything below
+        m.setExcluded(find(m, "/lib/a"), false);
+        QVERIFY(m.excludedFolders().isEmpty());
         QCOMPARE(find(m, "/lib/a/other").data(FolderTreeModel::CheckStateRole).toInt(), int(Qt::Checked));
-        QCOMPARE(find(m, "/lib/a/sub").data(FolderTreeModel::CheckStateRole).toInt(), int(Qt::Unchecked));
-        QCOMPARE(find(m, "/lib/a").data(FolderTreeModel::CheckStateRole).toInt(), int(Qt::PartiallyChecked));
-        QCOMPARE(m.excludedFolders(), QStringList{"/lib/a/sub"});
     }
     void exclusionHidesButKeepsRows()
     {

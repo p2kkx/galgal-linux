@@ -157,6 +157,20 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
     }
 
+    void replacedFileRefreshesTheTileStamp()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        const qint64 id = m.mediaIdAt(1);
+        const qint64 before = m.data(m.index(1), MediaGridModel::StampRole).toLongLong();
+        MediaRecord r = *MediaRepository().get(id);
+        r.size += 1234; // "replace original": same mtime, different content
+        MediaRepository().upsert(r);
+        loaded(m);
+        QVERIFY(m.data(m.index(1), MediaGridModel::StampRole).toLongLong() != before);
+    }
+
     void favoritesOnlyAndSortChange()
     {
         fill();

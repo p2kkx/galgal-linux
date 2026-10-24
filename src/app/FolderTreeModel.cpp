@@ -145,22 +145,10 @@ void FolderTreeModel::setExcluded(const QModelIndex &idx, bool excluded)
                 top = e;
             }
         }
-        m_excluded.removeIf([&](const QString &e) { return e == top || e.startsWith(below); });
         if (!top.isEmpty() && top != path) {
-            // the excluded parent stays hidden except for the way down to this folder: exclude the siblings on that way
-            const Node *step = m_byPath.value(top);
-            while (step && step->path != path) {
-                const Node *next = nullptr;
-                for (const auto &child : step->children) {
-                    if (isInside(path, child->path)) {
-                        next = child.get();
-                    } else {
-                        m_excluded << child->path;
-                    }
-                }
-                step = next;
-            }
+            return; // hidden through a parent: including only this child would expose the parent's own files
         }
+        m_excluded.removeIf([&](const QString &e) { return e == path || e.startsWith(below); });
     }
     if (m_excluded != before) {
         emitAllChanged();
@@ -228,11 +216,13 @@ QVariant FolderTreeModel::data(const QModelIndex &index, int role) const
         return checkState(node);
     case IsRootRole:
         return node->isRoot;
+    case LockedRole:
+        return isExcludedPath(node->path) && !m_excluded.contains(node->path);
     }
     return {};
 }
 
 QHash<int, QByteArray> FolderTreeModel::roleNames() const
 {
-    return {{Qt::DisplayRole, "display"}, {NameRole, "name"}, {PathRole, "path"}, {CountRole, "count"}, {CheckStateRole, "checkState"}, {IsRootRole, "isRoot"}};
+    return {{Qt::DisplayRole, "display"}, {NameRole, "name"}, {PathRole, "path"}, {CountRole, "count"}, {CheckStateRole, "checkState"}, {IsRootRole, "isRoot"}, {LockedRole, "locked"}};
 }

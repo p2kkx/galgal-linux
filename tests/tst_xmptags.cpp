@@ -1,4 +1,5 @@
 #include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
 #include <QImage>
 #include <QTemporaryDir>
@@ -137,6 +138,44 @@ private Q_SLOTS:
         QVERIFY(found);
         QCOMPARE(d.galgalTags.size(), 2);
     }
+    void keepAutoDropsAutoTagsTheDatabaseNoLongerHas()
+    {
+        const QString p = makeImage("k.jpg");
+        addAutoTag(p, "Strand", 0.7);
+        // the user removed "Strand" in galgal: the file must lose it too, and nothing new is added
+        QCOMPARE(XmpTags::writeManual(p, {"Oma"}, "2.0", QStringList{"Katze"}), XmpWriteResult::Ok);
+        const auto d = XmpTags::read(p);
+        QCOMPARE(d.galgalTags.size(), 1);
+        QCOMPARE(d.galgalTags[0].label, QString("Oma"));
+        // an auto tag that is still wanted stays
+        withXmp(p, [](Exiv2::XmpData &x) {
+            x["Xmp.galgal.Tags[2]/galgal:Label"] = "Hund";
+            x["Xmp.galgal.Tags[2]/galgal:Confidence"] = "0.9";
+        });
+        QCOMPARE(XmpTags::writeManual(p, {"Oma"}, "2.0", QStringList{"hund"}), XmpWriteResult::Ok);
+        QCOMPARE(XmpTags::read(p).galgalTags.size(), 2);
+    }
+    void writeIsAtomicAndNeedsAWritableFolder()
+    {
+        QTemporaryDir d;
+        const QString p = d.filePath("a.jpg");
+        QImage img(20, 20, QImage::Format_RGB32);
+        img.fill(Qt::red);
+        QVERIFY(img.save(p));
+        QVERIFY(QFile::setPermissions(p, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup));
+        const auto permissions = QFileInfo(p).permissions();
+        QCOMPARE(XmpTags::writeManual(p, {"Oma"}, "1"), XmpWriteResult::Ok);
+        // no temp leftovers, permissions kept
+        QCOMPARE(QDir(d.path()).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot), QStringList{"a.jpg"});
+        QCOMPARE(QFileInfo(p).permissions(), permissions);
+        // read-only folder: the file cannot be replaced safely, so it stays byte-identical and is reported
+        const QByteArray before = hash(p);
+        QVERIFY(QFile::setPermissions(d.path(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const XmpWriteResult r = XmpTags::writeManual(p, {"Opa"}, "1");
+        QVERIFY(QFile::setPermissions(d.path(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        QCOMPARE(r, XmpWriteResult::ReadOnly);
+        QCOMPARE(hash(p), before);
+    }
     void removingManualTagRemovesBoth()
     {
         const QString p = makeImage("r.png");
@@ -219,7 +258,9 @@ private Q_SLOTS:
         QCOMPARE(XmpTags::writeManual(p, {"A"}, "1"), XmpWriteResult::Failed);
         QCOMPARE(hash(p), before);
         QVERIFY(XmpTags::read(p).subjects.isEmpty());
-        QVERIFY(XmpTags::read(work.filePath("missing.jpg")).galgalTags.isEmpty());
+        QVERIFY(!XmpTags::read(p).ok); // a read error is not "no tags"
+        QVERIFY(!XmpTags::read(work.filePath("missing.jpg")).ok);
+        QVERIFY(XmpTags::read(makeImage("fine.jpg")).ok);
     }
 };
 

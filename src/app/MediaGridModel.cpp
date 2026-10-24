@@ -178,7 +178,8 @@ bool MediaGridModel::sameList(const QList<MediaRecord> &a, const QList<MediaReco
         return false;
     }
     for (int i = 0; i < a.size(); ++i) {
-        if (a[i].id != b[i].id || a[i].favorite != b[i].favorite || a[i].orientation != b[i].orientation || a[i].smartMs != b[i].smartMs) {
+        if (a[i].id != b[i].id || a[i].favorite != b[i].favorite || a[i].orientation != b[i].orientation || a[i].smartMs != b[i].smartMs
+            || mediaStamp(a[i]) != mediaStamp(b[i])) {
             return false;
         }
     }

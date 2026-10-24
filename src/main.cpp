@@ -80,6 +80,7 @@ int main(int argc, char *argv[])
         options.roots = Settings::libraryFolders();
         options.hideHidden = Settings::hideHiddenFolders();
         options.excludedFolders = Settings::excludedFolders();
+        options.writeTagsToFiles = Settings::writeTagsToFiles();
         gallery.configure(options);
     };
     auto *tagController = new TagController(&app);
@@ -91,6 +92,7 @@ int main(int argc, char *argv[])
     configureGallery();
     tagController->setQueueState(gallery.writeQueue()->pendingCount(), gallery.writeQueue()->parkedCount());
     QObject::connect(Settings::self(), &Settings::libraryFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
+    QObject::connect(Settings::self(), &Settings::writeTagsToFilesChanged, &gallery, [&] { configureGallery(); });
     QObject::connect(Settings::self(), &Settings::excludedFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     // camera folder: until the user picks one, the folder named DCIM/Camera with the most media
     const auto guessCameraFolder = [] {

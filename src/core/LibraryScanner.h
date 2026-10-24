@@ -7,6 +7,9 @@ struct ScanOptions {
     QStringList roots;
     bool hideHidden = true;
     QStringList excludedFolders;
+    // false: tags are not written into the files, so the database may know tags the file lacks; the file's tags are
+    // then only added to the database, never used to replace it
+    bool writeTagsToFiles = true;
 };
 
 struct ScanResult {

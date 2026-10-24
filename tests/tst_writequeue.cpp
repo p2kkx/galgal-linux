@@ -1,10 +1,13 @@
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QFile>
 #include <QImage>
 #include <QSignalSpy>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTest>
+#include <atomic>
+#include <exiv2/exiv2.hpp>
 
 #include "Database.h"
 #include "MediaRepository.h"
@@ -167,6 +170,77 @@ private Q_SLOTS:
         QCOMPARE(second.pendingCount(), 1);
         QCOMPARE(second.processDue(0), 1);
         QCOMPARE(XmpTags::manualTags(XmpTags::read(p)), QStringList{"Oma"});
+    }
+    void enqueueWhileWritingIsNotLost()
+    {
+        const QString p = addFile("lost.jpg", {"Urlaub"});
+        const qint64 id = MediaRepository().byFolderPrefix(work.path()).value(p).id;
+        WriteQueue q;
+        WriteQueue::enqueue({p});
+        // while the worker has written the file, the user adds another tag and enqueues again
+        WriteQueue::testHookAfterWrite = [&](const QString &) {
+            WriteQueue::testHookAfterWrite = nullptr;
+            tags.addManual({id}, "2024");
+            WriteQueue::enqueue({p});
+        };
+        QCOMPARE(q.processDue(0), 1);
+        QCOMPARE(rowCount(), 1); // the newer request is still open
+        QCOMPARE(q.processDue(0), 1);
+        QCOMPARE(rowCount(), 0);
+        QCOMPARE(XmpTags::manualTags(XmpTags::read(p)).size(), 2);
+    }
+    void removedAutoTagsDisappearFromTheFile()
+    {
+        const QString p = addFile("auto.jpg", {"Oma"});
+        const qint64 id = MediaRepository().byFolderPrefix(work.path()).value(p).id;
+        tags.replaceAuto(id, {{"Strand", {}, TagSource::Auto, 0.8, "1"}, {"Katze", {}, TagSource::Auto, 0.6, "1"}});
+        WriteQueue q;
+        WriteQueue::enqueue({p});
+        QCOMPARE(q.processDue(0), 1);
+        // the file only carries manual tags and the database's own automatic ones if they were there before: none yet
+        tags.remove({id}, "Strand", TagSource::Auto); // user removes it
+        {
+            // simulate a phone-written file that has both labels
+            auto image = Exiv2::ImageFactory::open(p.toStdString());
+            image->readMetadata();
+            Exiv2::XmpData &x = image->xmpData();
+            x["Xmp.galgal.Tags[2]/galgal:Label"] = "Strand";
+            x["Xmp.galgal.Tags[2]/galgal:Confidence"] = "0.8";
+            x["Xmp.galgal.Tags[3]/galgal:Label"] = "Katze";
+            x["Xmp.galgal.Tags[3]/galgal:Confidence"] = "0.6";
+            image->writeMetadata();
+        }
+        WriteQueue::enqueue({p});
+        QCOMPARE(q.processDue(0), 1);
+        QStringList labels;
+        for (const auto &t : XmpTags::read(p).galgalTags) {
+            labels << t.label;
+        }
+        labels.sort();
+        QCOMPARE(labels, (QStringList{"Katze", "Oma"})); // "Strand" is gone, "Katze" (still in the database) stays
+    }
+    void stopBetweenRowsLeavesTheRestQueued()
+    {
+        QStringList paths;
+        for (int i = 0; i < 30; ++i) {
+            paths << addFile(QString("s%1.jpg").arg(i), {"Oma"});
+        }
+        WriteQueue q;
+        std::atomic_bool fired{false};
+        WriteQueue::testHookAfterWrite = [&](const QString &) {
+            WriteQueue::testHookAfterWrite = nullptr;
+            q.requestStop(); // the app is closing while the worker is busy
+            fired = true;
+        };
+        q.start();
+        WriteQueue::enqueue(paths);
+        QTRY_VERIFY_WITH_TIMEOUT(fired.load(), 10000);
+        q.stop();
+        QVERIFY(q.pendingCount() > 0); // not all 30 were written before the worker noticed
+        QVERIFY(q.pendingCount() < 30);
+        // a restart picks the rest up
+        QCOMPARE(q.processDue(QDateTime::currentMSecsSinceEpoch()), q.pendingCount());
+        QCOMPARE(rowCount(), 0);
     }
     void workerThreadDrainsQueue()
     {

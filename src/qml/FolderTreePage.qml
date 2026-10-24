@@ -56,6 +56,7 @@ Kirigami.Page {
             required property int count
             required property int checkState
             required property bool isRoot
+            required property bool locked
 
             implicitWidth: view.width
             implicitHeight: Kirigami.Units.gridUnit * 2
@@ -75,6 +76,7 @@ Kirigami.Page {
                 }
                 QQC2.CheckBox {
                     tristate: true
+                    enabled: !node.locked // hidden through a parent: include the parent instead
                     checkState: node.checkState
                     // the model decides; a click only asks it to flip
                     nextCheckState: () => node.checkState
