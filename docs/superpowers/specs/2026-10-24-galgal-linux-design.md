@@ -137,7 +137,7 @@ Dateiname: Albumname, für Dateisysteme bereinigt, Endung `.galgal.json`
   "modifiedBy": "galgal-linux@pc",
   "items": [
     {
-      "path": "/Photos/2026/IMG_0001.jpg",  // relativ zum Nextcloud-User-Root, null wenn nur lokal
+      "path": "../Fotos/2026/IMG_0001.jpg", // relativ zum Ordner der Album-Datei, null wenn nur lokal
       "name": "IMG_0001.jpg",
       "size": 3481234,                       // Bytes
       "takenAt": "2026-07-01T10:22:13",      // EXIF, lokale Zeit wie in EXIF, optional
@@ -149,7 +149,13 @@ Dateiname: Albumname, für Dateisysteme bereinigt, Endung `.galgal.json`
 }
 ```
 
-**Zuordnung auf einem Gerät** (Reihenfolge): (1) `path` = Cloud-Pfad einer bekannten Zeile;
+**Relative Pfade (Nutzerentscheidung):** `path` ist relativ zum Ordner der Album-Datei (wie bei
+Playlists, `/`-getrennt, URL-unkodiert). Liegt der Collections-Ordner im Bilderordner, überlebt alles ein
+Verschieben des ganzen Bilderordners ohne Änderung. Liegt er außerhalb (Default `galgal-collections/` im
+Nextcloud-Root), greift die **Selbstheilung**: nicht auflösbarer Pfad → Zuordnung über (3) unten →
+eindeutiger Treffer → `path` wird beim nächsten Schreiben korrigiert (meine Wahl).
+
+**Zuordnung auf einem Gerät** (Reihenfolge): (1) `path` (aufgelöst gegen den Collections-Ordner) = Cloud-Pfad einer bekannten Zeile;
 (2) bekannte Verknüpfung lokal↔Cloud (Handy: Sync-Paar-Link; PC: Nextcloud-Sync-Ordner, 5.3);
 (3) `name` + exakte `size` + ggf. `takenAt` eindeutig → lokale Zeile. Nicht eindeutig → nicht zuordnen,
 Eintrag bleibt in der Datei erhalten und wird angezeigt als „nicht verfügbar" (nie stillschweigend gelöscht).
@@ -195,7 +201,8 @@ Strings EN+DE) und werden dort committet.
    lokaler Sync-Ordner ↔ Remote-Pfad lesen. Dateien darin gelten als lokal **und** Cloud (ein Eintrag,
    Fall-A-Löschdialog), ohne Upload/Download.
 4. **Backup-Ordnerpaare** bleiben (lokaler Ordner → Nextcloud, Intervall, Dedup per SHA-256, Protokoll),
-   laufen aber nur bei geöffneter App bzw. optional per systemd-User-Timer (`galgal-linux --sync`).
+   laufen bei geöffneter App oder – in den Einstellungen umschaltbar – im Hintergrund per systemd-User-Timer
+   (`galgal-linux --backup`, siehe 5.13).
    Akku-Modi entfallen auf dem Desktop bis auf „nur am Netzteil" (UPower), „nur WLAN" über NetworkManager.
 5. **Kamera-Eintrag** → „Kamera-Ordner" (einstellbarer Ordner, z.B. Nextcloud-InstantUpload).
 6. **Standard-Bildbetrachter:** `.desktop` mit `MimeType=image/*;video/*`, `galgal-linux <datei>` öffnet
@@ -212,6 +219,17 @@ Strings EN+DE) und werden dort committet.
     Rückgängig/Wiederholen.
 12. **Layout:** Seitenleiste dauerhaft sichtbar (Kirigami GlobalDrawer, auf breitem Fenster angeheftet),
     Detailansicht als rechtes Seitenpanel neben dem Viewer statt Bottom-Sheet.
+
+13. **Hintergrunddienste (Nutzerentscheidung):** in den Einstellungen getrennt schaltbar
+    - „Backup im Hintergrund" → systemd-User-Timer + Service `galgal-linux-backup` (Intervall aus den
+      Backup-Einstellungen).
+    - „Bildanalyse im Hintergrund" → systemd-User-Timer + Service `galgal-linux-analyze`
+      (`galgal-linux --analyze`, headless) mit `CPUQuota=100%` (max. 1 Kern), `Nice=19`,
+      `IOSchedulingClass=idle`; Analyse-Threads im Prozess auf 1 begrenzt (OpenCV/Tesseract-Threads = 1).
+    - Die App schreibt die Units nach `~/.config/systemd/user/` und aktiviert/deaktiviert sie per
+      `systemctl --user`; Status (zuletzt gelaufen, Fehler) wird in den Einstellungen angezeigt.
+    - Läuft die App selbst, übernimmt sie die Arbeit nicht doppelt (Sperrdatei, SQLite-WAL für parallelen
+      Zugriff).
 
 ## 6. Funktionsumfang (aus der Handy-App, Stand Commit e133084)
 
@@ -317,5 +335,5 @@ und Schwellenwerte (Startwerte von der Handy-App übernehmen), Thumbnail-Größe
 - Tags zusätzlich in `dc:subject`; manuelle Tags am PC sofort in die Datei, ML-Ergebnisse nur per Knopf.
 - Album-Datei `*.galgal.json` mit Tombstones + ETag-Merge; Upload-Ziel `galgal-uploads/<Album>/`.
 - TV zeigt Alben nur, soweit Freigaben die Bilder abdecken.
-- Analyse läuft nur bei geöffneter App; Backup optional per systemd-User-Timer.
+- Album-Pfade relativ zur Album-Datei + Selbstheilung über Name/Größe/Datum.
 - Nextcloud-Desktop-Client-Ordner werden als „lokal + Cloud" behandelt.
