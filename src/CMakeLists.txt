@@ -38,8 +38,21 @@ add_library(galgalcore STATIC
     core/FaceRepository.cpp
     core/AnalysisLog.cpp
     core/AnalysisState.cpp
+    core/AnalysisSteps.cpp
+    core/ModelLocator.cpp
+    core/OpenCvSteps.cpp
+    core/TesseractOcr.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
+if(OpenCV_FOUND AND TARGET opencv_dnn AND TARGET opencv_objdetect)
+    target_compile_definitions(galgalcore PRIVATE GALGAL_HAS_OPENCV)
+    target_include_directories(galgalcore PRIVATE ${OpenCV_INCLUDE_DIRS})
+    target_link_libraries(galgalcore PRIVATE opencv_core opencv_imgproc opencv_dnn opencv_objdetect)
+endif()
+if(TESSERACT_FOUND)
+    target_compile_definitions(galgalcore PRIVATE GALGAL_HAS_TESSERACT)
+    target_link_libraries(galgalcore PRIVATE PkgConfig::TESSERACT)
+endif()
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 Qt6::Network Qt6Keychain::Qt6Keychain KF6::CoreAddons KF6::I18n KF6::KIOCore)
 

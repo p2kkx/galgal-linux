@@ -27,6 +27,9 @@ find_package(KF6KirigamiAddons REQUIRED)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(EXIV2 REQUIRED IMPORTED_TARGET exiv2)
+# Analysis (faces, labels, OCR) is optional: without the libraries the steps report "not available".
+find_package(OpenCV QUIET OPTIONAL_COMPONENTS core imgproc dnn objdetect)
+pkg_check_modules(TESSERACT IMPORTED_TARGET tesseract)
 
 add_subdirectory(src)
 enable_testing()
