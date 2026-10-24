@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch, 7 wichtig) behoben, 19/19 Tests grün. Plan für Meilenstein 3 liegt vor: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md` – wartet auf Durchsicht durch den Nutzer, danach Task 0 beginnen. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
+Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 committet, 34/34 Tests grün. Als Nächstes: frischer Reviewer über M3, Befunde beheben, dann Plan für Meilenstein 4 (Video, Analyse-Pipeline, Suche, Karte) schreiben und dem Nutzer geben. Plan M3: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -101,3 +101,12 @@ Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch
 - Format 4.2 ist in `CollectionFile`/`CollectionMerge`/`CollectionSync` umgesetzt und gegen den Fake-Server getestet (zwei Geräte = zwei Datenbankdateien, die per `Database::open` umgeschaltet werden). Entscheidung zum Gegenlesen (betrifft Handy/TV, M6/M7): `removed[].path` ist wie `items[].path` relativ zur Album-Datei (die Spec zeigt dort ein absolutes Beispiel); bei localOnly-Einträgen tragen Tombstones zusätzlich `name`/`size`/`device`. Zeitstempel in den Dateien mit Millisekunden.
 - Sichtprüfung per Screenshot (temporäre Debug-Variablen, nicht eingecheckt): Albenseite mit Kreis-Covern und Anzahl, Album-Galerie mit den Mitgliedern.
 - NICHT interaktiv geprüft: „Zu Album“-Dialog (Vorauswahl letztes Album, „Neu anlegen“ inline), Local-only-Dialog (Hochladen/Nur hier), Umbenennen/Löschen per Rechtsklick, „Aus Album entfernen“, Hinweisbalken „nicht verfügbar“, Sync-Status in den Einstellungen.
+
+## Zeiten M3 (Fake-Server im selben Prozess, `-O1`)
+- Listing von 2000 Dateien in 20 Ordnern in Zeilen: ≈ 1,4 s. 200 Cloud-Thumbnails (Download + Decode 1200×800 + Speichern): ≈ 0,84 s, aus dem Cache ≈ 0,07 s.
+- Album-Sync mit 500 Einträgen: Erst-Push ≈ 12 ms, eine Änderung ≈ 83 ms, ohne Änderung ≈ 3 ms (ETag-Prüfung). Echte Server sind durch Latenz langsamer; gegen ein echtes Nextcloud wurde nichts gemessen oder getestet.
+
+## Hinweise M3 Abschluss
+- Voll-Build `-j1`: nur Qt-Paketrauschen (`-Wmissing-include-dirs`) und das alte `-Wmissing-field-initializers` in `tst_scanner.cpp`; Deprecation-Warnungen (`Qt::UTC`, `fromUcs4`) behoben. `po/` neu extrahiert (281 Meldungen), `msgfmt -c` ok.
+- Zum Nutzertest: gegen das **echte** Nextcloud nur mit ausdrücklichem Okay (Login Flow v2 im Browser, Listing, Album-Sync, Cloud-Löschen!). Wichtig vorab: Backup des `galgal-collections`-Ordners, falls der Server schon Album-Dateien enthält.
+- Bekannte Lücken M3: Bearbeiten reiner Cloud-Bilder, Cloud-Details (EXIF) im Details-Panel, Papierkorb-Ansicht für Cloud-Löschen, Browsen ungewählter Online-Ordner, Upload großer Videos liest die Datei komplett in den Speicher.

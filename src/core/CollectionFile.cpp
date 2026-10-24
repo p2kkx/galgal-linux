@@ -146,7 +146,7 @@ QString CollectionFile::fileName(const QString &albumName)
     // at most 120 code points, never cutting a surrogate pair
     const QList<uint> points = s.toUcs4();
     if (points.size() > 120) {
-        s = QString::fromUcs4(points.constData(), 120).trimmed();
+        s = QString::fromUcs4(reinterpret_cast<const char32_t *>(points.constData()), 120).trimmed();
     }
     if (s.isEmpty()) {
         s = QStringLiteral("Album");

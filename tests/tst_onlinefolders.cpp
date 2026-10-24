@@ -1,3 +1,4 @@
+#include <QTimeZone>
 #include <KLocalizedString>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -50,7 +51,7 @@ private Q_SLOTS:
     void firstListingCreatesCloudRows()
     {
         FakeNextcloud nc;
-        const QDateTime m = QDateTime::fromSecsSinceEpoch(1700000000, Qt::UTC);
+        const QDateTime m = QDateTime::fromSecsSinceEpoch(1700000000, QTimeZone::utc());
         nc.putFile("/Fotos/a.jpg", QByteArray(10, 'x'), m);
         nc.putFile("/Fotos/clip.mp4", QByteArray(20, 'y'), m);
         auto dav = client(nc);
@@ -80,7 +81,7 @@ private Q_SLOTS:
         repo.setSelected({"/Fotos"});
         repo.refresh(dav, "/Fotos", false, kT0);
         const qint64 id = cloudRows()[0].id;
-        nc.putFile("/Fotos/a.jpg", QByteArray(30, 'z'), QDateTime::fromSecsSinceEpoch(1800000000, Qt::UTC));
+        nc.putFile("/Fotos/a.jpg", QByteArray(30, 'z'), QDateTime::fromSecsSinceEpoch(1800000000, QTimeZone::utc()));
         const auto r = repo.refresh(dav, "/Fotos", true, kT0 + 1);
         QCOMPARE(r.updated, 1);
         QCOMPARE(r.added, 0);

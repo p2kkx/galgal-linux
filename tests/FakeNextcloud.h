@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QTimeZone>
 #include <QList>
 #include <QMap>
 #include <QObject>
@@ -28,7 +29,7 @@ public:
     // The browser step of Login Flow v2 is done: the next poll returns these credentials.
     void completeLogin(const QString &loginName, const QString &appPassword);
 
-    void putFile(const QString &path, const QByteArray &data, const QDateTime &mtime = QDateTime::fromSecsSinceEpoch(1700000000, Qt::UTC));
+    void putFile(const QString &path, const QByteArray &data, const QDateTime &mtime = QDateTime::fromSecsSinceEpoch(1700000000, QTimeZone::utc()));
     QByteArray file(const QString &path) const { return m_files.value(path).data; }
     bool exists(const QString &path) const { return m_files.contains(path) || m_dirs.contains(path); }
     QDateTime mtimeOf(const QString &path) const { return m_files.value(path).mtime; }

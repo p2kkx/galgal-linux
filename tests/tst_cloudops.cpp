@@ -1,3 +1,4 @@
+#include <QTimeZone>
 #include <KLocalizedString>
 #include <QDir>
 #include <QImage>
@@ -63,7 +64,7 @@ private Q_SLOTS:
     void rotateKeepsServerMtimeAndEtagChecked()
     {
         FakeNextcloud nc;
-        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         auto dav = client(nc);
         MediaRepository repo;
         CloudOps ops(dav, repo, [](const QString &) { return true; });
@@ -72,14 +73,14 @@ private Q_SLOTS:
         const auto r = ops.rotate(row, true);
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(orientationOf(nc.file("/P/a.jpg")), 6);
-        QCOMPARE(nc.mtimeOf("/P/a.jpg"), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        QCOMPARE(nc.mtimeOf("/P/a.jpg"), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         QVERIFY(nc.etagOf("/P/a.jpg") != oldEtag);
         const MediaRecord after = *repo.get(row.id);
         QCOMPARE(after.remoteEtag, nc.etagOf("/P/a.jpg"));
         QCOMPARE(after.size, nc.file("/P/a.jpg").size());
         // somebody else changed the file meanwhile: refuse, leave the server alone
         row = after;
-        nc.putFile("/P/a.jpg", jpegBytes(30, 30), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        nc.putFile("/P/a.jpg", jpegBytes(30, 30), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         const QByteArray theirs = nc.file("/P/a.jpg");
         const auto bad = ops.rotate(row, false);
         QVERIFY(!bad.ok);
@@ -114,7 +115,7 @@ private Q_SLOTS:
     void replaceFromFileKeepsMtimeAndUploadCopyUsesEditSuffix()
     {
         FakeNextcloud nc;
-        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         auto dav = client(nc);
         MediaRepository repo;
         CloudOps ops(dav, repo, [](const QString &) { return true; });
@@ -126,7 +127,7 @@ private Q_SLOTS:
         f.close();
         QVERIFY(ops.replaceFromFile(row, edited).ok);
         QCOMPARE(QImage::fromData(nc.file("/P/a.jpg")).size(), QSize(20, 10));
-        QCOMPARE(nc.mtimeOf("/P/a.jpg"), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        QCOMPARE(nc.mtimeOf("/P/a.jpg"), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         const auto c1 = ops.uploadCopy(row, edited);
         const auto c2 = ops.uploadCopy(row, edited);
         QVERIFY(c1.ok && c2.ok);
@@ -204,7 +205,7 @@ private Q_SLOTS:
     void saveLocallyHandlesCollisionAndMtime()
     {
         FakeNextcloud nc;
-        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, Qt::UTC));
+        nc.putFile("/P/a.jpg", jpegBytes(), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
         auto dav = client(nc);
         MediaRepository repo;
         CloudOps ops(dav, repo, [](const QString &) { return true; });

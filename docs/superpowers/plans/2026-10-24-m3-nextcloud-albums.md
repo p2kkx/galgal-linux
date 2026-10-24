@@ -217,10 +217,10 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 ### Task 15: Abschluss Meilenstein 3
 
-- [ ] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
-- [ ] **Step 2:** Neue Strings extrahieren (C++ als C++, QML als JavaScript, Keywords aus `PROGRESS.md`), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
-- [ ] **Step 3:** Gegen einen **echten** Nextcloud-Server nur auf ausdrückliche Anweisung des Nutzers prüfen (Login, Listing, Album-Sync); ohne diese Anweisung nur Fake. Messungen: Listing von 2000 Dateien (Fake), Thumbnail-Erzeugung für 200 Cloud-Bilder, Album-Sync mit 500 Einträgen; in `PROGRESS.md`.
-- [ ] **Step 4:** `PROGRESS.md` aktualisieren, Commit `M3 done: progress notes and German translation`. Danach frischen Reviewer über M3 schicken (Review Focus oben), Befunde beheben, Plan für Meilenstein 4 schreiben.
+- [x] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
+- [x] **Step 2:** Neue Strings extrahieren (C++ als C++, QML als JavaScript, Keywords aus `PROGRESS.md`), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
+- [x] **Step 3:** (Nicht erfolgt: es gab keine Anweisung, gegen einen echten Server zu testen.) Gegen einen **echten** Nextcloud-Server nur auf ausdrückliche Anweisung des Nutzers prüfen (Login, Listing, Album-Sync); ohne diese Anweisung nur Fake. Messungen: Listing von 2000 Dateien (Fake), Thumbnail-Erzeugung für 200 Cloud-Bilder, Album-Sync mit 500 Einträgen; in `PROGRESS.md`.
+- [x] **Step 4:** `PROGRESS.md` aktualisieren, Commit `M3 done: progress notes and German translation`. Danach frischen Reviewer über M3 schicken (Review Focus oben), Befunde beheben, Plan für Meilenstein 4 schreiben.
 
 ---
 

@@ -1,3 +1,4 @@
+#include <QTimeZone>
 #include <KLocalizedString>
 #include <QTest>
 
@@ -18,7 +19,7 @@ private Q_SLOTS:
     void listParsesMultistatus()
     {
         FakeNextcloud nc;
-        const QDateTime mtime = QDateTime::fromSecsSinceEpoch(1700000123, Qt::UTC);
+        const QDateTime mtime = QDateTime::fromSecsSinceEpoch(1700000123, QTimeZone::utc());
         nc.putFile("/Fotos/a.jpg", QByteArray(10, 'x'), mtime);
         nc.putFile("/Fotos/Urlaub/b.png", "yy");
         auto dav = client(nc);
@@ -70,7 +71,7 @@ private Q_SLOTS:
     {
         FakeNextcloud nc;
         auto dav = client(nc);
-        const QDateTime mtime = QDateTime::fromSecsSinceEpoch(1600000000, Qt::UTC);
+        const QDateTime mtime = QDateTime::fromSecsSinceEpoch(1600000000, QTimeZone::utc());
         DavResult first = dav.put("/a.jpg", "one", mtime);
         QCOMPARE(first.status, 201);
         QVERIFY(!first.etag.isEmpty());

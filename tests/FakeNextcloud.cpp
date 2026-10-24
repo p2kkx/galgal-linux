@@ -1,3 +1,4 @@
+#include <QTimeZone>
 #include "FakeNextcloud.h"
 
 #include <QJsonDocument>
@@ -305,7 +306,7 @@ FakeNextcloud::Reply FakeNextcloud::dav(const Request &request, const QString &p
         }
         QDateTime mtime = QDateTime::currentDateTimeUtc();
         if (request.headers.contains(QStringLiteral("x-oc-mtime"))) {
-            mtime = QDateTime::fromSecsSinceEpoch(request.headers.value(QStringLiteral("x-oc-mtime")).toLongLong(), Qt::UTC);
+            mtime = QDateTime::fromSecsSinceEpoch(request.headers.value(QStringLiteral("x-oc-mtime")).toLongLong(), QTimeZone::utc());
         }
         const QString etag = nextEtag();
         m_files.insert(path, File{request.body, mtime, etag});
