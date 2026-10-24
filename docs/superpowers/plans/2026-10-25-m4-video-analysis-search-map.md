@@ -105,9 +105,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `struct VideoEdit { qint64 startMs = 0; qint64 endMs = 0; /* 0 = bis Ende */ QRect crop; /* in Videopixeln, leer = ganz */ };` `struct VideoExportResult { bool ok; QString path; QString error; };` `VideoExportResult exportVideo(const QString &input, const VideoEdit&, SaveMode mode /* aus EditSaver.h */, std::function<bool(double)> progress = {});` – ffmpeg (`-ss/-to` genau, Neukodierung `libx264`/`aac`, wenn `crop` leer und nur geschnitten wird `-c copy` ab Keyframe **nicht** verwenden: genaue Schnitte), Ablauf wie `EditSaver`: temporäre Datei im selben Ordner, Metadaten/Aufnahmedatum (`-map_metadata 0`, `creation_time`) übernehmen, Replace: atomar ersetzen + mtime/atime des Originals wiederherstellen, Copy: `<name>_edit.<ext>` (Kollision `_edit2`). Seitenverhältnis-Presets (frei/1:1/4:3/16:9/3:2) rechnet die Oberfläche in `crop` um. Fehler/Abbruch räumen die temporäre Datei auf und lassen das Original unberührt.
 
-- [ ] **Step 1: Tests** (lavfi-Testvideo 4 s, 320×240) – `trimGivesTheRequestedDuration` (±0,3 s per `ffprobe`), `cropGivesTheRequestedSize` (gerade Maße; ungerade werden auf gerade abgerundet), `copyNamingAndOriginalUntouched`, `replaceKeepsMtime`, `cancelLeavesNothingBehind`, `invalidRangeIsRejected` (Start ≥ Ende, Ende > Dauer wird auf Dauer begrenzt), `brokenInputFailsCleanly`, `readOnlyReplaceFails`.
-- [ ] **Step 2–4:** FAIL → implementieren (`QProcess`, Fortschritt aus `-progress pipe:1`) → PASS.
-- [ ] **Step 5:** Commit `Video: trim and crop export through ffmpeg`.
+- [x] **Step 1: Tests** (lavfi-Testvideo 4 s, 320×240) – `trimGivesTheRequestedDuration` (±0,3 s per `ffprobe`), `cropGivesTheRequestedSize` (gerade Maße; ungerade werden auf gerade abgerundet), `copyNamingAndOriginalUntouched`, `replaceKeepsMtime`, `cancelLeavesNothingBehind`, `invalidRangeIsRejected` (Start ≥ Ende, Ende > Dauer wird auf Dauer begrenzt), `brokenInputFailsCleanly`, `readOnlyReplaceFails`.
+- [x] **Step 2–4:** (Ergebnis hat zusätzlich `cancelled`; Encoder je Container: mp4/m4v/mov/3gp/mkv → H.264+AAC (mp4-artige mit `+faststart`), webm → VP9+Opus; Zeit-Parameter `-ss` vor `-i`, Dauer per `-t`; Zusatztests Ablehnen leerer/negativer Bereiche, mkv/webm) FAIL → implementieren (`QProcess`, Fortschritt aus `-progress pipe:1`) → PASS.
+- [x] **Step 5:** Commit `Video: trim and crop export through ffmpeg`.
 
 ### Task 5: Video-Editor-Oberfläche
 

@@ -34,6 +34,7 @@ add_library(galgalcore STATIC
     core/AlbumExporter.cpp
     core/CloudVideoProxy.cpp
     core/VideoThumbnails.cpp
+    core/VideoExporter.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
