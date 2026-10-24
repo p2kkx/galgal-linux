@@ -15,6 +15,8 @@ target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurr
 add_library(galgalapp STATIC
     app/MediaGridModel.cpp
     app/GalleryController.cpp
+    app/MediaRangeModel.cpp
+    app/GridRowsModel.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui)
@@ -30,6 +32,11 @@ ecm_add_qml_module(galgal-linux URI "org.galgal.linux" VERSION 1.0 GENERATE_PLUG
 ecm_target_qml_sources(galgal-linux SOURCES
     qml/Main.qml
     qml/SettingsPage.qml
+    qml/GalleryPage.qml
+    qml/FavoritesPage.qml
+    qml/MediaGrid.qml
+    qml/MediaTile.qml
+    qml/TimeJumpScrollbar.qml
 )
 ecm_finalize_qml_module(galgal-linux)
 

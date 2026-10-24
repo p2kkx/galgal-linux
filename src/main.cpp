@@ -14,6 +14,10 @@
 #include <QStandardPaths>
 
 #include "Database.h"
+#include "GalleryController.h"
+#include "GridRowsModel.h"
+#include "MediaGridModel.h"
+#include "MediaRangeModel.h"
 #include "Settings.h"
 #include "ThumbnailImageProvider.h"
 
@@ -48,6 +52,22 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailImageProvider(cacheDir));
+    qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
+    qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
+    qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    GalleryController gallery;
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "GalleryController", &gallery);
+    const auto configureGallery = [&gallery] {
+        ScanOptions options;
+        options.roots = Settings::libraryFolders();
+        options.hideHidden = Settings::hideHiddenFolders();
+        gallery.configure(options);
+    };
+    configureGallery();
+    QObject::connect(Settings::self(), &Settings::libraryFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
+    QObject::connect(Settings::self(), &Settings::hideHiddenFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
+    gallery.rescan();
+
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "Settings", Settings::self());
     engine.loadFromModule("org.galgal.linux", "Main");

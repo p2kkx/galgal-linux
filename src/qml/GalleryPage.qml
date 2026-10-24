@@ -1,0 +1,130 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+import org.galgal.linux
+
+Kirigami.Page {
+    id: page
+
+    property bool favoritesOnly: false
+    readonly property alias gridModel: model
+    // Flat grid row of the clicked medium; the main window opens the viewer.
+    signal openMedia(var gridModel, int gridRow)
+
+    title: favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    padding: 0
+
+    MediaGridModel {
+        id: model
+        sortMode: Settings.sortMode
+        favoritesOnly: page.favoritesOnly
+        Component.onCompleted: reload()
+    }
+
+    Connections {
+        target: GalleryController
+        function onLibraryChanged() { model.reload(); }
+    }
+
+    function setSort(mode: int): void {
+        Settings.sortMode = mode;
+        Settings.save();
+    }
+
+    function changeColumns(delta: int): void {
+        Settings.columnCount = Math.max(2, Math.min(12, Settings.columnCount + delta));
+        Settings.save();
+    }
+
+    actions: [
+        Kirigami.Action {
+            text: page.favoritesOnly ? i18n("Remove from favorites") : i18n("Favorite")
+            icon.name: page.favoritesOnly ? "non-starred-symbolic" : "starred-symbolic"
+            visible: model.selectedCount > 0
+            onTriggered: {
+                GalleryController.setFavorite(model.selectedIds(), !page.favoritesOnly);
+                model.clearSelection();
+            }
+        },
+        Kirigami.Action {
+            text: i18n("Sort")
+            icon.name: "view-sort"
+            Kirigami.Action {
+                text: i18n("Smart date")
+                icon.name: Settings.sortMode === 0 ? "checkmark" : ""
+                onTriggered: page.setSort(0)
+            }
+            Kirigami.Action {
+                text: i18n("Date taken (EXIF)")
+                icon.name: Settings.sortMode === 1 ? "checkmark" : ""
+                onTriggered: page.setSort(1)
+            }
+            Kirigami.Action {
+                text: i18n("File created")
+                icon.name: Settings.sortMode === 2 ? "checkmark" : ""
+                onTriggered: page.setSort(2)
+            }
+            Kirigami.Action {
+                text: i18n("File modified")
+                icon.name: Settings.sortMode === 3 ? "checkmark" : ""
+                onTriggered: page.setSort(3)
+            }
+            Kirigami.Action {
+                text: i18n("Name")
+                icon.name: Settings.sortMode === 4 ? "checkmark" : ""
+                onTriggered: page.setSort(4)
+            }
+        },
+        Kirigami.Action {
+            text: i18n("Rescan")
+            icon.name: "view-refresh"
+            enabled: !GalleryController.scanning
+            onTriggered: GalleryController.rescan()
+        }
+    ]
+
+    Shortcut { sequences: ["F5"]; onActivated: GalleryController.rescan() }
+    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: page.changeColumns(-1) }
+    Shortcut { sequences: ["Ctrl+-"]; onActivated: page.changeColumns(1) }
+    Shortcut { sequences: ["Escape"]; onActivated: model.clearSelection() }
+    Shortcut {
+        sequences: ["Space"]
+        enabled: model.selectedCount > 0
+        onActivated: page.openMedia(model, model.rowForMedia(model.selectedIds()[0]))
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        MediaGrid {
+            id: grid
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            gridModel: model
+            onOpenRequested: gridRow => page.openMedia(model, gridRow)
+        }
+
+        TimeJumpScrollbar {
+            Layout.fillHeight: true
+            Layout.preferredWidth: implicitWidth
+            view: grid
+            marks: model.jumpMarks
+        }
+    }
+
+    Kirigami.PlaceholderMessage {
+        anchors.centerIn: parent
+        width: parent.width - Kirigami.Units.gridUnit * 4
+        visible: model.mediaCount === 0 && !GalleryController.scanning
+        text: page.favoritesOnly ? i18n("No favorites yet") : i18n("No photos or videos found")
+        explanation: page.favoritesOnly ? "" : i18n("Add library folders in the settings.")
+    }
+
+    QQC2.BusyIndicator {
+        anchors.centerIn: parent
+        running: GalleryController.scanning && model.mediaCount === 0
+        visible: running
+    }
+}

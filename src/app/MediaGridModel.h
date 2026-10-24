@@ -38,7 +38,8 @@ public:
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
-    QHash<int, QByteArray> roleNames() const override;
+    QHash<int, QByteArray> roleNames() const override { return roles(); }
+    static QHash<int, QByteArray> roles();
 
     int sortMode() const { return m_sortMode; }
     void setSortMode(int mode);
@@ -51,6 +52,10 @@ public:
     Q_INVOKABLE void reload();
     Q_INVOKABLE void toggleSection(int sectionIndex);
     Q_INVOKABLE int rowForSection(int sectionIndex) const;
+    int sectionTotal() const { return m_sections.size(); }
+    QString sectionLabel(int s) const { return m_sections.value(s).label; }
+    int sectionMediaCount(int s) const; // visible media rows of the section (0 when collapsed)
+    bool isSectionCollapsed(int s) const { return m_collapsed.contains(m_sections.value(s).label); }
     Q_INVOKABLE int rowForMedia(qint64 id) const;
     Q_INVOKABLE qint64 mediaIdAt(int row) const;
     // Next/previous medium row skipping headers; -1 at the ends.
@@ -59,6 +64,8 @@ public:
     Q_INVOKABLE void select(int row, int modifiers);
     Q_INVOKABLE QList<qint64> selectedIds() const;
     Q_INVOKABLE void clearSelection();
+    // Replaces (or extends) the selection by the given media ids, e.g. from a rubber band.
+    Q_INVOKABLE void selectIds(const QList<qint64> &ids, bool additive);
 
 Q_SIGNALS:
     void sortModeChanged();
@@ -66,6 +73,7 @@ Q_SIGNALS:
     void jumpMarksChanged();
     void selectionChanged();
     void reloaded();
+    void sectionToggled(int sectionIndex);
 
 private:
     struct Row {

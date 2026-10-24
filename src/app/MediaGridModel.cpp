@@ -14,7 +14,7 @@ int MediaGridModel::rowCount(const QModelIndex &parent) const
     return parent.isValid() ? 0 : m_rows.size();
 }
 
-QHash<int, QByteArray> MediaGridModel::roleNames() const
+QHash<int, QByteArray> MediaGridModel::roles()
 {
     return {
         {IsHeaderRole, "isHeader"},
@@ -191,7 +191,8 @@ void MediaGridModel::rebuildJumpMarks()
     for (int s = 0; s < m_sections.size(); ++s) {
         QVariantMap mark;
         if (static_cast<SortMode>(m_sortModeApplied) == SortMode::Name) {
-            mark = {{QStringLiteral("label"), m_sections[s].label}, {QStringLiteral("row"), m_sectionRow[s]}, {QStringLiteral("isYear"), false}};
+            mark = {{QStringLiteral("label"), m_sections[s].label}, {QStringLiteral("row"), m_sectionRow[s]}, {QStringLiteral("isYear"), false},
+                    {QStringLiteral("section"), s}, {QStringLiteral("anchorMs"), m_sections[s].anchorMs}};
             marks.append(mark);
             continue;
         }
@@ -204,7 +205,9 @@ void MediaGridModel::rebuildJumpMarks()
         lastMonth = d.month();
         mark = {{QStringLiteral("label"), newYear ? QString::number(d.year()) : QLocale().monthName(d.month(), QLocale::ShortFormat)},
                 {QStringLiteral("row"), m_sectionRow[s]},
-                {QStringLiteral("isYear"), newYear}};
+                {QStringLiteral("isYear"), newYear},
+                {QStringLiteral("section"), s},
+                {QStringLiteral("anchorMs"), m_sections[s].anchorMs}};
         marks.append(mark);
     }
     m_jumpMarks = marks;
@@ -232,6 +235,12 @@ void MediaGridModel::toggleSection(int sectionIndex)
     const QModelIndex idx = index(headerRow);
     Q_EMIT dataChanged(idx, idx, {CollapsedRole});
     rebuildJumpMarks();
+    Q_EMIT sectionToggled(sectionIndex);
+}
+
+int MediaGridModel::sectionMediaCount(int s) const
+{
+    return s >= 0 && s < m_sections.size() && !isSectionCollapsed(s) ? m_sections[s].count : 0;
 }
 
 int MediaGridModel::rowForSection(int sectionIndex) const
@@ -320,5 +329,19 @@ void MediaGridModel::clearSelection()
     }
     m_selected.clear();
     m_anchorId = 0;
+    emitSelectionRoleChanged();
+}
+
+void MediaGridModel::selectIds(const QList<qint64> &ids, bool additive)
+{
+    if (!additive) {
+        m_selected.clear();
+    }
+    for (qint64 id : ids) {
+        m_selected.insert(id);
+    }
+    if (!ids.isEmpty()) {
+        m_anchorId = ids.first();
+    }
     emitSelectionRoleChanged();
 }

@@ -32,13 +32,13 @@ Kirigami.ApplicationWindow {
                 text: i18n("Gallery")
                 icon.name: "view-list-icons"
                 checked: root.currentPage === "gallery"
-                onTriggered: root.show("gallery", placeholderPage)
+                onTriggered: root.show("gallery", galleryPage)
             },
             Kirigami.Action {
                 text: i18n("Favorites")
                 icon.name: "bookmark-new"
                 checked: root.currentPage === "favorites"
-                onTriggered: root.show("favorites", placeholderPage)
+                onTriggered: root.show("favorites", favoritesPage)
             },
             Kirigami.Action {
                 text: i18n("Trash")
@@ -67,9 +67,19 @@ Kirigami.ApplicationWindow {
     }
 
     Component {
+        id: galleryPage
+        GalleryPage {}
+    }
+
+    Component {
+        id: favoritesPage
+        FavoritesPage {}
+    }
+
+    Component {
         id: settingsPage
         SettingsPage {}
     }
 
-    Component.onCompleted: pageStack.push(placeholderPage)
+    Component.onCompleted: pageStack.push(galleryPage)
 }

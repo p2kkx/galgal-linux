@@ -160,11 +160,11 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 
 **Interfaces:** Consumes `MediaGridModel`, `GalleryController`, `Settings`, `image://thumb/`.
 
-- [ ] **Step 1:** `MediaGrid.qml`: `GridView` mit `cellWidth = width / Settings.columnCount`; Kopfzeilen als volle Breite über ein `ListView` aus Zeilen-Delegates (Zeile = Kopf oder bis zu `columnCount` Kacheln) – damit Köpfe die volle Breite bekommen; Klick auf Kopf → `toggleSection`; Doppelklick auf Kopf reserviert für Tagesfilm (M5, jetzt nichts).
-- [ ] **Step 2:** `MediaTile.qml`: Thumbnail `asynchronous: true`, `sourceSize` = Kachelgröße, 150 ms Einblenden; Video-Badge mit Dauer `m:ss`; Stern bei Favorit; Auswahlrahmen + Haken.
-- [ ] **Step 3:** Strg+Mausrad / Strg+Plus/Minus → `Settings.columnCount` ±1 (2–12, app-weit gespeichert); Sortier-Menü in der Kopfleiste (5 Modi, gespeichert); F5 → `rescan()`; Leertaste bei Auswahl → Vorschau (öffnet Viewer und kehrt mit Auswahl zurück); Esc → Auswahl leeren; Rahmenauswahl per Ziehen auf freier Fläche.
-- [ ] **Step 4:** `TimeJumpScrollbar.qml`: rechte Leiste, Markierungen aus `jumpMarks`, Jahre kontrastreicher, Klick/Ziehen springt zum Abschnittskopf; bei `logarithmicJumpMarks` Abstände logarithmisch nach Alter.
-- [ ] **Step 5:** Manuell prüfen mit `~/Bilder` (Testlauf: Start, Scrollen, Spaltenzoom, Sortierwechsel, Abschnitt einklappen) und Zeit bis erstes Raster bei vorhandenem Index < 1 s notieren in PROGRESS.md. Commit `Gallery: grid UI, column zoom, sort menu, time-jump scrollbar`.
+- [x] **Step 1:** `MediaGrid.qml`: `GridView` mit `cellWidth = width / Settings.columnCount`; Kopfzeilen als volle Breite über ein `ListView` aus Zeilen-Delegates (Zeile = Kopf oder bis zu `columnCount` Kacheln) – damit Köpfe die volle Breite bekommen; Klick auf Kopf → `toggleSection`; Doppelklick auf Kopf reserviert für Tagesfilm (M5, jetzt nichts).
+- [x] **Step 2:** `MediaTile.qml`: Thumbnail `asynchronous: true`, `sourceSize` = Kachelgröße, 150 ms Einblenden; Video-Badge mit Dauer `m:ss`; Stern bei Favorit; Auswahlrahmen + Haken.
+- [x] **Step 3:** Strg+Mausrad / Strg+Plus/Minus → `Settings.columnCount` ±1 (2–12, app-weit gespeichert); Sortier-Menü in der Kopfleiste (5 Modi, gespeichert); F5 → `rescan()`; Leertaste bei Auswahl → Vorschau (öffnet Viewer und kehrt mit Auswahl zurück); Esc → Auswahl leeren; Rahmenauswahl per Ziehen auf freier Fläche.
+- [x] **Step 4:** `TimeJumpScrollbar.qml`: rechte Leiste, Markierungen aus `jumpMarks`, Jahre kontrastreicher, Klick/Ziehen springt zum Abschnittskopf; bei `logarithmicJumpMarks` Abstände logarithmisch nach Alter.
+- [x] **Step 5:** Manuell prüfen mit `~/Bilder` (Testlauf: Start, Scrollen, Spaltenzoom, Sortierwechsel, Abschnitt einklappen) und Zeit bis erstes Raster bei vorhandenem Index < 1 s notieren in PROGRESS.md. Commit `Gallery: grid UI, column zoom, sort menu, time-jump scrollbar`.
 
 ### Task 7: Viewer, Details und verlustfreies Drehen
 
