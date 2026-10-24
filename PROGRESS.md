@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch, 7 wichtig) behoben, 19/19 Tests grün. Als Nächstes: Plan für Meilenstein 3 (Nextcloud, Alben) dem Nutzer zur Durchsicht geben. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
+Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch, 7 wichtig) behoben, 19/19 Tests grün. Plan für Meilenstein 3 liegt vor: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md` – wartet auf Durchsicht durch den Nutzer, danach Task 0 beginnen. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
