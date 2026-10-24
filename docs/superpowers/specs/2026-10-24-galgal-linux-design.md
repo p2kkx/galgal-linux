@@ -1,0 +1,270 @@
+# galgal-linux – Design
+
+Stand: 2026-10-24 · Status: Entwurf zur Freigabe
+
+## 1. Absicht
+
+galgal-linux ist die KDE-Desktop-Version der Android-Galerie `../galgal` (im Folgenden „Handy-App").
+Ziel ist **Funktionsgleichheit** mit der Handy-App, aber zugeschnitten auf das, was am PC besser geht
+als am Handy (Nutzeraussage): Bilder anschauen und durchstöbern, taggen, drehen, Kontrast & Co.
+nachbearbeiten, sortieren, Alben anlegen.
+
+Zielsystem vorerst nur dieses Gerät: Debian 13 (trixie), KDE Plasma 6.3, Qt 6.8, KF6 6.13.
+
+Die Bilder liegen **lokal und in Nextcloud**. Tags und Alben müssen geräteübergreifend funktionieren –
+was am PC getaggt oder in ein Album gelegt wird, taucht auf dem Handy (und Alben auch auf dem TV) auf.
+Dafür werden **alle drei galgals** (Handy, TV, Linux) auf ein gemeinsames Format umgebaut (Abschnitt 4).
+
+## 2. Ziele, Nicht-Ziele, Anti-Ziele
+
+**Ziele**
+- Alle Funktionen der Handy-App (Inventar: Abschnitt 6), sinnvoll auf Desktop übertragen.
+- Natives KDE-Gefühl: Kirigami, Breeze, Systemfarben/Dark-Mode, Tastatur- und Mausbedienung.
+- Tags in den Bilddateien (XMP), Alben als Dateien in Nextcloud – lesbar von allen galgals.
+- Offline-first wie die Handy-App: Anzeigen, Suchen, Taggen, ML-Analyse ohne Netz.
+
+**Nicht-Ziele**
+- Paketierung für andere Distributionen / Flatpak (später).
+- Synchronisation der ML-Daten (Gesichtscluster, Embeddings, OCR) zwischen Geräten – nur Tags und Alben.
+- Code-Sharing mit der Kotlin/Android-App (anderer Stack, nur Verhalten wird nachgebaut).
+
+**Anti-Ziele (wäre ein Fehlschlag, auch wenn es „funktioniert")**
+- Metadaten-Schreiben verändert Datei-Zeitstempel (bindende Regel der Handy-App gilt auch hier).
+- Eine Album- oder Tag-Änderung auf einem Gerät löscht stillschweigend Änderungen eines anderen Geräts.
+- Fremde Tools (digiKam, Dolphin, Lightroom) sehen danach kaputte oder doppelte Metadaten.
+- Ein fehlgeschlagenes Nextcloud-Listing löscht lokale Index-Daten (Lehre aus Handy-Commit 6965f93).
+
+## 3. Technik (meine Wahl, nicht vom Nutzer entschieden)
+
+| Bereich | Wahl |
+|---|---|
+| Sprache/UI | C++20, Qt 6, QML mit **Kirigami** (+ Kirigami Addons) |
+| Build | CMake + extra-cmake-modules (ECM), KDE-Konventionen (`KDEInstallDirs`, `.desktop`, AppStream) |
+| Datenbank | SQLite über QtSql, FTS5 für OCR/Tag-Volltext |
+| Dateiüberwachung | `KDirWatch` (inotify) auf die Bibliotheksordner |
+| Thumbnails | eigener Cache unter `~/.cache/galgal-linux/thumbs` (QImageReader mit scaled size, EXIF-Rotation); HEIC/AVIF über `kimageformats`/libheif |
+| Metadaten | **exiv2** (EXIF lesen, XMP lesen/schreiben), mtime per `utimensat` zurücksetzen |
+| Video | QtMultimedia (FFmpeg-Backend); Video-Editor (Trim/Crop) über `ffmpeg`-CLI |
+| Karte | QtLocation mit OSM-Plugin, eigenes Bildschirm-Clustering wie Handy-App |
+| Gesichter | OpenCV DNN: **YuNet** (Detektion) + **SFace** (128-dim Embedding), Cosine-Clustering |
+| Auto-Tags | OpenCV DNN mit EfficientNet-Lite (ONNX, ImageNet-Labels – gleiche Label-Welt wie Handy) |
+| OCR | Tesseract (deu+eng) |
+| Nextcloud | QtNetwork: Login Flow v2, WebDAV (PROPFIND/GET/PUT/MKCOL/DELETE/MOVE), `X-OC-MTime` |
+| Zugangsdaten | KWallet über QtKeychain |
+| Einstellungen | KConfig (`~/.config/galgal-linuxrc`) |
+| Papierkorb | freedesktop-Papierkorb über KIO (`KIO::trash`) – sichtbar in Dolphin |
+| Hintergrundarbeit | `QThreadPool`/Worker-Threads in der App; kein Daemon (Analyse läuft, solange die App offen ist) |
+
+ML-Embeddings vom PC sind **nicht** kompatibel mit denen vom Handy (FaceNet-TFLite) – unkritisch, da
+Gesichtsdaten nicht geräteübergreifend geteilt werden (Nicht-Ziel). Personen-*Namen* können über die
+Tags (Abschnitt 4.1) trotzdem wandern, wenn der Nutzer das will (siehe offene Punkte).
+
+## 4. Gemeinsames Format für alle drei galgals (Nutzerentscheidung)
+
+### 4.1 Tags in den Bilddateien (XMP)
+
+- Geschrieben werden **drei Stellen**, damit alle Programme sie verstehen:
+  1. `dc:subject` (Bag) – Standard, lesen Dolphin/Baloo, digiKam, Lightroom, Nextcloud Memories.
+  2. `lr:hierarchicalSubject` nur bei hierarchischen Tags (vorerst keine – nicht schreiben).
+  3. `galgal:Tags` (bestehender eigener Namespace `https://galgal.app/xmp/1.0/` der Handy-App) mit
+     Label, Confidence, AppVersion – bleibt für ML-Tags mit Konfidenz.
+- **Lesen** (alle galgals mit Tag-Funktion): beim Indexieren `dc:subject` ∪ `galgal:Tags` → Tags.
+  `dc:subject`-Einträge ohne galgal-Eintrag werden als MANUAL übernommen.
+- **Manuelle Tags am PC** werden sofort in die Datei geschrieben (Einstellung, Default an), Zeitstempel
+  bleiben erhalten. Bei Cloud-only-Bildern: herunterladen, schreiben, hochladen mit `X-OC-MTime`.
+- **ML-Tags/Gesichter/OCR** werden wie auf dem Handy nur über den manuellen „Jetzt schreiben"-Knopf
+  in die Dateien geschrieben (bindende Handy-Regel übernommen).
+- Entfernt der Nutzer einen Tag, wird er auch aus `dc:subject` und `galgal:Tags` entfernt.
+- Andere XMP-Inhalte der Datei bleiben unangetastet (exiv2 merged, kein Komplett-Ersetzen des Pakets).
+
+### 4.2 Alben als Dateien in Nextcloud
+
+Symlinks sind nicht möglich (Nextcloud-WebDAV kann keine anlegen, der Desktop-Client überspringt sie).
+Stattdessen **eine JSON-Datei pro Album** im Ordner `galgal-collections/` (Pfad in den Einstellungen
+änderbar, relativ zum Nextcloud-Benutzer-Root; alle Geräte müssen denselben Pfad eingestellt haben).
+
+Dateiname: Albumname, für Dateisysteme bereinigt, Endung `.galgal.json`
+(z.B. `galgal-collections/Urlaub 2026.galgal.json`).
+
+```json
+{
+  "format": "galgal-collection",
+  "version": 1,
+  "id": "6f1c2b7e-…",                  // UUID, überlebt Umbenennen
+  "name": "Urlaub 2026",
+  "createdAt": "2026-10-24T12:00:00Z",
+  "modifiedAt": "2026-10-24T12:30:00Z",
+  "modifiedBy": "galgal-linux@pc",
+  "items": [
+    {
+      "path": "/Photos/2026/IMG_0001.jpg",  // relativ zum Nextcloud-User-Root, null wenn nur lokal
+      "name": "IMG_0001.jpg",
+      "size": 3481234,                       // Bytes
+      "takenAt": "2026-07-01T10:22:13",      // EXIF, lokale Zeit wie in EXIF, optional
+      "addedAt": "2026-10-24T12:01:00Z",
+      "localOnly": null                      // oder {"device": "galgal-linux@pc", "path": "/home/…"}
+    }
+  ],
+  "removed": [ { "path": "/Photos/2026/IMG_0002.jpg", "removedAt": "2026-10-24T12:05:00Z" } ]
+}
+```
+
+**Zuordnung auf einem Gerät** (Reihenfolge): (1) `path` = Cloud-Pfad einer bekannten Zeile;
+(2) bekannte Verknüpfung lokal↔Cloud (Handy: Sync-Paar-Link; PC: Nextcloud-Sync-Ordner, 5.3);
+(3) `name` + exakte `size` + ggf. `takenAt` eindeutig → lokale Zeile. Nicht eindeutig → nicht zuordnen,
+Eintrag bleibt in der Datei erhalten und wird angezeigt als „nicht verfügbar" (nie stillschweigend gelöscht).
+
+**Zusammenführen bei gleichzeitiger Änderung:** vor jedem Schreiben neu laden (ETag), dann
+Vereinigung der `items` nach Schlüssel (`path`, sonst `localOnly.device+path`); ein Eintrag in `removed`
+mit `removedAt` > `addedAt` gewinnt. Schreiben mit `If-Match: <ETag>`; bei 412 erneut laden + mergen.
+Tombstones älter als 90 Tage werden beim Schreiben verworfen.
+Umbenennen: neue Datei schreiben (gleiche `id`), alte per `MOVE` ersetzen. Album löschen: Datei löschen
+(landet im Nextcloud-Papierkorb). Zwei Dateien mit gleicher `id` → die neuere `modifiedAt` gewinnt.
+
+**Nur lokal liegendes Bild ins Album (Nutzerentscheidung):** galgal warnt („Dieses Bild liegt nur auf
+diesem Gerät, andere Geräte sehen es nicht") und fragt, ob es hochgeladen werden soll.
+- Ja → Upload in den einstellbaren Ordner `galgal-uploads/<Album>/` (meine Wahl), `X-OC-MTime`,
+  danach Eintrag mit `path`.
+- Nein → Eintrag mit `localOnly`, nur auf diesem Gerät sichtbar.
+
+**Ohne Nextcloud-Verbindung:** Alben werden lokal in der DB geführt und beim nächsten Verbinden als Datei
+angelegt bzw. gemergt.
+
+### 4.3 Änderungen pro galgal
+
+| | Tags (4.1) | Alben (4.2) |
+|---|---|---|
+| **galgal-linux** | lesen + schreiben (neu) | lesen + schreiben (neu) |
+| **galgal (Handy)** | beim Indexieren `dc:subject`/`galgal:Tags` lesen (lokal: Datei; Cloud: XMP aus Header-Range bzw. Download bei Analyse); Metadaten-Schreiben ergänzt `dc:subject` | Albumtabellen bleiben als lokaler Cache, bidirektionale Sync mit den JSON-Dateien; Einstellung für Collections-Ordner; Warn-/Upload-Dialog bei lokalen Bildern; DB-Migration (Album-`uuid`, Item-Metadaten, Tombstones) |
+| **galgal-tv** | – (kein Tagging) | nur lesen: Alben-Datei über konfigurierte Freigabe lesen; Einträge auflösen, wenn ihr Pfad unter einer konfigurierten Freigabe liegt (Abgleich über Pfad-Endung ab Freigabe-Ordnername); Rest still ausblenden. Album erscheint in der Seitenleiste und in der Diashow. |
+
+Die Handy- und TV-Umbauten folgen den Konventionen jener Repos (PROGRESS.md, `android-dev`-Skill,
+Strings EN+DE) und werden dort committet.
+
+## 5. Desktop-Anpassungen (Abweichungen von der Handy-App – meine Wahl)
+
+1. **Bibliothek statt MediaStore:** Einstellung „Bibliotheksordner" (Default `~/Bilder`, `~/Videos`,
+   plus erkannter Nextcloud-Sync-Ordner). Initialer Scan + `KDirWatch`-Delta, Abgleich über mtime/Größe.
+2. **Papierkorb:** freedesktop-Trash via KIO statt Android-System-Trash; „Papierkorb"-Ansicht listet
+   die von galgal gelöschten Dateien (Wiederherstellen/Endgültig löschen, „Jetzt leeren").
+3. **Nextcloud-Desktop-Client erkennen:** aus `~/.config/Nextcloud/nextcloud.cfg` die Zuordnung
+   lokaler Sync-Ordner ↔ Remote-Pfad lesen. Dateien darin gelten als lokal **und** Cloud (ein Eintrag,
+   Fall-A-Löschdialog), ohne Upload/Download.
+4. **Backup-Ordnerpaare** bleiben (lokaler Ordner → Nextcloud, Intervall, Dedup per SHA-256, Protokoll),
+   laufen aber nur bei geöffneter App bzw. optional per systemd-User-Timer (`galgal-linux --sync`).
+   Akku-Modi entfallen auf dem Desktop bis auf „nur am Netzteil" (UPower), „nur WLAN" über NetworkManager.
+5. **Kamera-Eintrag** → „Kamera-Ordner" (einstellbarer Ordner, z.B. Nextcloud-InstantUpload).
+6. **Standard-Bildbetrachter:** `.desktop` mit `MimeType=image/*;video/*`, `galgal-linux <datei>` öffnet
+   im Viewer (bekannte Datei) bzw. Einzelansicht (unbekannte).
+7. **Kindermodus:** Vollbild-Kiosk ohne Aktionen/Menü, Verlassen nur per Tastenkombination + Bestätigung
+   (kein Screen-Pinning auf dem Desktop).
+8. **Gesten → Maus/Tastatur:** Pinch-Spalten → Strg+Mausrad/Strg+±; Swipe → Pfeiltasten/Mausrad;
+   Doppeltipp-Zoom → Doppelklick; Langdruck-Auswahl → Strg/Shift-Klick + Rahmenauswahl; Langdruck-Vorschau
+   → Leertaste. Kontextmenüs (Rechtsklick) überall. Drag & Drop aus der Galerie nach Dolphin/E-Mail.
+9. **Teilen:** KDE Purpose (Share-Menü) statt Android-Share; Metadaten-Warnung bleibt.
+10. **Easter Eggs:** Glücksrad (Dreifachklick auf Titel) und Tagesfilm (Doppelklick auf Datumsüberschrift)
+    übernehmen; „Schüttelhaufen" → Konami-Code.
+11. **Bildbearbeitung am PC größer:** Editor arbeitet in voller Auflösung (statt max. 3000 px), mit
+    Rückgängig/Wiederholen.
+12. **Layout:** Seitenleiste dauerhaft sichtbar (Kirigami GlobalDrawer, auf breitem Fenster angeheftet),
+    Detailansicht als rechtes Seitenpanel neben dem Viewer statt Bottom-Sheet.
+
+## 6. Funktionsumfang (aus der Handy-App, Stand Commit e133084)
+
+Jeder Punkt ist ein Abnahmekriterium. Details zu Verhalten: Inventar der Handy-App in diesem Repo
+unter `docs/handy-feature-inventory.md`.
+
+- **Navigation:** Seitenleiste Galerie, Kamera-Ordner, Favoriten, Alben, Karte, Ordner, Ordnerbaum,
+  Personen, Tags, Online-Ordner, Videos, Papierkorb, Kindermodus (optional), Protokoll; unten Duplikate,
+  Backup, Einstellungen. Theme System/Hell/Dunkel. Sprachen EN+DE (ki18n).
+- **Galerie-Raster:** gemischte lokale + Cloud-Zeilen, Badges (Video, nur Cloud, lokal+gesichert),
+  Spaltenzoom app-weit, Datums-/Buchstaben-Abschnitte ein-/ausklappbar, Zeitsprung-Scrollleiste
+  (Jahr/Monat, optional logarithmisch), Sortierungen Smart/EXIF/Datei-Erstellt/Datei-Geändert/Name,
+  Ordnerfilter, Aktualisieren (F5), Warnung bei veraltetem Sync, Mehrfachauswahl mit Teilen/Album/
+  Lokal speichern/Löschen/GPS setzen, Vorschau während Auswahl, Thumbnail-Vorladen in Scrollrichtung,
+  animierte GIF/WebP.
+- **Viewer:** Blättern über Fotos und Videos, Zoom/Pan, Doppelklick-Zoom, Favorit, Löschen (Fälle A/B/C),
+  Drehen verlustfrei (EXIF; Cloud: Download/Upload mit `X-OC-MTime`), Details, Bearbeiten, Teilen,
+  Album, Lokal speichern, „In Galerie zeigen", Papierkorb-Modus, Pfadanzeige, Vollbild (F11).
+- **Details:** einklappbare Abschnitte Speicherort (beide Pfade), Tags (Chips mit Farbe/Konfidenz,
+  Hinzufügen mit `;`+Autovervollständigung, Umbenennen/Zusammenführen, Farbe, Entfernen), Gesichter,
+  Ort (Minikarte, Ort setzen per Kartenauswahl), OCR (kopierbar), EXIF (kuratiert + alle; Cloud per Range).
+- **Video:** Videos-Raster, Player mit Zoom/Pan, ±5 s, 2×-Geschwindigkeit, Cloud-Streaming mit Auth,
+  Cloud-Video-Thumbnail-Sidecar `.thumb_<video>.jpg` (lesen/erzeugen/mitlöschen), Video-Editor Trim +
+  Crop mit Seitenverhältnis-Presets (lokal).
+- **Editor:** Zuschneiden, Drehen, Helligkeit/Kontrast/Sättigung, Presets (Original/Warm/Kühl/Vivid/
+  S-W/Sepia), Stift (Farben, Strichstärke), Verpixeln-Rechteck live, Speichern „Original ersetzen"
+  (Name, Zeitstempel, Aufnahmedatum, GPS erhalten) oder „Kopie" (`_edit`), Cloud-Bilder bearbeitbar.
+- **Suche:** Volltext über OCR/Tags/Personennamen, Filter Gesichter/Tags ein/aus, Datum/Datumsbereich,
+  Ergebnis-Raster mit Auswahl/Sortierung.
+- **Karte:** OSM, runde Thumbnail-Marker mit Bildschirm-Clustering, Klick → Raster, Zoomgrenzen,
+  Ansicht bleibt beim Zurückkehren erhalten.
+- **Personen:** Cluster-Raster (Gesichtsausschnitt), „Unbekannt #n", Umbenennen, Zusammenführen bei
+  gleichem Namen mit Warnung, verwaiste Cluster aufräumen.
+- **Tags-Ansicht:** Tag-Blasen nach Häufigkeit mit Vorschau, Raster je Tag mit Ordnerfilter und
+  Mindest-Konfidenz-Regler.
+- **Analyse-Pipeline:** Gesichter → Embedding → Clustering → Klassifikation → OCR, je Schritt Modell
+  oder Aus; nur am Netzteil; Cloud-Ordner nur mit Ordner-ML-Schalter; Cloud-GPS lesen; Fehler pro Bild
+  bricht nicht ab; Protokoll-Ansicht (Klick öffnet Bild).
+- **Alben:** Kreis-Raster, Hinzufügen (zuletzt genutztes vorausgewählt, neu anlegen inline), Entfernen,
+  Umbenennen, Export als Ordner oder ZIP (Cloud-Elemente temporär laden), Löschen nur Album oder mit
+  Dateien; **neu:** Nextcloud-Dateiformat (4.2).
+- **Ordner:** Liste/Kacheln mit Cover/Anzahl, Ordnerbaum, Ordnerausschluss (Baum mit Checkboxen),
+  versteckte Ordner ausblenden.
+- **Favoriten:** Raster, „aus Favoriten entfernen".
+- **Papierkorb:** siehe 5.2; Viewer im Papierkorb-Modus.
+- **Duplikate:** dHash 64 bit, ≤ 5 Bit Hamming, gleiches Seitenverhältnis, flache Bilder ignorieren,
+  Cloud über Vorschau-API (128 px), Gruppen mit bester Kopie markiert, Pfad im Viewer.
+- **Online-Ordner:** Login Flow v2, ausklappbarer WebDAV-Baum, Raster aus Listing, Viewer, Auswahl von
+  Online-Ordnern für die Hauptgalerie (inkl. Unterordner, ML-Schalter je Ordner), Neu-Listing max. alle
+  10 min, Zeile erst nach zwei fehlenden Listings löschen, Thumbnails dauerhaft speichern/leeren/vorladen,
+  „Lokal speichern" in Download-Ordner.
+- **Backup:** siehe 5.4 (Ordnerpaare, Optionen je Paar, Intervall, Protokoll, Verknüpfung lokal↔Cloud).
+- **Metadaten schreiben:** Schalter Tags/Gesichter/OCR, „Jetzt schreiben" mit Bestätigung, Ergebnis-
+  zähler, Zeitstempel erhalten, Teilen-Warnung; **neu:** sofortiges Schreiben manueller Tags (4.1).
+- **Einstellungen:** Darstellung, Ordner, Analyse, Nextcloud, Online-Ordner, Ordnerausschluss,
+  Speicher (DB-/Thumbnail-Größe), Metadaten, **neu:** Collections-Ordner, Upload-Ordner, Bibliotheksordner.
+- **Easter Eggs:** siehe 5.10.
+
+## 7. Arbeitspakete (grobe Reihenfolge)
+
+Jedes Paket endet mit lauffähigem Build und einem oder mehreren Commits.
+
+0. **Toolchain:** Dev-Pakete installieren (braucht `sudo` vom Nutzer): `cmake extra-cmake-modules
+   qt6-base-dev qt6-declarative-dev libkf6kirigami-dev kirigami-addons-dev libkf6i18n-dev
+   libkf6config-dev libkf6coreaddons-dev libkf6kio-dev libkf6purpose-dev qt6-multimedia-dev
+   qt6-location-dev qtkeychain-qt6-dev libexiv2-dev libopencv-dev libtesseract-dev tesseract-ocr-deu
+   kimageformat6-plugins ffmpeg` (genaue Namen bei der Installation prüfen).
+1. **Gerüst:** CMake/ECM-Projekt, Kirigami-App mit Seitenleiste, Einstellungen (KConfig), `.desktop`,
+   Icon, ki18n, Tests (QtTest), README/PROGRESS.md.
+2. **Index & Galerie:** SQLite-Schema, Bibliotheks-Scanner + KDirWatch, Thumbnail-Cache, Raster mit
+   Abschnitten, Sortierung, Spaltenzoom, Scrollleiste, Auswahl.
+3. **Viewer & Details:** Viewer, Drehen, Favoriten, EXIF-Details, Papierkorb (KIO), Löschdialoge.
+4. **Tags (manuell) + XMP-Format 4.1:** Tag-UI, Tags-Ansicht, Lesen/Schreiben mit exiv2, mtime-Erhalt.
+5. **Editor.**
+6. **Ordner, Ordnerbaum, Ausschluss, Favoriten, Kamera-Ordner.**
+7. **Nextcloud:** Login Flow v2, KWallet, WebDAV-Client, Online-Ordner-Baum, Cloud-Zeilen in Galerie,
+   Cloud-Thumbnails, Nextcloud-Desktop-Client-Erkennung, Cloud-Drehen/Löschen/Lokal speichern.
+8. **Alben + Format 4.2:** lokal, dann Nextcloud-Dateien mit Merge/ETag, Warn-/Upload-Dialog, Export.
+9. **Video:** Player, Videos-Ansicht, Cloud-Streaming, Sidecar-Thumbnails, Video-Editor (ffmpeg).
+10. **Analyse-Pipeline:** Modelle (YuNet, SFace, EfficientNet-Lite, Tesseract), Personen, Auto-Tags,
+    OCR, Protokoll, Metadaten-„Jetzt schreiben".
+11. **Suche (FTS5) und Karte (QtLocation, Clustering, GPS setzen).**
+12. **Duplikate, Backup-Ordnerpaare, Teilen (Purpose), Kindermodus, Standard-Viewer, Easter Eggs.**
+13. **Handy-App umbauen** (Tags lesen, `dc:subject` schreiben, Alben-Dateien) – im Repo `../galgal`.
+14. **TV-App umbauen** (Alben lesen) – im Repo `../galgal-tv`.
+15. **Politur:** Performance mit großer Bibliothek (100k), Tastenkürzel-Übersicht, Übersetzung DE.
+
+## 8. Dem Bauenden überlassen
+
+Interne Klassenstruktur, QML-Komponentenaufteilung, DB-Schema-Details, Wahl konkreter ONNX-Modellvarianten
+und Schwellenwerte (Startwerte von der Handy-App übernehmen), Thumbnail-Größen, Threading-Details.
+
+## 9. Meine Entscheidungen zum Gegenlesen
+
+- Stack C++/Qt6/Kirigami (statt Python oder Compose Desktop).
+- Tags zusätzlich in `dc:subject`; manuelle Tags am PC sofort in die Datei, ML-Ergebnisse nur per Knopf.
+- Album-Datei `*.galgal.json` mit Tombstones + ETag-Merge; Upload-Ziel `galgal-uploads/<Album>/`.
+- TV zeigt Alben nur, soweit Freigaben die Bilder abdecken.
+- Analyse läuft nur bei geöffneter App; Backup optional per systemd-User-Timer.
+- Nextcloud-Desktop-Client-Ordner werden als „lokal + Cloud" behandelt.
