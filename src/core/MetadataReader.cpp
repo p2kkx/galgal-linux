@@ -60,6 +60,14 @@ ImageMetadata read(const QString &path)
             const int o = static_cast<int>(orientation->toInt64());
             m.orientation = (o >= 1 && o <= 8) ? o : 1;
         }
+        if (orientation == exif.end()) {
+            const Exiv2::XmpData &xmp = image->xmpData();
+            const auto x = xmp.findKey(Exiv2::XmpKey("Xmp.tiff.Orientation"));
+            if (x != xmp.end()) {
+                const int o = static_cast<int>(x->toInt64());
+                m.orientation = (o >= 1 && o <= 8) ? o : 1;
+            }
+        }
         m.lat = gpsCoordinate(exif, "Exif.GPSInfo.GPSLatitude", "Exif.GPSInfo.GPSLatitudeRef");
         m.lon = gpsCoordinate(exif, "Exif.GPSInfo.GPSLongitude", "Exif.GPSInfo.GPSLongitudeRef");
         if (!m.lat || !m.lon) {

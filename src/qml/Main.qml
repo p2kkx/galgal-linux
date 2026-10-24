@@ -66,14 +66,34 @@ Kirigami.ApplicationWindow {
         }
     }
 
+    function openViewer(model, row: int): void {
+        pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
     Component {
         id: galleryPage
-        GalleryPage {}
+        GalleryPage {
+            onOpenMedia: (model, row) => root.openViewer(model, row)
+        }
     }
 
     Component {
         id: favoritesPage
-        FavoritesPage {}
+        FavoritesPage {
+            onOpenMedia: (model, row) => root.openViewer(model, row)
+        }
+    }
+
+    Component {
+        id: viewerPage
+        ViewerPage {
+            onCloseRequested: {
+                if (root.visibility === Window.FullScreen) {
+                    root.visibility = Window.AutomaticVisibility;
+                }
+                root.pageStack.pop();
+            }
+        }
     }
 
     Component {
@@ -81,5 +101,6 @@ Kirigami.ApplicationWindow {
         SettingsPage {}
     }
 
+    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
     Component.onCompleted: pageStack.push(galleryPage)
 }

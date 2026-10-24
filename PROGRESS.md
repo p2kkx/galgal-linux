@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–6 erledigt, weiter mit Task 7.
+Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–7 erledigt, weiter mit Task 8.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -29,3 +29,10 @@ Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0
 - Manuell geprüft (Screenshot, synthetische Bibliothek in einem isolierten XDG-Profil): Raster, Spaltenzoom (per Code ausgelöst), Abschnitt einklappen, Sortierwechsel auf Name, Sprungleiste mit Jahren/Monaten.
 - NICHT interaktiv geprüft (kein xdotool/ydotool vorhanden): Strg+Mausrad, Rahmenauswahl per Mausziehen, Klick/Ziehen auf der Sprungleiste, Shift/Strg-Klick, Leertaste. Beim Nutzertest besonders ansehen; Rahmenauswahl konkurriert evtl. mit dem Flick-Verhalten der ListView.
 - Klick auf eine Kachel ohne Auswahl sendet `openMedia(model, gridRow)` aus `GalleryPage`; der Viewer hängt in Task 7 an.
+
+## Hinweise Task 7
+- Orientierung kommt überall aus dem Index (EXIF, bei PNG/WebP XMP `tiff:Orientation`) und wird selbst angewendet (`ImageTransform`), nicht per Qt-AutoTransform (das ignoriert XMP). Thumbnail-Schlüssel enthält die Orientierung, Kachel-URL trägt `?o=<orientation>`.
+- Viewer-Bilder über `image://viewer/<id>?o=…` (aufrecht, auf Fenstergröße skaliert; beim Zoomen > 1,05 wird die Vollauflösung darübergelegt). GIF/WebP laufen als `AnimatedImage` direkt von der Datei. Videos zeigen nur das Thumbnail.
+- `pageStack` läuft im Einspalten-Modus, damit der Viewer die ganze Fläche nimmt.
+- Manuell geprüft: Viewer öffnen, Details-Panel, Drehen (Orientierung in Datei geändert, mtime erhalten). Nicht interaktiv geprüft: Strg+Mausrad-/Pinch-Zoom, Doppelklick-Zoom, Pan-Grenzen, Pfeiltasten, F11 (kein Eingabewerkzeug).
+- Löschen-Aktion im Viewer ist bis Task 8 deaktiviert.

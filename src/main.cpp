@@ -20,6 +20,8 @@
 #include "MediaRangeModel.h"
 #include "Settings.h"
 #include "ThumbnailImageProvider.h"
+#include "ViewerController.h"
+#include "ViewerImageProvider.h"
 
 int main(int argc, char *argv[])
 {
@@ -51,10 +53,12 @@ int main(int argc, char *argv[])
     }
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("viewer"), new ViewerImageProvider);
     engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailImageProvider(cacheDir));
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    qmlRegisterType<ViewerController>("org.galgal.linux", 1, 0, "ViewerController");
     GalleryController gallery;
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "GalleryController", &gallery);
     const auto configureGallery = [&gallery] {

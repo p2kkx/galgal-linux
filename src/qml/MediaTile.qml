@@ -10,6 +10,7 @@ Item {
     required property var durationMs
     required property bool favorite
     required property bool selected
+    required property int orientation
 
     signal clicked(int modifiers)
 
@@ -32,7 +33,7 @@ Item {
             id: thumb
             anchors.fill: parent
             anchors.margins: tile.selected ? parent.width * 0.06 : 0
-            source: "image://thumb/" + tile.mediaId
+            source: "image://thumb/" + tile.mediaId + "?o=" + tile.orientation
             asynchronous: true
             cache: false
             fillMode: Image.PreserveAspectCrop

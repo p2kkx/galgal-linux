@@ -10,6 +10,8 @@
 #include <QSaveFile>
 #include <atomic>
 
+#include "ImageTransform.h"
+
 namespace {
 std::atomic_int s_decodes{0};
 }
@@ -49,15 +51,16 @@ QImage ThumbnailCache::placeholder(int maxEdge)
     return img;
 }
 
-QImage ThumbnailCache::decodePhoto(const QString &path, int maxEdge) const
+QImage ThumbnailCache::decodePhoto(const QString &path, int orientation, int maxEdge) const
 {
+    // The orientation comes from the index (EXIF or XMP), not from Qt's own auto transform, which ignores XMP.
     QImageReader reader(path);
-    reader.setAutoTransform(true);
+    reader.setAutoTransform(false);
     const QSize size = reader.size();
     if (size.isValid() && qMax(size.width(), size.height()) > maxEdge) {
         reader.setScaledSize(size.scaled(maxEdge, maxEdge, Qt::KeepAspectRatio));
     }
-    return reader.read();
+    return applyOrientation(reader.read(), orientation);
 }
 
 QImage ThumbnailCache::decodeVideo(const QString &path, int maxEdge) const
@@ -97,7 +100,7 @@ QImage ThumbnailCache::load(const MediaRecord &r, int maxEdge)
     }
 
     ++s_decodes;
-    const QImage img = r.type == MediaType::Video ? decodeVideo(r.path, maxEdge) : decodePhoto(r.path, maxEdge);
+    const QImage img = r.type == MediaType::Video ? decodeVideo(r.path, maxEdge) : decodePhoto(r.path, r.orientation, maxEdge);
     QDir().mkpath(QFileInfo(jpg).absolutePath());
     if (img.isNull()) {
         QFile marker(fail);

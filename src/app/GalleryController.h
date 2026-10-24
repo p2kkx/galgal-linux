@@ -19,6 +19,7 @@ public:
     void configure(const ScanOptions &options);
 
     Q_INVOKABLE void rescan();
+    Q_INVOKABLE void notifyChanged() { Q_EMIT libraryChanged(); }
     Q_INVOKABLE void setFavorite(const QList<qint64> &ids, bool favorite);
 
 Q_SIGNALS:

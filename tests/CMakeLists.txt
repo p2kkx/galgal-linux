@@ -14,3 +14,5 @@ target_compile_definitions(tst_thumbnails PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SO
 galgal_test(tst_sections KF6::I18n)
 galgal_test(tst_gridmodel galgalapp KF6::I18n)
 galgal_test(tst_gridrows galgalapp KF6::I18n)
+galgal_test(tst_rotation PkgConfig::EXIV2)
+target_compile_options(tst_rotation PRIVATE -fexceptions)

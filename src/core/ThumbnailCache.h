@@ -21,7 +21,7 @@ public:
 
 private:
     QString basePath(const MediaRecord &record) const;
-    QImage decodePhoto(const QString &path, int maxEdge) const;
+    QImage decodePhoto(const QString &path, int orientation, int maxEdge) const;
     QImage decodeVideo(const QString &path, int maxEdge) const;
     static QImage placeholder(int maxEdge);
 
