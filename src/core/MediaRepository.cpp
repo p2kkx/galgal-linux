@@ -1,0 +1,176 @@
+#include "MediaRepository.h"
+
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QVariant>
+
+#include "Database.h"
+
+namespace {
+
+const QString columns = QStringLiteral(
+    "id, path, folder, name, size, mtime_ms, ctime_ms, birth_ms, exif_taken_ms, smart_ms, width, height, orientation,"
+    " media_type, duration_ms, favorite, latitude, longitude");
+
+QVariant opt(const std::optional<qint64> &v)
+{
+    return v ? QVariant::fromValue(*v) : QVariant();
+}
+
+QVariant opt(const std::optional<double> &v)
+{
+    return v ? QVariant(*v) : QVariant();
+}
+
+MediaRecord fromQuery(const QSqlQuery &q)
+{
+    MediaRecord r;
+    r.id = q.value(0).toLongLong();
+    r.path = q.value(1).toString();
+    r.folder = q.value(2).toString();
+    r.name = q.value(3).toString();
+    r.size = q.value(4).toLongLong();
+    r.mtimeMs = q.value(5).toLongLong();
+    r.ctimeMs = q.value(6).toLongLong();
+    r.birthMs = q.value(7).toLongLong();
+    if (!q.value(8).isNull()) {
+        r.exifTakenMs = q.value(8).toLongLong();
+    }
+    r.smartMs = q.value(9).toLongLong();
+    r.width = q.value(10).toInt();
+    r.height = q.value(11).toInt();
+    r.orientation = q.value(12).toInt();
+    r.type = static_cast<MediaType>(q.value(13).toInt());
+    r.durationMs = q.value(14).toLongLong();
+    r.favorite = q.value(15).toBool();
+    if (!q.value(16).isNull()) {
+        r.lat = q.value(16).toDouble();
+    }
+    if (!q.value(17).isNull()) {
+        r.lon = q.value(17).toDouble();
+    }
+    return r;
+}
+
+QString orderBy(SortMode mode)
+{
+    switch (mode) {
+    case SortMode::Smart:
+        return QStringLiteral("smart_ms DESC, id");
+    case SortMode::ExifTaken:
+        return QStringLiteral("COALESCE(exif_taken_ms, smart_ms) DESC, id");
+    case SortMode::FileCreated:
+        return QStringLiteral("birth_ms DESC, id");
+    case SortMode::FileModified:
+        return QStringLiteral("mtime_ms DESC, id");
+    case SortMode::Name:
+        return QStringLiteral("name COLLATE NOCASE ASC, id");
+    }
+    return QStringLiteral("id");
+}
+
+}
+
+qint64 MediaRepository::upsert(const MediaRecord &r)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral(
+        "INSERT INTO media (path, folder, name, size, mtime_ms, ctime_ms, birth_ms, exif_taken_ms, smart_ms, width, height,"
+        " orientation, media_type, duration_ms, favorite, latitude, longitude)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        " ON CONFLICT(path) DO UPDATE SET folder=excluded.folder, name=excluded.name, size=excluded.size,"
+        " mtime_ms=excluded.mtime_ms, ctime_ms=excluded.ctime_ms, birth_ms=excluded.birth_ms,"
+        " exif_taken_ms=excluded.exif_taken_ms, smart_ms=excluded.smart_ms, width=excluded.width,"
+        " height=excluded.height, orientation=excluded.orientation, media_type=excluded.media_type,"
+        " duration_ms=excluded.duration_ms, latitude=excluded.latitude, longitude=excluded.longitude"
+        " RETURNING id"));
+    q.addBindValue(r.path);
+    q.addBindValue(r.folder);
+    q.addBindValue(r.name);
+    q.addBindValue(r.size);
+    q.addBindValue(r.mtimeMs);
+    q.addBindValue(r.ctimeMs);
+    q.addBindValue(r.birthMs);
+    q.addBindValue(opt(r.exifTakenMs));
+    q.addBindValue(r.smartMs);
+    q.addBindValue(r.width);
+    q.addBindValue(r.height);
+    q.addBindValue(r.orientation);
+    q.addBindValue(static_cast<int>(r.type));
+    q.addBindValue(r.durationMs);
+    q.addBindValue(r.favorite ? 1 : 0);
+    q.addBindValue(opt(r.lat));
+    q.addBindValue(opt(r.lon));
+    if (q.exec() && q.next()) {
+        return q.value(0).toLongLong();
+    }
+    qWarning("upsert failed: %s", qPrintable(q.lastError().text()));
+    return 0;
+}
+
+void MediaRepository::removeByPaths(const QStringList &paths)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("DELETE FROM media WHERE path = ?"));
+    for (const auto &p : paths) {
+        q.addBindValue(p);
+        q.exec();
+    }
+}
+
+QHash<QString, MediaRecord> MediaRepository::byFolderPrefix(const QString &prefix) const
+{
+    QHash<QString, MediaRecord> out;
+    QSqlQuery q(Database::connection());
+    // folder = prefix or a subfolder of it
+    q.prepare(QStringLiteral("SELECT %1 FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/'").arg(columns));
+    q.bindValue(QStringLiteral(":p"), prefix);
+    if (q.exec()) {
+        while (q.next()) {
+            const MediaRecord r = fromQuery(q);
+            out.insert(r.path, r);
+        }
+    }
+    return out;
+}
+
+QList<MediaRecord> MediaRepository::list(SortMode mode, bool favoritesOnly) const
+{
+    QList<MediaRecord> out;
+    QSqlQuery q(Database::connection());
+    q.exec(QStringLiteral("SELECT %1 FROM media %2 ORDER BY %3")
+               .arg(columns, favoritesOnly ? QStringLiteral("WHERE favorite = 1") : QString(), orderBy(mode)));
+    while (q.next()) {
+        out.append(fromQuery(q));
+    }
+    return out;
+}
+
+std::optional<MediaRecord> MediaRepository::get(qint64 id) const
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("SELECT %1 FROM media WHERE id = ?").arg(columns));
+    q.addBindValue(id);
+    if (q.exec() && q.next()) {
+        return fromQuery(q);
+    }
+    return std::nullopt;
+}
+
+void MediaRepository::setFavorite(qint64 id, bool favorite)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE media SET favorite = ? WHERE id = ?"));
+    q.addBindValue(favorite ? 1 : 0);
+    q.addBindValue(id);
+    q.exec();
+}
+
+void MediaRepository::updateOrientation(qint64 id, int orientation)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE media SET orientation = ? WHERE id = ?"));
+    q.addBindValue(orientation);
+    q.addBindValue(id);
+    q.exec();
+}

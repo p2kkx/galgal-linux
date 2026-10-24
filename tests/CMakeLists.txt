@@ -1,1 +1,9 @@
-# Tests werden pro Task ergänzt (ecm_add_test).
+# Tests use plain string literals for brevity.
+remove_definitions(-DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_TO_ASCII)
+
+function(galgal_test name)
+    ecm_add_test(${name}.cpp TEST_NAME ${name} LINK_LIBRARIES galgalcore Qt6::Test ${ARGN})
+endfunction()
+
+galgal_test(tst_mediadates)
+galgal_test(tst_database)

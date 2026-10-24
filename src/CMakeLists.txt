@@ -1,4 +1,8 @@
-add_library(galgalcore STATIC)
+add_library(galgalcore STATIC
+    core/MediaDates.cpp
+    core/Database.cpp
+    core/MediaRepository.cpp
+)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2)
 

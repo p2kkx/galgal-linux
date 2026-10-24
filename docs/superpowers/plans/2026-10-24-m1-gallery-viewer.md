@@ -105,11 +105,11 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 - Schema v1: `media(id INTEGER PK, path TEXT UNIQUE NOT NULL, folder, name, size, mtime_ms, ctime_ms, birth_ms, exif_taken_ms, smart_ms, width, height, orientation, media_type, duration_ms, favorite INT DEFAULT 0, latitude, longitude)` + Indizes auf `folder, smart_ms, exif_taken_ms, birth_ms, mtime_ms, name COLLATE NOCASE, favorite`; `trash_records(id PK, original_path, trash_url, trashed_at_ms, media_type, name)`; `schema_version`. Migrationen als geordnete Liste `QList<std::function<bool(QSqlDatabase&)>>`.
 - `class MediaRepository { upsert(const MediaRecord&) -> qint64; removeByPaths(const QStringList&); byFolderPrefix(const QString&) -> QHash<QString, MediaRecord> (path→record, für Delta); list(SortMode, bool favoritesOnly) -> QList<MediaRecord>; get(qint64) -> std::optional<MediaRecord>; setFavorite(qint64, bool); updateOrientation(qint64, int); }` – Sortierung immer absteigend nach Datum, bei `Name` aufsteigend `COLLATE NOCASE`; Gleichstand nach `id`.
 
-- [ ] **Step 1: Tests schreiben** – `tst_mediadates`: `IMG_20231005_123456.jpg` → 2023-10-05 12:34:56 lokal; `2023-10-05 12.34.56.jpg` → gleich; `IMG-20231005-WA0001.jpg` → 2023-10-05 00:00; `PXL_20240101_000000123.jpg` → 2024-01-01 00:00:00; `1234567890.jpg` → nullopt; Datum übermorgen → nullopt; `fromExif("2023:10:05 12:34:56", "+02:00")` → 10:34:56 UTC; `fromExif("0000:00:00 00:00:00", {})` → nullopt; `smart` fällt der Reihe nach zurück. `tst_database`: frische DB → `schemaVersion()==1`; zweites Öffnen migriert nicht erneut; `upsert` gleicher Pfad aktualisiert statt dupliziert; `list(Smart)` sortiert absteigend nach `smart_ms`; `list(Name)` `b.jpg` vor `C.jpg`.
-- [ ] **Step 2:** `ctest --test-dir build -R "mediadates|database"` → FAIL (nicht definiert).
-- [ ] **Step 3:** Implementieren.
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `Core: smart date parsing and SQLite schema v1`.
+- [x] **Step 1: Tests schreiben** – `tst_mediadates`: `IMG_20231005_123456.jpg` → 2023-10-05 12:34:56 lokal; `2023-10-05 12.34.56.jpg` → gleich; `IMG-20231005-WA0001.jpg` → 2023-10-05 00:00; `PXL_20240101_000000123.jpg` → 2024-01-01 00:00:00; `1234567890.jpg` → nullopt; Datum übermorgen → nullopt; `fromExif("2023:10:05 12:34:56", "+02:00")` → 10:34:56 UTC; `fromExif("0000:00:00 00:00:00", {})` → nullopt; `smart` fällt der Reihe nach zurück. `tst_database`: frische DB → `schemaVersion()==1`; zweites Öffnen migriert nicht erneut; `upsert` gleicher Pfad aktualisiert statt dupliziert; `list(Smart)` sortiert absteigend nach `smart_ms`; `list(Name)` `b.jpg` vor `C.jpg`.
+- [x] **Step 2:** `ctest --test-dir build -R "mediadates|database"` → FAIL (nicht definiert).
+- [x] **Step 3:** Implementieren.
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `Core: smart date parsing and SQLite schema v1`.
 
 ### Task 3: Metadaten lesen und Bibliotheks-Scanner
 

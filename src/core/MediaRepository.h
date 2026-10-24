@@ -1,0 +1,33 @@
+#pragma once
+
+#include <QHash>
+#include <QList>
+#include <QString>
+#include <optional>
+
+#include "MediaTypes.h"
+
+struct MediaRecord {
+    qint64 id = 0;
+    QString path, folder, name;
+    qint64 size = 0, mtimeMs = 0, ctimeMs = 0, birthMs = 0;
+    std::optional<qint64> exifTakenMs;
+    qint64 smartMs = 0;
+    int width = 0, height = 0, orientation = 1;
+    MediaType type = MediaType::Photo;
+    qint64 durationMs = 0;
+    bool favorite = false;
+    std::optional<double> lat, lon;
+};
+
+class MediaRepository
+{
+public:
+    qint64 upsert(const MediaRecord &record);
+    void removeByPaths(const QStringList &paths);
+    QHash<QString, MediaRecord> byFolderPrefix(const QString &prefix) const;
+    QList<MediaRecord> list(SortMode mode, bool favoritesOnly) const;
+    std::optional<MediaRecord> get(qint64 id) const;
+    void setFavorite(qint64 id, bool favorite);
+    void updateOrientation(qint64 id, int orientation);
+};
