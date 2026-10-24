@@ -57,7 +57,7 @@ Dafür werden **alle drei galgals** (Handy, TV, Linux) auf ein gemeinsames Forma
 
 ML-Embeddings vom PC sind **nicht** kompatibel mit denen vom Handy (FaceNet-TFLite) – unkritisch, da
 Gesichtsdaten nicht geräteübergreifend geteilt werden (Nicht-Ziel). Personen-*Namen* können über die
-Tags (Abschnitt 4.1) trotzdem wandern, wenn der Nutzer das will (siehe offene Punkte).
+Tags (Abschnitt 4.1) trotzdem wandern – siehe Abschnitt 10 (offen, Nutzer entscheidet).
 
 ## 4. Gemeinsames Format für alle drei galgals (Nutzerentscheidung)
 
@@ -75,6 +75,22 @@ Tags (Abschnitt 4.1) trotzdem wandern, wenn der Nutzer das will (siehe offene Pu
 - **ML-Tags/Gesichter/OCR** werden wie auf dem Handy nur über den manuellen „Jetzt schreiben"-Knopf
   in die Dateien geschrieben (bindende Handy-Regel übernommen).
 - Entfernt der Nutzer einen Tag, wird er auch aus `dc:subject` und `galgal:Tags` entfernt.
+- **ML-Tags landen nur in `galgal:Tags`, nie in `dc:subject`** (meine Wahl): sonst füllen ImageNet-Labels
+  mit niedriger Konfidenz Dolphin/digiKam/Memories, und ein anderes Gerät würde sie als MANUAL importieren.
+- **Die Datei ist die Wahrheit für MANUAL-Tags** (meine Wahl): beim Re-Index ersetzt der Datei-Inhalt
+  (`dc:subject`) die MANUAL-Tags des Bildes in der DB – so wandert auch das Entfernen. AUTO-Tags werden
+  vom Re-Index nie entfernt (fehlen in der Datei legitim, weil nur per Knopf geschrieben).
+- **Änderungserkennung trotz erhaltener mtime:** PC lokal über `ctime` (ändert sich beim Schreiben
+  immer), Cloud über ETag aus PROPFIND. Handy siehe 4.3.
+- **Immer zusammenführen, nie ersetzen:** jeder Schreiber (PC und Handy) liest das vorhandene XMP-Paket,
+  ändert nur `dc:subject` bzw. `galgal:*` und schreibt zurück. Das bestehende Komplett-Ersetzen der
+  Handy-App (`MetadataWriteUseCase`) wird dafür umgebaut (XMP-Bibliothek, Read-Modify-Write).
+- **Formate:** geschrieben wird in JPEG, PNG, WebP, TIFF (exiv2). HEIC/HEIF und Videos: keine
+  Sidecar-Dateien (meine Wahl) – Tags bleiben dort nur in der DB, der Detailbereich zeigt einen Hinweis
+  „Tags nur in galgal gespeichert".
+- **Massenänderungen** (Tag umbenennen/zusammenführen, Mehrfachauswahl taggen) und Cloud-Dateien gehen
+  in eine persistente Schreibwarteschlange (DB-Tabelle, Hintergrund, Wiederholung bei Fehlern,
+  Fortschritt in der Statusleiste) – die DB ist sofort aktuell, die Dateien folgen.
 - Andere XMP-Inhalte der Datei bleiben unangetastet (exiv2 merged, kein Komplett-Ersetzen des Pakets).
 
 ### 4.2 Alben als Dateien in Nextcloud
@@ -102,7 +118,7 @@ Dateiname: Albumname, für Dateisysteme bereinigt, Endung `.galgal.json`
       "size": 3481234,                       // Bytes
       "takenAt": "2026-07-01T10:22:13",      // EXIF, lokale Zeit wie in EXIF, optional
       "addedAt": "2026-10-24T12:01:00Z",
-      "localOnly": null                      // oder {"device": "galgal-linux@pc", "path": "/home/…"}
+      "localOnly": null                      // oder {"device": "galgal-linux@pc"} – kein lokaler Pfad in der Datei
     }
   ],
   "removed": [ { "path": "/Photos/2026/IMG_0002.jpg", "removedAt": "2026-10-24T12:05:00Z" } ]
@@ -115,11 +131,15 @@ Dateiname: Albumname, für Dateisysteme bereinigt, Endung `.galgal.json`
 Eintrag bleibt in der Datei erhalten und wird angezeigt als „nicht verfügbar" (nie stillschweigend gelöscht).
 
 **Zusammenführen bei gleichzeitiger Änderung:** vor jedem Schreiben neu laden (ETag), dann
-Vereinigung der `items` nach Schlüssel (`path`, sonst `localOnly.device+path`); ein Eintrag in `removed`
+Vereinigung der `items` nach Schlüssel (`path`, sonst `localOnly.device+name+size`; den lokalen Pfad
+hält nur die DB des jeweiligen Geräts); ein Eintrag in `removed`
 mit `removedAt` > `addedAt` gewinnt. Schreiben mit `If-Match: <ETag>`; bei 412 erneut laden + mergen.
 Tombstones älter als 90 Tage werden beim Schreiben verworfen.
-Umbenennen: neue Datei schreiben (gleiche `id`), alte per `MOVE` ersetzen. Album löschen: Datei löschen
-(landet im Nextcloud-Papierkorb). Zwei Dateien mit gleicher `id` → die neuere `modifiedAt` gewinnt.
+Umbenennen: neue Datei schreiben (gleiche `id`), alte per `MOVE` ersetzen. Album löschen: die Datei bleibt
+als Grabstein `{"id", "deleted": true, "deletedAt"}` stehen (90 Tage, dann entfernt), damit ein offline
+gewesenes Gerät das Album nicht aus seinem Cache wiederbelebt. Hat ein Gerät seit seiner letzten Sync
+(gespeichertes ETag je Album) eigene Änderungen nach `deletedAt`, gewinnen die Änderungen (Album lebt
+mit neuer Datei weiter), sonst die Löschung. Zwei Dateien mit gleicher `id` → die neuere `modifiedAt` gewinnt.
 
 **Nur lokal liegendes Bild ins Album (Nutzerentscheidung):** galgal warnt („Dieses Bild liegt nur auf
 diesem Gerät, andere Geräte sehen es nicht") und fragt, ob es hochgeladen werden soll.
@@ -136,7 +156,7 @@ angelegt bzw. gemergt.
 |---|---|---|
 | **galgal-linux** | lesen + schreiben (neu) | lesen + schreiben (neu) |
 | **galgal (Handy)** | beim Indexieren `dc:subject`/`galgal:Tags` lesen (lokal: Datei; Cloud: XMP aus Header-Range bzw. Download bei Analyse); Metadaten-Schreiben ergänzt `dc:subject` | Albumtabellen bleiben als lokaler Cache, bidirektionale Sync mit den JSON-Dateien; Einstellung für Collections-Ordner; Warn-/Upload-Dialog bei lokalen Bildern; DB-Migration (Album-`uuid`, Item-Metadaten, Tombstones) |
-| **galgal-tv** | – (kein Tagging) | nur lesen: Alben-Datei über konfigurierte Freigabe lesen; Einträge auflösen, wenn ihr Pfad unter einer konfigurierten Freigabe liegt (Abgleich über Pfad-Endung ab Freigabe-Ordnername); Rest still ausblenden. Album erscheint in der Seitenleiste und in der Diashow. |
+| **galgal-tv** | – (kein Tagging) | nur lesen: der Nutzer legt eine öffentliche Nur-Lesen-Freigabe für `galgal-collections/` an, neuer YAML-Schlüssel `collections: <url>` (bravia-screensaver ignoriert ihn – beim Umbau prüfen); Alben-Datei darüber lesen; Einträge auflösen, wenn ihr Pfad unter einer konfigurierten Freigabe liegt (Abgleich über Pfad-Endung ab Freigabe-Ordnername); Rest still ausblenden. Album erscheint in der Seitenleiste und in der Diashow. |
 
 Die Handy- und TV-Umbauten folgen den Konventionen jener Repos (PROGRESS.md, `android-dev`-Skill,
 Strings EN+DE) und werden dort committet.
@@ -261,6 +281,12 @@ Interne Klassenstruktur, QML-Komponentenaufteilung, DB-Schema-Details, Wahl konk
 und Schwellenwerte (Startwerte von der Handy-App übernehmen), Thumbnail-Größen, Threading-Details.
 
 ## 9. Meine Entscheidungen zum Gegenlesen
+
+- ML-Tags nur im galgal-Namespace; Datei ist Wahrheit für manuelle Tags; immer XMP-Merge statt Ersetzen.
+- Keine Sidecar-Dateien – HEIC/Video-Tags bleiben in der DB.
+- Massen-/Cloud-Schreibvorgänge über persistente Warteschlange.
+- Album-Grabsteine statt Datei löschen; keine lokalen Pfade in Album-Dateien.
+- TV liest Alben über eine eigene Freigabe von `galgal-collections/` (`collections:` in der YAML).
 
 - Stack C++/Qt6/Kirigami (statt Python oder Compose Desktop).
 - Tags zusätzlich in `dc:subject`; manuelle Tags am PC sofort in die Datei, ML-Ergebnisse nur per Knopf.
