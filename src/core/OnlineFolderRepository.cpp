@@ -83,6 +83,27 @@ QStringList OnlineFolderRepository::selected() const
     return out;
 }
 
+void OnlineFolderRepository::setMlEnabled(const QString &remoteFolder, bool enabled)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE online_folders SET ml_enabled = ? WHERE path = ?"));
+    q.addBindValue(enabled ? 1 : 0);
+    q.addBindValue(normalized(remoteFolder));
+    q.exec();
+}
+
+QStringList OnlineFolderRepository::mlEnabledFolders() const
+{
+    QStringList out;
+    QSqlQuery q(Database::connection());
+    if (q.exec(QStringLiteral("SELECT path FROM online_folders WHERE ml_enabled = 1 ORDER BY path"))) {
+        while (q.next()) {
+            out << q.value(0).toString();
+        }
+    }
+    return out;
+}
+
 void OnlineFolderRepository::setSelected(const QStringList &remoteFolders)
 {
     QSet<QString> wanted;

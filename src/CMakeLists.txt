@@ -40,6 +40,7 @@ add_library(galgalcore STATIC
     core/AnalysisState.cpp
     core/AnalysisSteps.cpp
     core/FaceClustering.cpp
+    core/AnalysisPipeline.cpp
     core/ModelLocator.cpp
     core/OpenCvSteps.cpp
     core/TesseractOcr.cpp

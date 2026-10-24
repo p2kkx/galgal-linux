@@ -260,3 +260,13 @@ int MediaRepository::removeFolderTree(const QString &folder)
     q.bindValue(QStringLiteral(":p"), folder);
     return q.exec() ? q.numRowsAffected() : 0;
 }
+
+void MediaRepository::updateGps(qint64 id, std::optional<double> lat, std::optional<double> lon)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE media SET latitude = :lat, longitude = :lon WHERE id = :id"));
+    q.bindValue(QStringLiteral(":lat"), lat && lon ? QVariant(*lat) : QVariant());
+    q.bindValue(QStringLiteral(":lon"), lat && lon ? QVariant(*lon) : QVariant());
+    q.bindValue(QStringLiteral(":id"), id);
+    q.exec();
+}

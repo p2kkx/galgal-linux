@@ -58,3 +58,25 @@ void AnalysisState::reset(qint64 mediaId)
     q.addBindValue(mediaId);
     q.exec();
 }
+
+void AnalysisState::setOcrText(qint64 mediaId, const QString &text)
+{
+    QSqlQuery q(Database::connection());
+    if (text.trimmed().isEmpty()) {
+        q.prepare(QStringLiteral("DELETE FROM media_ocr WHERE media_id = ?"));
+        q.addBindValue(mediaId);
+    } else {
+        q.prepare(QStringLiteral("INSERT INTO media_ocr(media_id, text) VALUES (?, ?) ON CONFLICT(media_id) DO UPDATE SET text = excluded.text"));
+        q.addBindValue(mediaId);
+        q.addBindValue(text);
+    }
+    q.exec();
+}
+
+QString AnalysisState::ocrText(qint64 mediaId) const
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("SELECT text FROM media_ocr WHERE media_id = ?"));
+    q.addBindValue(mediaId);
+    return q.exec() && q.next() ? q.value(0).toString() : QString();
+}

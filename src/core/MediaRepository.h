@@ -55,6 +55,7 @@ public:
     std::optional<MediaRecord> get(qint64 id) const;
     void setFavorite(qint64 id, bool favorite);
     void updateOrientation(qint64 id, int orientation);
+    void updateGps(qint64 id, std::optional<double> lat, std::optional<double> lon); // none clears the position
     // Cloud bookkeeping is only changed here, never by upsert (a local scan must not reset it).
     void updateCloud(qint64 id, int source, const QString &remotePath, const QString &remoteEtag, int missingListings);
 };

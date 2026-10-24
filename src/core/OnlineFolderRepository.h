@@ -25,6 +25,10 @@ public:
     // Only the selection; rows of dropped folders go away with the next refreshAll() that reaches the server.
     void setSelected(const QStringList &remoteFolders);
 
+    // Folders (and everything below) whose pictures may be analysed on this device and downloaded for it.
+    void setMlEnabled(const QString &remoteFolder, bool enabled);
+    QStringList mlEnabledFolders() const;
+
     // Lists the folder recursively. A listing that fails anywhere changes nothing and counts as "not seen" for nobody.
     RefreshResult refresh(WebDavClient &dav, const QString &remoteFolder, bool force = false, qint64 nowMs = QDateTime::currentMSecsSinceEpoch());
     // All selected folders, then removes the cloud rows of folders that are no longer selected (only if the server answered).
