@@ -47,6 +47,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("favorites", favoritesPage)
             },
             Kirigami.Action {
+                text: i18n("Videos")
+                icon.name: "video-x-generic"
+                checked: root.currentPage === "videos"
+                onTriggered: root.show("videos", videosPage)
+            },
+            Kirigami.Action {
                 text: i18n("Albums")
                 icon.name: "view-media-album-cover"
                 checked: root.currentPage === "albums"
@@ -168,6 +174,14 @@ Kirigami.ApplicationWindow {
                     onTriggered: root.show("settings", settingsPage)
                 }
             }
+        }
+    }
+
+    Component {
+        id: videosPage
+        GalleryPage {
+            mediaType: 1
+            onOpenMedia: (model, row) => root.openViewer(model, row)
         }
     }
 

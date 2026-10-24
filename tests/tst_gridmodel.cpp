@@ -158,6 +158,26 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
     }
 
+    void mediaTypePropertyFiltersAndReloads()
+    {
+        fill();
+        const auto all = MediaRepository().list(SortMode::Name, false);
+        MediaRecord v = all[0];
+        v.path = "/lib/clip.mp4";
+        v.name = "clip.mp4";
+        v.type = MediaType::Video;
+        MediaRepository().upsert(v);
+        MediaGridModel m;
+        loaded(m);
+        QCOMPARE(m.mediaCount(), 5);
+        QSignalSpy spy(&m, &MediaGridModel::reloaded);
+        m.setMediaType(1);
+        QVERIFY(spy.wait(5000));
+        QCOMPARE(m.mediaCount(), 1);
+        m.setMediaType(-1);
+        QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 5, 5000);
+    }
+
     void albumFilterShowsOnlyMembers()
     {
         fill();

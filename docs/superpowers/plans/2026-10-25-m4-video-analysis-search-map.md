@@ -64,9 +64,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `MediaFilter::std::optional<MediaType> type;` (SQL `media_type = :type`), `MediaGridModel` Q_PROPERTY `mediaType` (−1 = alle). Seitenleiste „Videos".
 
-- [ ] **Step 1: Tests** – `typeFilterShowsOnlyVideos` (Fotos und Videos gemischt, auch Cloud-Zeilen), `gridModelMediaTypeProperty` (Setzen lädt neu).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Videos: filter and videos page`.
+- [x] **Step 1: Tests** – `typeFilterShowsOnlyVideos` (Fotos und Videos gemischt, auch Cloud-Zeilen), `gridModelMediaTypeProperty` (Setzen lädt neu).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Videos: filter and videos page`.
 
 ### Task 1: CloudVideoProxy
 

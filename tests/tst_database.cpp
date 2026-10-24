@@ -177,6 +177,29 @@ private Q_SLOTS:
         f.tag.clear();
         QCOMPARE(repo.list(SortMode::Smart, f).size(), 4);
     }
+    void typeFilterShowsOnlyVideos()
+    {
+        QVERIFY(Database::open(dir.filePath("vt.db")));
+        MediaRepository repo;
+        MediaRecord photo = rec("/x/a.jpg", 1);
+        MediaRecord video = rec("/x/b.mp4", 2);
+        video.type = MediaType::Video;
+        MediaRecord cloudVideo = rec("nextcloud:/V/c.mp4", 3);
+        cloudVideo.type = MediaType::Video;
+        repo.upsert(photo);
+        repo.upsert(video);
+        const qint64 cid = repo.upsert(cloudVideo);
+        repo.updateCloud(cid, 1, "/V/c.mp4", "e", 0);
+        MediaFilter f;
+        QCOMPARE(repo.list(SortMode::Name, f).size(), 3);
+        f.type = MediaType::Video;
+        QCOMPARE(repo.list(SortMode::Name, f).size(), 2);
+        f.type = MediaType::Photo;
+        QCOMPARE(repo.list(SortMode::Name, f).size(), 1);
+        f.type = MediaType::Video;
+        f.favoritesOnly = true; // combines with the other filters
+        QVERIFY(repo.list(SortMode::Name, f).isEmpty());
+    }
     void folderFilterIncludesSubfoldersButNotSiblings()
     {
         QVERIFY(Database::open(dir.filePath("i.db")));

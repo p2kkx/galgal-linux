@@ -158,6 +158,10 @@ QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *bin
         where << QStringLiteral("(folder = :folder OR substr(folder, 1, length(:folder) + 1) = :folder || '/')");
         binds->insert(QStringLiteral(":folder"), filter.folder);
     }
+    if (filter.type) {
+        where << QStringLiteral("media_type = :mediaType");
+        binds->insert(QStringLiteral(":mediaType"), static_cast<int>(*filter.type));
+    }
     if (filter.albumId > 0) {
         where << QStringLiteral("media.id IN (SELECT media_id FROM album_items WHERE album_id = :album AND media_id IS NOT NULL)");
         binds->insert(QStringLiteral(":album"), filter.albumId);

@@ -166,6 +166,16 @@ void MediaGridModel::revealMedia(qint64 id)
     }
 }
 
+void MediaGridModel::setMediaType(int type)
+{
+    const std::optional<MediaType> wanted = type < 0 ? std::nullopt : std::optional<MediaType>(static_cast<MediaType>(type));
+    if (wanted != m_filter.type) {
+        m_filter.type = wanted;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
 void MediaGridModel::setAlbumId(qint64 id)
 {
     if (id != m_filter.albumId) {
