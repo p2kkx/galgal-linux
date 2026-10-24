@@ -44,14 +44,14 @@ Kirigami.Page {
             icon.name: "object-rotate-left"
             shortcut: "Ctrl+L"
             enabled: !viewer.isVideo
-            onTriggered: viewer.rotate(false)
+            onTriggered: viewer.source === 1 ? NextcloudController.rotate(viewer.mediaId, false) : viewer.rotate(false)
         },
         Kirigami.Action {
             text: i18n("Rotate right")
             icon.name: "object-rotate-right"
             shortcut: "Ctrl+R"
             enabled: !viewer.isVideo
-            onTriggered: viewer.rotate(true)
+            onTriggered: viewer.source === 1 ? NextcloudController.rotate(viewer.mediaId, true) : viewer.rotate(true)
         },
         Kirigami.Action {
             text: i18n("Show in gallery")
@@ -64,7 +64,7 @@ Kirigami.Page {
             text: i18n("Edit")
             icon.name: "document-edit"
             shortcut: "Ctrl+E"
-            enabled: viewer.mediaId !== 0 && !viewer.isVideo
+            enabled: viewer.mediaId !== 0 && !viewer.isVideo && viewer.source !== 1 // editing pure cloud pictures comes later
             onTriggered: page.editRequested(viewer.mediaId)
         },
         Kirigami.Action {
@@ -72,7 +72,13 @@ Kirigami.Page {
             icon.name: "edit-delete"
             shortcut: "Delete"
             enabled: viewer.mediaId !== 0
-            onTriggered: deleteDialog.open()
+            onTriggered: viewer.source !== 0 ? cloudDelete.open() : deleteDialog.open()
+        },
+        Kirigami.Action {
+            text: i18n("Save locally")
+            icon.name: "folder-download"
+            visible: viewer.source === 1
+            onTriggered: NextcloudController.saveLocally([viewer.mediaId])
         },
         Kirigami.Action {
             text: i18n("Tags")
@@ -107,6 +113,13 @@ Kirigami.Page {
     Shortcut { sequences: ["Left", "PgUp"]; enabled: page.isCurrentPage; onActivated: viewer.previous() }
     Shortcut { sequences: ["Right", "PgDown", "Space"]; enabled: page.isCurrentPage; onActivated: viewer.next() }
     Shortcut { sequences: ["Escape"]; enabled: page.isCurrentPage; onActivated: page.closeRequested() }
+
+    CloudDeleteDialog {
+        id: cloudDelete
+        ids: [viewer.mediaId]
+        kind: viewer.source === 2 ? 2 : 1
+        onChosen: scope => NextcloudController.remove([viewer.mediaId], scope)
+    }
 
     DeleteDialog {
         id: deleteDialog

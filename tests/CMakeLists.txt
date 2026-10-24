@@ -47,3 +47,8 @@ galgal_test(tst_ncclient fakenextcloud)
 target_compile_definitions(tst_ncclient PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 galgal_test(tst_cloudops fakenextcloud PkgConfig::EXIV2)
 target_compile_options(tst_cloudops PRIVATE -fexceptions)
+galgal_test(tst_nextcloudcontroller galgalapp fakenextcloud)
+
+# Manual testing helper: a fake Nextcloud with a few pictures (not part of ctest)
+add_executable(fakenextcloud_server fakenextcloud_main.cpp)
+target_link_libraries(fakenextcloud_server PRIVATE fakenextcloud Qt6::Gui)

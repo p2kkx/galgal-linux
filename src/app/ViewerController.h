@@ -20,6 +20,7 @@ class ViewerController : public QObject
     Q_PROPERTY(QString name READ name NOTIFY currentChanged)
     Q_PROPERTY(bool isVideo READ isVideo NOTIFY currentChanged)
     Q_PROPERTY(bool isAnimated READ isAnimated NOTIFY currentChanged)
+    Q_PROPERTY(int source READ source NOTIFY currentChanged)
     Q_PROPERTY(bool favorite READ favorite NOTIFY currentChanged)
     Q_PROPERTY(int version READ version NOTIFY currentChanged)
     Q_PROPERTY(qint64 stamp READ stamp NOTIFY currentChanged)
@@ -42,6 +43,7 @@ public:
     QString name() const { return m_record ? m_record->name : QString(); }
     bool isVideo() const { return m_record && m_record->type == MediaType::Video; }
     bool isAnimated() const;
+    int source() const { return m_record ? m_record->source : 0; } // 0 local, 1 only cloud, 2 local + cloud
     bool favorite() const { return m_record && m_record->favorite; }
     int version() const { return m_record ? m_record->orientation : 1; }
     qint64 stamp() const { return m_record ? mediaStamp(*m_record) : 0; }

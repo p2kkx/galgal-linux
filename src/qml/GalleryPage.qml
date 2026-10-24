@@ -132,7 +132,24 @@ Kirigami.Page {
             icon.name: "edit-delete"
             visible: model.selectedCount > 0
             shortcut: "Delete"
-            onTriggered: { deleteDialog.ids = model.selectedIds(); deleteDialog.open(); }
+            onTriggered: {
+                const ids = model.selectedIds();
+                const kind = NextcloudController.cloudKind(ids);
+                if (kind > 0) {
+                    cloudDeleteDialog.ids = ids;
+                    cloudDeleteDialog.kind = kind;
+                    cloudDeleteDialog.open();
+                } else {
+                    deleteDialog.ids = ids;
+                    deleteDialog.open();
+                }
+            }
+        },
+        Kirigami.Action {
+            text: i18n("Save locally")
+            icon.name: "folder-download"
+            visible: model.selectedCount > 0 && NextcloudController.connected
+            onTriggered: { NextcloudController.saveLocally(model.selectedIds()); model.clearSelection(); }
         },
         Kirigami.Action {
             text: i18n("Sort")
@@ -194,6 +211,11 @@ Kirigami.Page {
             placeholderText: i18n("e.g. Holiday; Grandma")
             onAccepted: tagDialog.accept()
         }
+    }
+
+    CloudDeleteDialog {
+        id: cloudDeleteDialog
+        onChosen: scope => { NextcloudController.remove(ids, scope); model.clearSelection(); }
     }
 
     DeleteDialog {

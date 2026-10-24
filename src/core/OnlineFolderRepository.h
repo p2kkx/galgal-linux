@@ -17,6 +17,7 @@ public:
         int added = 0, updated = 0, removed = 0;
         bool failed = false;    // server unreachable / error: nothing was changed
         bool throttled = false; // listed less than 10 minutes ago, no request made
+        int status = 0;         // HTTP status of the failing request (0 = no answer, 401 = login rejected)
         QString error;
     };
 

@@ -40,7 +40,7 @@ std::optional<MediaType> typeFor(const QString &name)
 }
 
 // Everything below `folder`; false if any listing failed.
-bool listTree(WebDavClient &dav, const QString &folder, QList<DavEntry> *files, QString *error)
+bool listTree(WebDavClient &dav, const QString &folder, QList<DavEntry> *files, QString *error, int *status)
 {
     QStringList pending{folder};
     while (!pending.isEmpty()) {
@@ -49,6 +49,7 @@ bool listTree(WebDavClient &dav, const QString &folder, QList<DavEntry> *files, 
         const QList<DavEntry> entries = dav.list(dir, &res);
         if (res.status != 207) {
             *error = res.error.isEmpty() ? i18n("The server answered with HTTP %1", res.status) : res.error;
+            *status = res.status;
             return false;
         }
         for (const DavEntry &e : entries) {
@@ -121,7 +122,7 @@ OnlineFolderRepository::RefreshResult OnlineFolderRepository::refresh(WebDavClie
         }
     }
     QList<DavEntry> files;
-    if (!listTree(dav, folder, &files, &result.error)) {
+    if (!listTree(dav, folder, &files, &result.error, &result.status)) {
         result.failed = true;
         return result;
     }
@@ -218,6 +219,7 @@ OnlineFolderRepository::RefreshResult OnlineFolderRepository::refreshAll(WebDavC
         if (r.failed) {
             total.failed = true;
             total.error = r.error;
+            total.status = r.status;
         } else {
             reachable = true;
         }
@@ -228,6 +230,7 @@ OnlineFolderRepository::RefreshResult OnlineFolderRepository::refreshAll(WebDavC
         if (!reachable) {
             total.failed = true;
             total.error = probe.error;
+            total.status = probe.status;
         }
     }
     if (!reachable) {

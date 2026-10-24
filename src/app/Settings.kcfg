@@ -19,6 +19,10 @@
     <entry name="detailsStorageExpanded" type="Bool"><default>true</default></entry>
     <entry name="detailsTagsExpanded" type="Bool"><default>true</default></entry>
     <entry name="tagMinConfidence" type="Double"><default>0.5</default><min>0</min><max>1</max></entry>
+    <entry name="ncServer" type="String"><default></default></entry>
+    <entry name="ncLoginName" type="String"><default></default></entry>
+    <entry name="ncDownloadFolder" type="String"><default></default></entry>
+    <entry name="ncStoreThumbnails" type="Bool"><default>false</default></entry>
     <entry name="writeTagsToFiles" type="Bool"><default>true</default></entry>
     <entry name="detailsExifExpanded" type="Bool"><default>true</default></entry>
   </group>

@@ -11,7 +11,9 @@
 #include <KLocalizedContext>
 #include <KLocalizedString>
 
+#include <QDesktopServices>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include "Database.h"
 #include "EditorController.h"
@@ -21,7 +23,9 @@
 #include "FolderTreeModel.h"
 #include "GalleryController.h"
 #include "GridRowsModel.h"
+#include "NextcloudController.h"
 #include "MediaGridModel.h"
+#include "OnlineFolderRepository.h"
 #include "MediaRangeModel.h"
 #include "Settings.h"
 #include "TagController.h"
@@ -61,10 +65,12 @@ int main(int argc, char *argv[])
     }
 
     QQmlApplicationEngine engine;
-    engine.addImageProvider(QStringLiteral("viewer"), new ViewerImageProvider);
+    auto *viewerProvider = new ViewerImageProvider;
+    engine.addImageProvider(QStringLiteral("viewer"), viewerProvider);
     engine.addImageProvider(QStringLiteral("editor"), new EditorImageProvider);
     qmlRegisterType<EditorController>("org.galgal.linux", 1, 0, "EditorController");
-    engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailImageProvider(cacheDir));
+    auto *thumbProvider = new ThumbnailImageProvider(cacheDir);
+    engine.addImageProvider(QStringLiteral("thumb"), thumbProvider);
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
@@ -81,6 +87,7 @@ int main(int argc, char *argv[])
         options.hideHidden = Settings::hideHiddenFolders();
         options.excludedFolders = Settings::excludedFolders();
         options.writeTagsToFiles = Settings::writeTagsToFiles();
+        options.syncFolders = NextcloudClientConfig::read();
         gallery.configure(options);
     };
     auto *tagController = new TagController(&app);
@@ -107,6 +114,30 @@ int main(int argc, char *argv[])
     QObject::connect(&gallery, &GalleryController::libraryChanged, &app, guessCameraFolder);
     QObject::connect(Settings::self(), &Settings::hideHiddenFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     gallery.rescan();
+
+    // Nextcloud: the account is restored from the settings, the password from the keychain
+    const QString cloudCache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/galgal-linux/cloud");
+    auto *nextcloud = new NextcloudController(CredentialStore::keychain(), cloudCache, dataDir + QStringLiteral("/cloud"), &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "NextcloudController", nextcloud);
+    thumbProvider->setCloud(nextcloud->cloudThumbnails());
+    viewerProvider->setCloud(nextcloud->cloudThumbnails());
+    nextcloud->setDownloadFolder(Settings::ncDownloadFolder());
+    nextcloud->setKeepThumbnails(Settings::ncStoreThumbnails());
+    if (!Settings::ncServer().isEmpty() && !Settings::ncLoginName().isEmpty()) {
+        nextcloud->setAccount(NextcloudAccount{Settings::ncServer(), Settings::ncLoginName()});
+    }
+    QObject::connect(nextcloud, &NextcloudController::accountChanged, &app, [](const NextcloudAccount &a) {
+        Settings::setNcServer(a.server);
+        Settings::setNcLoginName(a.loginName);
+        Settings::self()->save();
+    });
+    QObject::connect(nextcloud, &NextcloudController::loginUrlReady, &app, [](const QUrl &url) { QDesktopServices::openUrl(url); });
+    QObject::connect(nextcloud, &NextcloudController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
+    nextcloud->refreshIfDue();
+    auto *cloudTimer = new QTimer(&app);
+    cloudTimer->setInterval(OnlineFolderRepository::kRefreshIntervalMs);
+    QObject::connect(cloudTimer, &QTimer::timeout, nextcloud, &NextcloudController::refreshIfDue);
+    cloudTimer->start();
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

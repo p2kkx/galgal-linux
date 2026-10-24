@@ -12,6 +12,7 @@ Item {
     required property bool selected
     required property int orientation
     required property var stamp
+    required property int source
 
     signal clicked(int modifiers)
 
@@ -69,6 +70,25 @@ Item {
                     color: "white"
                     font.pixelSize: Kirigami.Theme.smallFont.pixelSize
                 }
+            }
+        }
+
+        // cloud badges: only in Nextcloud / local and in Nextcloud
+        Kirigami.Icon {
+            visible: tile.source !== 0
+            source: tile.source === 1 ? "folder-cloud" : "emblem-checked"
+            color: "white"
+            width: Kirigami.Units.iconSizes.smallMedium
+            height: width
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Kirigami.Units.smallSpacing
+            Rectangle {
+                z: -1
+                anchors.fill: parent
+                anchors.margins: -2
+                radius: width / 2
+                color: "#99000000"
             }
         }
 

@@ -47,6 +47,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("favorites", favoritesPage)
             },
             Kirigami.Action {
+                text: i18n("Online folders")
+                icon.name: "folder-cloud"
+                checked: root.currentPage === "online"
+                onTriggered: root.show("online", onlineFoldersPage)
+            },
+            Kirigami.Action {
                 text: i18n("Folders")
                 icon.name: "folder"
                 checked: root.currentPage === "folders"
@@ -155,6 +161,23 @@ Kirigami.ApplicationWindow {
                     icon.name: "configure"
                     onTriggered: root.show("settings", settingsPage)
                 }
+            }
+        }
+    }
+
+    Component {
+        id: onlineFoldersPage
+        OnlineFoldersPage {
+            onFolderRequested: path => root.pageStack.push(galleryPage, {folder: path === "/" ? "nextcloud:" : "nextcloud:" + path})
+            onSettingsRequested: root.show("settings", settingsPage)
+        }
+    }
+
+    Connections {
+        target: NextcloudController
+        function onOperationFinished(ok, message) {
+            if (message !== "") {
+                root.showPassiveNotification(message);
             }
         }
     }

@@ -157,6 +157,25 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
     }
 
+    void sourceRoleTellsLocalFromCloud()
+    {
+        fill();
+        const auto all = MediaRepository().list(SortMode::Name, false);
+        MediaRepository().updateCloud(all[0].id, 2, "/x/a.jpg", "e", 0);
+        MediaRepository().updateCloud(all[1].id, 1, "/x/b.jpg", "e", 0);
+        MediaGridModel m;
+        loaded(m);
+        QMap<qint64, int> sources;
+        for (int row = 0; row < m.rowCount(); ++row) {
+            if (!m.data(m.index(row), MediaGridModel::IsHeaderRole).toBool()) {
+                sources[m.data(m.index(row), MediaGridModel::MediaIdRole).toLongLong()] = m.data(m.index(row), MediaGridModel::SourceRole).toInt();
+            }
+        }
+        QCOMPARE(sources[all[0].id], 2);
+        QCOMPARE(sources[all[1].id], 1);
+        QCOMPARE(sources[all[2].id], 0);
+    }
+
     void replacedFileRefreshesTheTileStamp()
     {
         fill();
