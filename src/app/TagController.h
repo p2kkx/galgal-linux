@@ -32,6 +32,8 @@ public:
     Q_INVOKABLE void setColor(const QString &name, const QString &color);
     // {name, color, source (0 manual, 1 auto), confidence (1.0 for manual)} per tag
     Q_INVOKABLE QVariantList tagsOf(qint64 id) const;
+    // {name, color, count, sampleMediaId} per tag, most frequent first; weak automatic tags below minConfidence do not count
+    Q_INVOKABLE QVariantList tagCounts(double minConfidence) const;
     Q_INVOKABLE QStringList suggest(const QString &prefix) const;
     // false: the tags of this file live in the database only (format or setting)
     Q_INVOKABLE bool canWriteToFile(qint64 id) const;

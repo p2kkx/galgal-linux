@@ -119,6 +119,20 @@ private Q_SLOTS:
         QCOMPARE(a["source"].toInt(), 1);
         QVERIFY(qAbs(c.tagsOf(ids[1])[0].toMap()["confidence"].toDouble() - 0.6) < 1e-9);
     }
+    void tagCountsAreExposed()
+    {
+        TagController c;
+        const auto ids = addMany(3);
+        c.addTags({ids[0], ids[1]}, "Oma");
+        c.addTags({ids[2]}, "Hund");
+        tags.replaceAuto(ids[2], {{"Oma", {}, TagSource::Auto, 0.2, "1"}});
+        QVariantList all = c.tagCounts(0.5); // the 0.2 auto tag does not count
+        QCOMPARE(all.size(), 2);
+        QCOMPARE(all[0].toMap()["name"].toString(), QString("Oma"));
+        QCOMPARE(all[0].toMap()["count"].toInt(), 2);
+        QVERIFY(all[0].toMap()["sampleMediaId"].toLongLong() > 0);
+        QCOMPARE(all[1].toMap()["name"].toString(), QString("Hund"));
+    }
     void colorIsStored()
     {
         TagController c;

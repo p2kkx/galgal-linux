@@ -99,6 +99,18 @@ QVariantList TagController::tagsOf(qint64 id) const
     return out;
 }
 
+QVariantList TagController::tagCounts(double minConfidence) const
+{
+    QVariantList out;
+    for (const TagCount &c : m_tags.counts(minConfidence)) {
+        out.append(QVariantMap{{QStringLiteral("name"), c.name},
+                               {QStringLiteral("color"), c.color},
+                               {QStringLiteral("count"), c.count},
+                               {QStringLiteral("sampleMediaId"), c.sampleMediaId}});
+    }
+    return out;
+}
+
 QStringList TagController::suggest(const QString &prefix) const
 {
     return m_tags.suggest(prefix);

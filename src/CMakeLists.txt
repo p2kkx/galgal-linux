@@ -52,6 +52,7 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/TrashPage.qml
     qml/ZoomableImage.qml
     qml/TagChips.qml
+    qml/TagsPage.qml
     qml/DetailsPanel.qml
     qml/ExpandableSection.qml
 )

@@ -6,6 +6,7 @@
 #include "Database.h"
 #include "MediaGridModel.h"
 #include "MediaRepository.h"
+#include "TagRepository.h"
 
 class tst_GridModel : public QObject
 {
@@ -116,6 +117,24 @@ private Q_SLOTS:
         QCOMPARE(m.selectedIds().size(), 3);
         m.clearSelection();
         QCOMPARE(m.selectedIds().size(), 0);
+    }
+
+    void modelReloadsOnFilterChange()
+    {
+        fill();
+        TagRepository().addManual({MediaRepository().list(SortMode::Name, false)[0].id}, "Oma"); // a.jpg
+        MediaGridModel m;
+        loaded(m);
+        QCOMPARE(m.mediaCount(), 4);
+        QSignalSpy spy(&m, &MediaGridModel::reloaded);
+        m.setTag("oma");
+        QVERIFY(spy.wait(5000));
+        QCOMPARE(m.mediaCount(), 1);
+        m.setTag("");
+        m.setFolder("/nirgends");
+        QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 0, 5000);
+        m.setFolder("/lib");
+        QTRY_COMPARE_WITH_TIMEOUT(m.mediaCount(), 4, 5000);
     }
 
     void favoritesOnlyAndSortChange()

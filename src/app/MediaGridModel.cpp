@@ -116,6 +116,35 @@ void MediaGridModel::setFavoritesOnly(bool on)
     reload();
 }
 
+void MediaGridModel::setTag(const QString &tag)
+{
+    if (tag != m_filter.tag) {
+        m_filter.tag = tag;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
+void MediaGridModel::setMinConfidence(double value)
+{
+    if (!qFuzzyCompare(1 + value, 1 + m_filter.minConfidence)) {
+        m_filter.minConfidence = value;
+        Q_EMIT filterChanged();
+        if (!m_filter.tag.isEmpty()) {
+            reload();
+        }
+    }
+}
+
+void MediaGridModel::setFolder(const QString &folder)
+{
+    if (folder != m_filter.folder) {
+        m_filter.folder = folder;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
 bool MediaGridModel::sameList(const QList<MediaRecord> &a, const QList<MediaRecord> &b)
 {
     if (a.size() != b.size()) {
@@ -137,7 +166,8 @@ void MediaGridModel::reload()
     }
     m_loading = true;
     const SortMode mode = static_cast<SortMode>(m_sortMode);
-    const bool favorites = m_favoritesOnly;
+    MediaFilter filter = m_filter;
+    filter.favoritesOnly = m_favoritesOnly;
     auto *watcher = new QFutureWatcher<QList<MediaRecord>>(this);
     connect(watcher, &QFutureWatcher<QList<MediaRecord>>::finished, this, [this, watcher, mode] {
         const QList<MediaRecord> records = watcher->result();
@@ -151,7 +181,7 @@ void MediaGridModel::reload()
         m_loadedSortMode = static_cast<int>(mode);
         apply(records);
     });
-    watcher->setFuture(QtConcurrent::run([mode, favorites] { return MediaRepository().list(mode, favorites); }));
+    watcher->setFuture(QtConcurrent::run([mode, filter] { return MediaRepository().list(mode, filter); }));
 }
 
 void MediaGridModel::apply(const QList<MediaRecord> &records)

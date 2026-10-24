@@ -14,6 +14,9 @@ class MediaGridModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
     Q_PROPERTY(bool favoritesOnly READ favoritesOnly WRITE setFavoritesOnly NOTIFY favoritesOnlyChanged)
+    Q_PROPERTY(QString tag READ tag WRITE setTag NOTIFY filterChanged)
+    Q_PROPERTY(double minConfidence READ minConfidence WRITE setMinConfidence NOTIFY filterChanged)
+    Q_PROPERTY(QString folder READ folder WRITE setFolder NOTIFY filterChanged)
     Q_PROPERTY(QVariantList jumpMarks READ jumpMarks NOTIFY jumpMarksChanged)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
     Q_PROPERTY(int mediaCount READ mediaCount NOTIFY reloaded)
@@ -47,6 +50,12 @@ public:
     void setSortMode(int mode);
     bool favoritesOnly() const { return m_favoritesOnly; }
     void setFavoritesOnly(bool on);
+    QString tag() const { return m_filter.tag; }
+    void setTag(const QString &tag);
+    double minConfidence() const { return m_filter.minConfidence; }
+    void setMinConfidence(double value);
+    QString folder() const { return m_filter.folder; }
+    void setFolder(const QString &folder);
     QVariantList jumpMarks() const { return m_jumpMarks; }
     int selectedCount() const { return m_selected.size(); }
     int mediaCount() const { return m_records.size(); }
@@ -72,6 +81,7 @@ public:
 Q_SIGNALS:
     void sortModeChanged();
     void favoritesOnlyChanged();
+    void filterChanged();
     void jumpMarksChanged();
     void selectionChanged();
     void reloaded();
@@ -99,6 +109,7 @@ private:
     QVariantList m_jumpMarks;
     int m_sortMode = 0;
     bool m_favoritesOnly = false;
+    MediaFilter m_filter; // tag, minConfidence, folder (favorites come from m_favoritesOnly)
     bool m_loading = false;
     bool m_reloadQueued = false;
     int m_loadedSortMode = -1;

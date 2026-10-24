@@ -8,18 +8,59 @@ Kirigami.Page {
     id: page
 
     property bool favoritesOnly: false
+    property string tag: ""
+    property real minConfidence: Settings.tagMinConfidence
+    property string folder: ""
     readonly property alias gridModel: model
     // Flat grid row of the clicked medium; the main window opens the viewer.
     signal openMedia(var gridModel, int gridRow)
 
-    title: favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    title: tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
     padding: 0
 
     MediaGridModel {
         id: model
         sortMode: Settings.sortMode
         favoritesOnly: page.favoritesOnly
+        tag: page.tag
+        minConfidence: page.minConfidence
+        folder: page.folder
         Component.onCompleted: reload()
+    }
+
+    header: QQC2.ToolBar {
+        visible: page.tag !== "" || page.folder !== ""
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.largeSpacing
+            Kirigami.Chip {
+                visible: page.tag !== ""
+                text: i18n("Tag: %1", page.tag)
+                onRemoved: page.tag = ""
+            }
+            Kirigami.Chip {
+                visible: page.folder !== ""
+                text: i18n("Folder: %1", page.folder.split("/").pop())
+                onRemoved: page.folder = ""
+            }
+            QQC2.Label {
+                visible: page.tag !== ""
+                text: i18n("Minimum confidence of automatic tags")
+            }
+            QQC2.Slider {
+                visible: page.tag !== ""
+                from: 0
+                to: 1
+                stepSize: 0.05
+                value: page.minConfidence
+                onPressedChanged: if (!pressed) { Settings.tagMinConfidence = value; Settings.save(); }
+                onMoved: page.minConfidence = value
+            }
+            QQC2.Label {
+                visible: page.tag !== ""
+                text: Math.round(page.minConfidence * 100) + " %"
+            }
+            Item { Layout.fillWidth: true }
+        }
     }
 
     Connections {

@@ -41,6 +41,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("favorites", favoritesPage)
             },
             Kirigami.Action {
+                text: i18n("Tags")
+                icon.name: "tag"
+                checked: root.currentPage === "tags"
+                onTriggered: root.show("tags", tagsPage)
+            },
+            Kirigami.Action {
                 text: i18n("Trash")
                 icon.name: "user-trash"
                 checked: root.currentPage === "trash"
@@ -93,6 +99,13 @@ Kirigami.ApplicationWindow {
                 }
                 root.pageStack.pop();
             }
+        }
+    }
+
+    Component {
+        id: tagsPage
+        TagsPage {
+            onTagRequested: name => root.pageStack.push(galleryPage, {tag: name})
         }
     }
 

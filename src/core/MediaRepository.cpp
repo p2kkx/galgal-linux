@@ -134,16 +134,45 @@ QHash<QString, MediaRecord> MediaRepository::byFolderPrefix(const QString &prefi
     return out;
 }
 
-QList<MediaRecord> MediaRepository::list(SortMode mode, bool favoritesOnly) const
+QList<MediaRecord> MediaRepository::list(SortMode mode, const MediaFilter &filter) const
 {
-    QList<MediaRecord> out;
+    QStringList where;
+    if (filter.favoritesOnly) {
+        where << QStringLiteral("favorite = 1");
+    }
+    if (!filter.tag.isEmpty()) {
+        where << QStringLiteral("EXISTS (SELECT 1 FROM media_tags mt JOIN tags t ON t.id = mt.tag_id"
+                                " WHERE mt.media_id = media.id AND t.name = :tag AND (mt.source = 0 OR mt.confidence >= :minConfidence))");
+    }
+    if (!filter.folder.isEmpty()) {
+        where << QStringLiteral("(folder = :folder OR substr(folder, 1, length(:folder) + 1) = :folder || '/')");
+    }
     QSqlQuery q(Database::connection());
-    q.exec(QStringLiteral("SELECT %1 FROM media %2 ORDER BY %3")
-               .arg(columns, favoritesOnly ? QStringLiteral("WHERE favorite = 1") : QString(), orderBy(mode)));
-    while (q.next()) {
-        out.append(fromQuery(q));
+    q.prepare(QStringLiteral("SELECT %1 FROM media %2 ORDER BY %3")
+                  .arg(columns, where.isEmpty() ? QString() : QStringLiteral("WHERE ") + where.join(QStringLiteral(" AND ")), orderBy(mode)));
+    if (!filter.tag.isEmpty()) {
+        q.bindValue(QStringLiteral(":tag"), filter.tag);
+        q.bindValue(QStringLiteral(":minConfidence"), filter.minConfidence);
+    }
+    if (!filter.folder.isEmpty()) {
+        q.bindValue(QStringLiteral(":folder"), filter.folder);
+    }
+    QList<MediaRecord> out;
+    if (q.exec()) {
+        while (q.next()) {
+            out.append(fromQuery(q));
+        }
+    } else {
+        qWarning("list failed: %s", qPrintable(q.lastError().text()));
     }
     return out;
+}
+
+QList<MediaRecord> MediaRepository::list(SortMode mode, bool favoritesOnly) const
+{
+    MediaFilter filter;
+    filter.favoritesOnly = favoritesOnly;
+    return list(mode, filter);
 }
 
 std::optional<MediaRecord> MediaRepository::get(qint64 id) const

@@ -117,10 +117,10 @@ tests/                         tst_tags tst_xmptags tst_writequeue tst_editor ts
 
 **Interfaces – Produces:** `struct MediaFilter { bool favoritesOnly = false; QString tag; double minConfidence = 0; QString folder; /* Ordner samt Unterordnern */ QStringList excludedFolders; };` `QList<MediaRecord> MediaRepository::list(SortMode, const MediaFilter&) const;` (alte Signatur `list(mode, favoritesOnly)` bleibt als Wrapper). `MediaGridModel`: neue `Q_PROPERTY`s `tag`, `minConfidence`, `folder` (lösen `reload()` aus, `favoritesOnly` bleibt). Tag-Filter: Medium hat das Tag als Manual **oder** als Auto mit `confidence >= minConfidence`. `GalleryPage` bekommt `property string tag/folder`, `property real minConfidence`; Titel/Chip zeigt aktive Filter, × entfernt sie.
 
-- [ ] **Step 1: Tests** – `tagFilterManualAlwaysAutoByConfidence`; `folderFilterIncludesSubfoldersButNotSiblings` (`/lib/a` vs `/lib/ab`); `filtersCombine` (Favorit + Tag + Ordner); `modelReloadsOnFilterChange`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** `TagsPage.qml`: Tag-Blasen nach Häufigkeit (Größe ~ `log(count)`, Farbe des Tags, Vorschaubild von `sampleMediaId`), Klick → `GalleryPage { tag: … }` mit Mindest-Konfidenz-Regler (0–1, Default 0,5; gespeichert in `Settings.tagMinConfidence`) und Ordnerfilter; Navigationseintrag „Tags" in `Main.qml`; Tag-Kontextmenü Umbenennen/Zusammenführen/Farbe.
-- [ ] **Step 6:** Commit `Tags: gallery filters and tags view`.
+- [x] **Step 1: Tests** – `tagFilterManualAlwaysAutoByConfidence`; `folderFilterIncludesSubfoldersButNotSiblings` (`/lib/a` vs `/lib/ab`); `filtersCombine` (Favorit + Tag + Ordner); `modelReloadsOnFilterChange`.
+- [x] **Step 2–4:** (Zusatz: `TagController::tagCounts` für die Tags-Ansicht; `excludedFolders` im Filter wird erst in Task 9 ausgewertet) FAIL → implementieren → PASS.
+- [x] **Step 5:** `TagsPage.qml`: Tag-Blasen nach Häufigkeit (Größe ~ `log(count)`, Farbe des Tags, Vorschaubild von `sampleMediaId`), Klick → `GalleryPage { tag: … }` mit Mindest-Konfidenz-Regler (0–1, Default 0,5; gespeichert in `Settings.tagMinConfidence`) und Ordnerfilter; Navigationseintrag „Tags" in `Main.qml`; Tag-Kontextmenü Umbenennen/Zusammenführen/Farbe.
+- [x] **Step 6:** Commit `Tags: gallery filters and tags view`.
 
 ### Task 6: ImageEditor (Kern)
 
