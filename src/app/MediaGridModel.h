@@ -1,0 +1,96 @@
+#pragma once
+
+#include <QAbstractListModel>
+#include <QFutureWatcher>
+#include <QSet>
+#include <QVariantList>
+
+#include "MediaRepository.h"
+#include "Sections.h"
+
+// Flat model for the gallery grid: one row per section header and one per (non-collapsed) medium.
+class MediaGridModel : public QAbstractListModel
+{
+    Q_OBJECT
+    Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
+    Q_PROPERTY(bool favoritesOnly READ favoritesOnly WRITE setFavoritesOnly NOTIFY favoritesOnlyChanged)
+    Q_PROPERTY(QVariantList jumpMarks READ jumpMarks NOTIFY jumpMarksChanged)
+    Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
+    Q_PROPERTY(int mediaCount READ mediaCount NOTIFY reloaded)
+
+public:
+    enum Roles {
+        IsHeaderRole = Qt::UserRole + 1,
+        MediaIdRole,
+        LabelRole,
+        MediaTypeRole,
+        DurationMsRole,
+        FavoriteRole,
+        SectionIndexRole,
+        CollapsedRole,
+        SelectedRole,
+        SectionCountRole,
+        NameRole,
+    };
+    Q_ENUM(Roles)
+
+    explicit MediaGridModel(QObject *parent = nullptr);
+
+    int rowCount(const QModelIndex &parent = {}) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    int sortMode() const { return m_sortMode; }
+    void setSortMode(int mode);
+    bool favoritesOnly() const { return m_favoritesOnly; }
+    void setFavoritesOnly(bool on);
+    QVariantList jumpMarks() const { return m_jumpMarks; }
+    int selectedCount() const { return m_selected.size(); }
+    int mediaCount() const { return m_records.size(); }
+
+    Q_INVOKABLE void reload();
+    Q_INVOKABLE void toggleSection(int sectionIndex);
+    Q_INVOKABLE int rowForSection(int sectionIndex) const;
+    Q_INVOKABLE int rowForMedia(qint64 id) const;
+    Q_INVOKABLE qint64 mediaIdAt(int row) const;
+    // Next/previous medium row skipping headers; -1 at the ends.
+    Q_INVOKABLE int nextMediaRow(int row, int step) const;
+
+    Q_INVOKABLE void select(int row, int modifiers);
+    Q_INVOKABLE QList<qint64> selectedIds() const;
+    Q_INVOKABLE void clearSelection();
+
+Q_SIGNALS:
+    void sortModeChanged();
+    void favoritesOnlyChanged();
+    void jumpMarksChanged();
+    void selectionChanged();
+    void reloaded();
+
+private:
+    struct Row {
+        bool header;
+        int index; // section index for headers, record index otherwise
+    };
+
+    void apply(const QList<MediaRecord> &records);
+    void rebuildRows();
+    void rebuildJumpMarks();
+    void emitSelectionRoleChanged();
+    static bool sameList(const QList<MediaRecord> &a, const QList<MediaRecord> &b);
+
+    QList<MediaRecord> m_records;
+    QList<Section> m_sections;
+    QList<Row> m_rows;
+    QList<int> m_sectionRow; // row of each section header
+    QSet<QString> m_collapsed;
+    QSet<qint64> m_selected;
+    qint64 m_anchorId = 0;
+    QVariantList m_jumpMarks;
+    int m_sortMode = 0;
+    bool m_favoritesOnly = false;
+    bool m_loading = false;
+    bool m_reloadQueued = false;
+    int m_loadedSortMode = -1;
+    int m_sortModeApplied = -1;
+};

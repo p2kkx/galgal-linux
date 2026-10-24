@@ -148,9 +148,11 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 - Produces: `MediaGridModel` Rollen `isHeader, mediaId, label, mediaType, durationMs, favorite, sectionIndex, collapsed, selected`; `Q_INVOKABLE void toggleSection(int sectionIndex)`; `Q_INVOKABLE int rowForSection(int)`; `Q_PROPERTY QVariantList jumpMarks` (`{label, row, isYear}` je Monat, Jahre hervorgehoben); `Q_PROPERTY int sortMode`; `void reload()` (lädt asynchron per `QtConcurrent`, ersetzt per `beginResetModel` nur wenn sich die ID-Liste geändert hat).
 - Produces: `GalleryController` (QML-Singleton): `Q_INVOKABLE void rescan()` (F5), `Q_PROPERTY bool scanning`, Auswahl `select(int row, int modifiers)` (Strg = toggle, Shift = Bereich), `selectedIds()`, `clearSelection()`, `setFavorite(QList<qint64>, bool)`.
 
-- [ ] **Step 1: Tests** – `tst_sections`: heute/gestern/Tag vor 10 Tagen/vor 40 Tagen → Labels „Today", „Yesterday", Tagesformat, Monatsformat; zwei Bilder gleicher Monat >30 Tage → ein Abschnitt; Name-Sortierung `apfel.jpg, Birne.jpg, _x.jpg` → „A", „B", „#". `tst_gridmodel`: Zeilenanzahl = Medien + Abschnitte; `toggleSection` reduziert Zeilen um die Bilder des Abschnitts und zurück; `jumpMarks` enthält je Monat einen Eintrag, Jahreswechsel mit `isYear=true`; Shift-Auswahl über einen Abschnittskopf hinweg wählt nur Medien.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Gallery: sections, grid model and selection`.
+- [x] **Step 1: Tests** – `tst_sections`: heute/gestern/Tag vor 10 Tagen/vor 40 Tagen → Labels „Today", „Yesterday", Tagesformat, Monatsformat; zwei Bilder gleicher Monat >30 Tage → ein Abschnitt; Name-Sortierung `apfel.jpg, Birne.jpg, _x.jpg` → „A", „B", „#". `tst_gridmodel`: Zeilenanzahl = Medien + Abschnitte; `toggleSection` reduziert Zeilen um die Bilder des Abschnitts und zurück; `jumpMarks` enthält je Monat einen Eintrag, Jahreswechsel mit `isYear=true`; Shift-Auswahl über einen Abschnittskopf hinweg wählt nur Medien.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Gallery: sections, grid model and selection`.
+
+> **Abweichung (umgesetzt):** Auswahl (`select`, `selectedIds`, `clearSelection`) liegt im `MediaGridModel`, nicht im `GalleryController`, damit Galerie- und Favoritenseite je ein eigenes Modell mit eigener Auswahl haben (`favoritesOnly` als Modell-Property). `GalleryController` ist ein normales Objekt (per `qmlRegisterSingletonInstance`), `configure(ScanOptions)` statt direkter Settings-Abhängigkeit; Modelle/Controller liegen in der statischen Bibliothek `galgalapp` (testbar), Registrierung per `qmlRegisterType` in `main.cpp`.
 
 ### Task 6: Galerie-UI
 

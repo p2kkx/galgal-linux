@@ -1,0 +1,140 @@
+#include <QTest>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <KLocalizedString>
+
+#include "Database.h"
+#include "MediaGridModel.h"
+#include "MediaRepository.h"
+
+class tst_GridModel : public QObject
+{
+    Q_OBJECT
+    QTemporaryDir work;
+    int counter = 0;
+
+    static qint64 ms(const QDate &d) { return QDateTime(d, QTime(12, 0)).toMSecsSinceEpoch(); }
+
+    // today: 2 images, 10 days ago: 1 image, 400 days ago: 1 image  -> 3 sections, 4 media, 7 rows
+    void fill()
+    {
+        Database::open(work.filePath(QStringLiteral("db%1.db").arg(++counter)));
+        MediaRepository repo;
+        const QDate today = QDate::currentDate();
+        const QList<QPair<QString, QDate>> items{{"a.jpg", today}, {"b.jpg", today}, {"c.jpg", today.addDays(-10)}, {"d.jpg", today.addDays(-400)}};
+        for (const auto &it : items) {
+            MediaRecord r;
+            r.path = "/lib/" + it.first;
+            r.folder = "/lib";
+            r.name = it.first;
+            r.smartMs = r.mtimeMs = ms(it.second);
+            repo.upsert(r);
+        }
+    }
+
+    static void loaded(MediaGridModel &m)
+    {
+        QSignalSpy spy(&m, &MediaGridModel::reloaded);
+        m.reload();
+        QVERIFY(spy.wait(5000) || spy.count() > 0);
+    }
+
+private Q_SLOTS:
+    void initTestCase() { KLocalizedString::setApplicationDomain("galgal-linux"); }
+
+    void rowCountIsMediaPlusSections()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        QCOMPARE(m.rowCount(), 7);
+        QVERIFY(m.data(m.index(0), MediaGridModel::IsHeaderRole).toBool());
+        QVERIFY(!m.data(m.index(1), MediaGridModel::IsHeaderRole).toBool());
+        QCOMPARE(m.rowForSection(1), 3);
+    }
+
+    void toggleSectionCollapsesAndExpands()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        m.toggleSection(0);
+        QCOMPARE(m.rowCount(), 5);
+        QVERIFY(m.data(m.index(0), MediaGridModel::CollapsedRole).toBool());
+        QCOMPARE(m.rowForSection(1), 1);
+        m.toggleSection(0);
+        QCOMPARE(m.rowCount(), 7);
+    }
+
+    void collapsedStateSurvivesReload()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        m.toggleSection(0);
+        loaded(m);
+        QCOMPARE(m.rowCount(), 5);
+    }
+
+    void unchangedReloadDoesNotResetModel()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        QSignalSpy reset(&m, &QAbstractItemModel::modelReset);
+        loaded(m);
+        QCOMPARE(reset.count(), 0);
+    }
+
+    void jumpMarksPerMonthWithYearFlag()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        const QVariantList marks = m.jumpMarks();
+        // today, today-10d (maybe same month) and today-400d (another year): at least 2, at most 3 marks
+        QVERIFY(marks.size() >= 2 && marks.size() <= 3);
+        QVERIFY(marks.first().toMap().value("isYear").toBool()); // first mark of the newest year
+        QVERIFY(marks.last().toMap().value("isYear").toBool()); // year change
+        QCOMPARE(marks.first().toMap().value("row").toInt(), 0);
+        QCOMPARE(marks.last().toMap().value("row").toInt(), m.rowForSection(2));
+    }
+
+    void selectionSkipsHeaders()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        // rows: 0 H, 1 a, 2 b, 3 H, 4 c, 5 H, 6 d
+        m.select(1, Qt::NoModifier);
+        m.select(6, Qt::ShiftModifier);
+        QCOMPARE(m.selectedIds().size(), 4);
+        QVERIFY(!m.data(m.index(3), MediaGridModel::SelectedRole).toBool());
+        m.select(2, Qt::ControlModifier);
+        QCOMPARE(m.selectedIds().size(), 3);
+        m.select(0, Qt::NoModifier); // header: ignored
+        QCOMPARE(m.selectedIds().size(), 3);
+        m.clearSelection();
+        QCOMPARE(m.selectedIds().size(), 0);
+    }
+
+    void favoritesOnlyAndSortChange()
+    {
+        fill();
+        MediaGridModel m;
+        loaded(m);
+        MediaRepository().setFavorite(m.data(m.index(4), MediaGridModel::MediaIdRole).toLongLong(), true);
+        m.setFavoritesOnly(true);
+        QSignalSpy spy(&m, &MediaGridModel::reloaded);
+        QVERIFY(spy.wait(5000));
+        QCOMPARE(m.rowCount(), 2); // one header + one favorite
+        m.setFavoritesOnly(false);
+        QVERIFY(spy.wait(5000));
+        m.setSortMode(static_cast<int>(SortMode::Name));
+        QVERIFY(spy.wait(5000));
+        QCOMPARE(m.rowCount(), 4 + 4); // initials a, b, c, d
+    }
+};
+
+QTEST_GUILESS_MAIN(tst_GridModel)
+#include "tst_gridmodel.moc"
