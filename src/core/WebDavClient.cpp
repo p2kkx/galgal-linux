@@ -58,7 +58,9 @@ DavResult WebDavClient::request(const QByteArray &verb, const QUrl &url, const Q
 
     DavResult result;
     result.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    result.body = reply->readAll();
+    if (reply->isOpen()) {
+        result.body = reply->readAll();
+    }
     for (const auto &[name, value] : reply->rawHeaderPairs()) {
         result.headers.insert(QString::fromLatin1(name).toLower(), QString::fromLatin1(value));
     }
