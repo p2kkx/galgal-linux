@@ -234,6 +234,11 @@ Kirigami.ApplicationWindow {
     }
 
     Connections {
+        target: VideoController
+        function onMessage(text) { root.showPassiveNotification(text); }
+    }
+
+    Connections {
         target: NextcloudController
         function onOperationFinished(ok, message) {
             if (message !== "") {

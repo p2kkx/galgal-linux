@@ -15,6 +15,7 @@ NextcloudController::NextcloudController(std::unique_ptr<CredentialStore> store,
     : QObject(parent)
     , m_store(std::move(store))
     , m_thumbs(cacheDir, dataDir, [this] { return makeClient(); })
+    , m_videoProxy([this] { return makeClient(); })
 {
     connect(&m_flow, &LoginFlowV2::loginUrlReady, this, &NextcloudController::loginUrlReady);
     connect(&m_flow, &LoginFlowV2::failed, this, [this](const QString &message) {
@@ -144,6 +145,7 @@ void NextcloudController::disconnectAccount()
         m_password.clear();
     }
     ++m_generation;
+    m_videoProxy.closeAll(); // no port and no token for a forgotten account
     setState(Disconnected);
     Q_EMIT loginRunningChanged();
     Q_EMIT accountChanged(NextcloudAccount{});

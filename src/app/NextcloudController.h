@@ -8,6 +8,7 @@
 
 #include "CloudOps.h"
 #include "CloudThumbnails.h"
+#include "CloudVideoProxy.h"
 #include "CredentialStore.h"
 #include "LoginFlowV2.h"
 #include "NextcloudAccount.h"
@@ -41,6 +42,7 @@ public:
     // A client for the saved account, or nullptr without one. Safe to call from worker threads.
     std::unique_ptr<WebDavClient> makeClient() const;
     CloudThumbnails *cloudThumbnails() { return &m_thumbs; }
+    CloudVideoProxy *videoProxy() { return &m_videoProxy; }
 
     bool connected() const { return m_state != Disconnected; }
     int state() const { return m_state; }
@@ -106,6 +108,7 @@ private:
     mutable QMutex m_lock;
     LoginFlowV2 m_flow;
     CloudThumbnails m_thumbs;
+    CloudVideoProxy m_videoProxy;
     State m_state = Disconnected;
     int m_busy = 0;
     int m_generation = 0; // bumped when the account changes: late results of the old account are dropped

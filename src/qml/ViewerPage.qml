@@ -117,7 +117,13 @@ Kirigami.Page {
 
     // the editor lies on top of the viewer and uses Escape itself
     Shortcut { sequences: ["Left", "PgUp"]; enabled: page.isCurrentPage; onActivated: viewer.previous() }
-    Shortcut { sequences: ["Right", "PgDown", "Space"]; enabled: page.isCurrentPage; onActivated: viewer.next() }
+    Shortcut { sequences: ["Right", "PgDown"]; enabled: page.isCurrentPage; onActivated: viewer.next() }
+    Shortcut { sequences: ["Space"]; enabled: page.isCurrentPage && !viewer.isVideo; onActivated: viewer.next() }
+    // videos: Space plays and pauses, Shift+arrows seek by five seconds, S switches double speed
+    Shortcut { sequences: ["Space"]; enabled: page.isCurrentPage && viewer.isVideo; onActivated: videoPlayer.toggle() }
+    Shortcut { sequences: ["Shift+Left"]; enabled: page.isCurrentPage && viewer.isVideo; onActivated: videoPlayer.seekBy(-VideoController.kSeekStepMs) }
+    Shortcut { sequences: ["Shift+Right"]; enabled: page.isCurrentPage && viewer.isVideo; onActivated: videoPlayer.seekBy(VideoController.kSeekStepMs) }
+    Shortcut { sequences: ["S"]; enabled: page.isCurrentPage && viewer.isVideo; onActivated: videoPlayer.fast = !videoPlayer.fast }
     Shortcut { sequences: ["Escape"]; enabled: page.isCurrentPage; onActivated: page.closeRequested() }
 
     AddToAlbumDialog {
@@ -149,9 +155,10 @@ Kirigami.Page {
             ZoomableImage {
                 id: image
                 anchors.fill: parent
+                visible: !viewer.isVideo
                 animated: viewer.isAnimated
-                source: viewer.mediaId === 0 ? "" : viewer.isAnimated ? "file://" + viewer.path
-                        : (viewer.isVideo ? "image://thumb/" + viewer.mediaId : "image://viewer/" + viewer.mediaId + "?o=" + viewer.version + "&m=" + viewer.stamp)
+                source: viewer.mediaId === 0 || viewer.isVideo ? "" : viewer.isAnimated ? "file://" + viewer.path
+                        : "image://viewer/" + viewer.mediaId + "?o=" + viewer.version + "&m=" + viewer.stamp
                 onNavigate: step => step > 0 ? viewer.next() : viewer.previous()
             }
 
@@ -171,15 +178,11 @@ Kirigami.Page {
                 sourceSize: Qt.size(image.width * Screen.devicePixelRatio, image.height * Screen.devicePixelRatio)
             }
 
-            QQC2.Label {
+            VideoPlayer {
+                id: videoPlayer
+                anchors.fill: parent
                 visible: viewer.isVideo
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Kirigami.Units.gridUnit * 2
-                text: i18n("Playback is coming in a later version")
-                color: "white"
-                padding: Kirigami.Units.largeSpacing
-                background: Rectangle { color: "#99000000"; radius: Kirigami.Units.smallSpacing }
+                source: viewer.isVideo ? VideoController.sourceFor(viewer.mediaId) : ""
             }
         }
 

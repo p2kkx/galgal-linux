@@ -52,6 +52,7 @@ add_library(galgalapp STATIC
     app/FolderListModel.cpp
     app/NextcloudController.cpp
     app/AlbumController.cpp
+    app/VideoController.cpp
     app/AlbumModel.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
@@ -79,6 +80,7 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/ZoomableImage.qml
     qml/TagChips.qml
     qml/TagsPage.qml
+    qml/VideoPlayer.qml
     qml/AlbumsPage.qml
     qml/AddToAlbumDialog.qml
     qml/LocalOnlyDialog.qml

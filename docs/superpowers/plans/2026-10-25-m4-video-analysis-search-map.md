@@ -94,10 +94,10 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `VideoController : QObject`: `Q_INVOKABLE QUrl sourceFor(qint64 mediaId)` (lokal `file://`, Cloud → `CloudVideoProxy::urlFor`), `Q_PROPERTY(bool playbackAvailable)` (QtMultimedia-Backend vorhanden), `static constexpr int kSeekStepMs = 5000`. `VideoPlayer.qml`: `MediaPlayer` + `VideoOutput`, Leertaste Abspielen/Pause, `Shift+Links/Rechts` ±5 s, Taste `S` schaltet 2×-Geschwindigkeit, Zoom/Pan wie `ZoomableImage`, `F11` Vollbild, Positionsleiste, Fehlermeldung statt Absturz bei nicht abspielbaren Dateien.
 
-- [ ] **Step 1: Tests** – `localAndCloudSources`, `cloudSourceNeedsAnAccount` (ohne Konto leere URL + Meldung), `seekClamps` (Hilfsfunktion `clampSeek(pos, delta, duration)` für 0 und Ende).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML wie beschrieben; Sichtprüfung mit einem lavfi-Testvideo (Screenshot), Rest in `PROGRESS.md`.
-- [ ] **Step 6:** Commit `Video: player in the viewer`.
+- [x] **Step 1: Tests** – `localAndCloudSources`, `cloudSourceNeedsAnAccount` (ohne Konto leere URL + Meldung), `seekClamps` (Hilfsfunktion `clampSeek(pos, delta, duration)` für 0 und Ende).
+- [x] **Step 2–4:** (Abweichungen: `playbackAvailable` entfällt – Fehler zeigt der Player selbst; `NextcloudController::videoProxy()` besitzt den Proxy und schließt ihn beim Trennen; Tastenkürzel Leertaste = Abspielen (bei Videos), Umschalt+Pfeile = ±5 s, `S` = 2×) FAIL → implementieren → PASS.
+- [x] **Step 5:** QML wie beschrieben; Sichtprüfung mit einem lavfi-Testvideo (Screenshot), Rest in `PROGRESS.md`.
+- [x] **Step 6:** Commit `Video: player in the viewer`.
 
 ### Task 4: VideoExporter (Schneiden + Zuschneiden)
 
