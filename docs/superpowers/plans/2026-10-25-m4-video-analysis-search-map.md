@@ -84,9 +84,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Consumes:** `CloudVideoProxy`, `ffmpeg`. **Produces:** `class VideoThumbnails { VideoThumbnails(CloudVideoProxy*, std::function<std::unique_ptr<WebDavClient>()>); QImage frameFromFile(const QString &path, int maxEdge = 400); /* ffmpeg bei 1 s, sonst 0 s, wie ThumbnailCache */ QImage frameFromCloud(const MediaRecord &videoRow, int maxEdge = 400); /* ffmpeg über den Proxy */ bool createSidecar(const MediaRecord &videoRow); /* Frame holen, als `.thumb_<name>.jpg` hochladen (If-None-Match) */ };` `CloudThumbnails::thumbnail` für Video-Zeilen: Sidecar lesen (wie M3), fehlt er → `createSidecar` (nur wenn erlaubt: Einstellung „Video-Vorschauen in Nextcloud ablegen", Standard **an**, wie Handy), Ergebnis cachen; `CloudOps::remove` löscht den Sidecar mit (M3 vorhanden, hier mit Test abgesichert).
 
-- [ ] **Step 1: Tests** (Testvideo per `ffmpeg -f lavfi -i testsrc=duration=2:size=320x240:rate=10` im Temp-Dir) – `localFrameHasRequestedSize`, `cloudFrameThroughProxy`, `sidecarIsCreatedOnceAndThenRead`, `noUploadWhenSwitchedOff`, `brokenVideoGivesNullAndNoSidecar`, `sidecarGoesWithTheVideo`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS (Tests überspringen sich ohne `ffmpeg`).
-- [ ] **Step 5:** Commit `Video: thumbnails and cloud sidecars`.
+- [x] **Step 1: Tests** (Testvideo per `ffmpeg -f lavfi -i testsrc=duration=2:size=320x240:rate=10` im Temp-Dir) – `localFrameHasRequestedSize`, `cloudFrameThroughProxy`, `sidecarIsCreatedOnceAndThenRead`, `noUploadWhenSwitchedOff`, `brokenVideoGivesNullAndNoSidecar`, `sidecarGoesWithTheVideo`.
+- [x] **Step 2–4:** (Abweichungen: ffmpeg wird mit Event-Loop statt `waitForFinished` abgewartet (damit Proxy/Fake-Server im selben Thread weiterlaufen); `ThumbnailCache::decodeVideo` delegiert an `VideoThumbnails::frameFromFile`, Bild wird nie über die Videogröße hinaus vergrößert; `CloudThumbnails::setVideoThumbnails/setCreateSidecars` (Standard an); ohne Schalter wird das Bild trotzdem angezeigt, nur nicht hochgeladen) FAIL → implementieren → PASS (Tests überspringen sich ohne `ffmpeg`).
+- [x] **Step 5:** Commit `Video: thumbnails and cloud sidecars`.
 
 ### Task 3: Video-Player
 

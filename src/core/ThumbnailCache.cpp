@@ -11,6 +11,7 @@
 #include <atomic>
 
 #include "ImageTransform.h"
+#include "VideoThumbnails.h"
 
 namespace {
 std::atomic_int s_decodes{0};
@@ -65,24 +66,7 @@ QImage ThumbnailCache::decodePhoto(const QString &path, int orientation, int max
 
 QImage ThumbnailCache::decodeVideo(const QString &path, int maxEdge) const
 {
-    const QString scale = QStringLiteral("scale='if(gt(iw,ih),%1,-2)':'if(gt(iw,ih),-2,%1)'").arg(maxEdge);
-    for (const char *seek : {"1", "0"}) {
-        QProcess p;
-        p.start(QStringLiteral("ffmpeg"),
-                {QStringLiteral("-v"), QStringLiteral("quiet"), QStringLiteral("-ss"), QLatin1String(seek), QStringLiteral("-i"), path,
-                 QStringLiteral("-frames:v"), QStringLiteral("1"), QStringLiteral("-vf"), scale, QStringLiteral("-c:v"),
-                 QStringLiteral("mjpeg"), QStringLiteral("-f"), QStringLiteral("image2"), QStringLiteral("-")});
-        if (!p.waitForFinished(20000)) {
-            p.kill();
-            p.waitForFinished();
-            continue;
-        }
-        const QImage img = QImage::fromData(p.readAllStandardOutput());
-        if (!img.isNull()) {
-            return img;
-        }
-    }
-    return {};
+    return VideoThumbnails::frameFromFile(path, maxEdge);
 }
 
 QImage ThumbnailCache::load(const MediaRecord &r, int maxEdge)

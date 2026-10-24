@@ -11,6 +11,7 @@
 
 #include "ImageTransform.h"
 #include "MetadataReader.h"
+#include "VideoThumbnails.h"
 
 namespace {
 constexpr int kJpegQuality = 75;
@@ -82,6 +83,12 @@ QImage CloudThumbnails::thumbnail(const MediaRecord &row, int maxEdge)
             img = QImage::fromData(side.body);
             if (!img.isNull() && qMax(img.width(), img.height()) > maxEdge) {
                 img = img.scaled(maxEdge, maxEdge, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            }
+        } else if (side.status == 404 && m_videos) {
+            // no sidecar yet: take a frame from the stream and leave a sidecar for the next device
+            img = m_videos->frameFromCloud(row, maxEdge);
+            if (!img.isNull() && m_createSidecars) {
+                m_videos->uploadSidecar(row, img);
             }
         }
     } else {
