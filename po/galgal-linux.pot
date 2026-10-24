@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the galgal-linux package.
+# This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: galgal-linux\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 21:56+0200\n"
+"POT-Creation-Date: 2026-10-25 00:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,16 +57,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/app/AlbumController.cpp:155 src/app/AlbumController.cpp:333
-#: src/app/NextcloudController.cpp:80 src/app/NextcloudController.cpp:182
-#: src/app/NextcloudController.cpp:263
+#: src/app/NextcloudController.cpp:81 src/app/NextcloudController.cpp:195
+#: src/app/NextcloudController.cpp:281
 msgid "Not connected"
 msgstr ""
 
-#: src/app/AlbumController.cpp:235
+#: src/app/AlbumController.cpp:235 src/app/VideoController.cpp:37
 msgid "An export is already running."
 msgstr ""
 
-#: src/app/AlbumController.cpp:248
+#: src/app/AlbumController.cpp:248 src/core/VideoExporter.cpp:153
 msgid "The export was cancelled."
 msgstr ""
 
@@ -84,6 +84,10 @@ msgstr[1] ""
 msgid "(%1 not available or failed)"
 msgstr ""
 
+#: src/app/AnalysisController.cpp:216
+msgid "Unknown person"
+msgstr ""
+
 #: src/app/EditorController.cpp:78
 msgid "The photo is no longer in the library."
 msgstr ""
@@ -96,7 +100,7 @@ msgstr ""
 msgid "There is no photo to save."
 msgstr ""
 
-#: src/app/EditorController.cpp:264
+#: src/app/EditorController.cpp:264 src/core/VideoExporter.cpp:83
 msgid "The file is write-protected. Save a copy instead."
 msgstr ""
 
@@ -108,29 +112,50 @@ msgstr ""
 msgid "Saving failed: %1"
 msgstr ""
 
-#: src/app/NextcloudController.cpp:82
+#: src/app/NextcloudController.cpp:83
 msgid "Connected as %1"
 msgstr ""
 
-#: src/app/NextcloudController.cpp:84
+#: src/app/NextcloudController.cpp:85
 msgid "Cannot reach the server. The pictures stay as they are."
 msgstr ""
 
-#: src/app/NextcloudController.cpp:86
+#: src/app/NextcloudController.cpp:87
 msgid ""
 "The server rejected the login (the app password may have been revoked). "
 "Please connect again."
 msgstr ""
 
-#: src/app/NextcloudController.cpp:276
+#: src/app/NextcloudController.cpp:294
 msgid "The picture is no longer in the library."
 msgstr ""
 
-#: src/app/NextcloudController.cpp:317
+#: src/app/NextcloudController.cpp:335
 msgid "Saved %1 picture to %2"
 msgid_plural "Saved %1 pictures to %2"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/app/PersonsModel.cpp:25
+msgid "Unknown #%1"
+msgstr ""
+
+#: src/app/VideoController.cpp:29
+msgid "The video is no longer in the library."
+msgstr ""
+
+#: src/app/VideoController.cpp:33
+msgid "This video is only in Nextcloud. Save it locally first, then edit it."
+msgstr ""
+
+#: src/app/VideoController.cpp:79
+msgid ""
+"This video is in Nextcloud. Connect your account in the settings to play it."
+msgstr ""
+
+#: src/app/VideoController.cpp:84
+msgid "The video cannot be streamed right now."
+msgstr ""
 
 #: src/app/ViewerController.cpp:118
 msgid "This file is write-protected and cannot be rotated."
@@ -223,7 +248,7 @@ msgstr ""
 msgid "This picture is not in the cloud."
 msgstr ""
 
-#: src/core/CloudOps.cpp:66 src/core/CloudOps.cpp:191
+#: src/core/CloudOps.cpp:66 src/core/CloudOps.cpp:202
 msgid "The picture could not be downloaded."
 msgstr ""
 
@@ -235,35 +260,35 @@ msgstr ""
 msgid "This format cannot be turned without loss."
 msgstr ""
 
-#: src/core/CloudOps.cpp:84 src/core/CloudOps.cpp:102
+#: src/core/CloudOps.cpp:84 src/core/CloudOps.cpp:104
 msgid "The picture could not be uploaded."
 msgstr ""
 
-#: src/core/CloudOps.cpp:97 src/core/CloudOps.cpp:115
+#: src/core/CloudOps.cpp:99 src/core/CloudOps.cpp:117
 msgid "The edited picture cannot be read."
 msgstr ""
 
-#: src/core/CloudOps.cpp:128
+#: src/core/CloudOps.cpp:130
 msgid "The copy could not be uploaded."
 msgstr ""
 
-#: src/core/CloudOps.cpp:147
+#: src/core/CloudOps.cpp:149
 msgid "No free name for the copy."
 msgstr ""
 
-#: src/core/CloudOps.cpp:157
+#: src/core/CloudOps.cpp:168
 msgid "The picture could not be deleted in the cloud."
 msgstr ""
 
-#: src/core/CloudOps.cpp:168
+#: src/core/CloudOps.cpp:179
 msgid "The local file could not be moved to the trash."
 msgstr ""
 
-#: src/core/CloudOps.cpp:194
+#: src/core/CloudOps.cpp:205
 msgid "The download folder cannot be created."
 msgstr ""
 
-#: src/core/CloudOps.cpp:204
+#: src/core/CloudOps.cpp:215
 msgid "The picture could not be saved."
 msgstr ""
 
@@ -288,11 +313,11 @@ msgstr ""
 msgid "The server answered with HTTP %1"
 msgstr ""
 
-#: src/core/CollectionSync.cpp:330
+#: src/core/CollectionSync.cpp:364
 msgid "The album file on the server cannot be read."
 msgstr ""
 
-#: src/core/CollectionSync.cpp:349
+#: src/core/CollectionSync.cpp:383
 msgid "The album could not be synchronised after several attempts."
 msgstr ""
 
@@ -328,20 +353,48 @@ msgstr ""
 msgid "Yesterday"
 msgstr ""
 
+#: src/core/VideoExporter.cpp:74
+msgid "The video does not exist."
+msgstr ""
+
+#: src/core/VideoExporter.cpp:79
+msgid "This file is not a video that can be edited."
+msgstr ""
+
+#: src/core/VideoExporter.cpp:90
+msgid "The selected range is empty."
+msgstr ""
+
+#: src/core/VideoExporter.cpp:103
+msgid "The selected area is too small."
+msgstr ""
+
+#: src/core/VideoExporter.cpp:127
+msgid "ffmpeg could not be started."
+msgstr ""
+
+#: src/core/VideoExporter.cpp:158
+msgid "ffmpeg failed: %1"
+msgstr ""
+
+#: src/core/VideoExporter.cpp:203
+msgid "The copy could not be created."
+msgstr ""
+
 #: src/core/WebDavClient.cpp:69
 msgid "No answer from the server: %1"
 msgstr ""
 
-#: src/main.cpp:52 src/qml/Main.qml:9 src/qml/Main.qml:97
+#: src/main.cpp:73 src/qml/Main.qml:9 src/qml/Main.qml:121
 msgid "galgal"
 msgstr ""
 
-#: src/main.cpp:53
+#: src/main.cpp:74
 msgid "Photo and video gallery"
 msgstr ""
 
-#: src/qml/AddToAlbumDialog.qml:15 src/qml/GalleryPage.qml:141
-#: src/qml/ViewerPage.qml:57
+#: src/qml/AddToAlbumDialog.qml:15 src/qml/GalleryPage.qml:186
+#: src/qml/ViewerPage.qml:58
 msgid "Add to album"
 msgstr ""
 
@@ -353,7 +406,7 @@ msgstr ""
 msgid "Album name"
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:14 src/qml/Main.qml:50 src/qml/SettingsPage.qml:108
+#: src/qml/AlbumsPage.qml:14 src/qml/Main.qml:56 src/qml/SettingsPage.qml:108
 msgid "Albums"
 msgstr ""
 
@@ -365,25 +418,25 @@ msgstr ""
 msgid "Sync now"
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:61 src/qml/GalleryPage.qml:283
+#: src/qml/AlbumsPage.qml:61 src/qml/GalleryPage.qml:334
 msgid "Rename album"
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:72 src/qml/GalleryPage.qml:294
+#: src/qml/AlbumsPage.qml:72 src/qml/GalleryPage.qml:345
 msgid "Delete album?"
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:73 src/qml/GalleryPage.qml:295
+#: src/qml/AlbumsPage.qml:73 src/qml/GalleryPage.qml:346
 msgid ""
 "“%1” is removed on all devices. The pictures stay unless you also delete "
 "them."
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:77 src/qml/GalleryPage.qml:299
+#: src/qml/AlbumsPage.qml:77 src/qml/GalleryPage.qml:350
 msgid "Delete album only"
 msgstr ""
 
-#: src/qml/AlbumsPage.qml:82 src/qml/GalleryPage.qml:304
+#: src/qml/AlbumsPage.qml:82 src/qml/GalleryPage.qml:355
 msgid "Delete album and pictures"
 msgstr ""
 
@@ -428,7 +481,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/qml/CloudDeleteDialog.qml:18
-msgid "These pictures exist on this computer and in Nextcloud."
+msgid ""
+"These pictures exist on this computer and in Nextcloud. If the Nextcloud "
+"desktop client syncs them, it carries a deletion over to the other side."
 msgstr ""
 
 #: src/qml/CloudDeleteDialog.qml:22
@@ -487,20 +542,34 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#: src/qml/DetailsPanel.qml:56 src/qml/Main.qml:74 src/qml/SettingsPage.qml:146
-#: src/qml/TagsPage.qml:16 src/qml/ViewerPage.qml:90
+#: src/qml/DetailsPanel.qml:56 src/qml/GalleryPage.qml:74 src/qml/Main.qml:98
+#: src/qml/SettingsPage.qml:146 src/qml/TagsPage.qml:16
+#: src/qml/ViewerPage.qml:91
 msgid "Tags"
 msgstr ""
 
-#: src/qml/DetailsPanel.qml:69
+#: src/qml/DetailsPanel.qml:70
+msgid "Faces and text"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:79 src/qml/GalleryPage.qml:75 src/qml/Main.qml:74
+#: src/qml/PersonsPage.qml:15
+msgid "People"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:86
+msgid "Text in the picture"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:101
 msgid "Photo details"
 msgstr ""
 
-#: src/qml/DetailsPanel.qml:84
+#: src/qml/DetailsPanel.qml:116
 msgid "Show fewer"
 msgstr ""
 
-#: src/qml/DetailsPanel.qml:84
+#: src/qml/DetailsPanel.qml:116
 msgid "Show all"
 msgstr ""
 
@@ -524,11 +593,12 @@ msgstr ""
 msgid "Redo"
 msgstr ""
 
-#: src/qml/EditorPage.qml:66
+#: src/qml/EditorPage.qml:66 src/qml/VideoEditorPage.qml:97
 msgid "Save…"
 msgstr ""
 
 #: src/qml/EditorPage.qml:73 src/qml/TrashPage.qml:151
+#: src/qml/VideoEditorPage.qml:103
 msgid "Close"
 msgstr ""
 
@@ -536,7 +606,7 @@ msgstr ""
 msgid "Save photo"
 msgstr ""
 
-#: src/qml/EditorPage.qml:86
+#: src/qml/EditorPage.qml:86 src/qml/VideoEditorPage.qml:51
 msgid "Replace the original or keep it and save the result as a copy?"
 msgstr ""
 
@@ -544,23 +614,23 @@ msgstr ""
 msgid "This format cannot be replaced. The result is saved as a JPEG copy."
 msgstr ""
 
-#: src/qml/EditorPage.qml:91
+#: src/qml/EditorPage.qml:91 src/qml/VideoEditorPage.qml:55
 msgid "Replace original"
 msgstr ""
 
-#: src/qml/EditorPage.qml:97
+#: src/qml/EditorPage.qml:97 src/qml/VideoEditorPage.qml:60
 msgid "Save as copy"
 msgstr ""
 
-#: src/qml/EditorPage.qml:106
+#: src/qml/EditorPage.qml:106 src/qml/VideoEditorPage.qml:68
 msgid "Discard changes?"
 msgstr ""
 
-#: src/qml/EditorPage.qml:107
+#: src/qml/EditorPage.qml:107 src/qml/VideoEditorPage.qml:69
 msgid "The edits have not been saved."
 msgstr ""
 
-#: src/qml/EditorPage.qml:147
+#: src/qml/EditorPage.qml:147 src/qml/VideoEditorPage.qml:223
 msgid "Free"
 msgstr ""
 
@@ -620,7 +690,7 @@ msgstr ""
 msgid "Drag a rectangle over the area to hide."
 msgstr ""
 
-#: src/qml/EditorPage.qml:275
+#: src/qml/EditorPage.qml:275 src/qml/VideoEditorPage.qml:214
 msgid "Crop"
 msgstr ""
 
@@ -636,15 +706,15 @@ msgstr ""
 msgid "Pixelate"
 msgstr ""
 
-#: src/qml/EditorPage.qml:293 src/qml/ViewerPage.qml:43
+#: src/qml/EditorPage.qml:293 src/qml/ViewerPage.qml:44
 msgid "Rotate left"
 msgstr ""
 
-#: src/qml/EditorPage.qml:299 src/qml/ViewerPage.qml:50
+#: src/qml/EditorPage.qml:299 src/qml/ViewerPage.qml:51
 msgid "Rotate right"
 msgstr ""
 
-#: src/qml/FoldersPage.qml:13 src/qml/Main.qml:62 src/qml/SettingsPage.qml:128
+#: src/qml/FoldersPage.qml:13 src/qml/Main.qml:86 src/qml/SettingsPage.qml:128
 msgid "Folders"
 msgstr ""
 
@@ -660,7 +730,7 @@ msgstr ""
 msgid "No folders with photos or videos"
 msgstr ""
 
-#: src/qml/FolderTreePage.qml:14 src/qml/Main.qml:68
+#: src/qml/FolderTreePage.qml:14 src/qml/Main.qml:92
 msgid "Folder tree"
 msgstr ""
 
@@ -676,146 +746,201 @@ msgstr ""
 msgid "No library folders"
 msgstr ""
 
-#: src/qml/FolderTreePage.qml:107 src/qml/GalleryPage.qml:372
+#: src/qml/FolderTreePage.qml:107 src/qml/GalleryPage.qml:423
 msgid "Add library folders in the settings."
 msgstr ""
 
-#: src/qml/GalleryPage.qml:21 src/qml/GalleryPage.qml:42
+#: src/qml/GalleryPage.qml:26
+msgid "Map selection"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:26 src/qml/Main.qml:68
+msgid "Search"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:26 src/qml/Main.qml:50
+msgid "Videos"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:26 src/qml/GalleryPage.qml:86
 msgid "Tag: %1"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:21 src/qml/Main.qml:44
+#: src/qml/GalleryPage.qml:26 src/qml/Main.qml:44
 msgid "Favorites"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:21 src/qml/Main.qml:32
+#: src/qml/GalleryPage.qml:26 src/qml/Main.qml:32
 msgid "Gallery"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:47
-msgid "Folder: %1"
+#: src/qml/GalleryPage.qml:69
+msgid "Search names, tags, people and text in pictures"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:52
-msgid "Minimum confidence of automatic tags"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:132
-msgid "Remove from favorites"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:132 src/qml/ViewerPage.qml:37
-msgid "Favorite"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:147
-msgid "Rename album…"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:153
-msgid "Export"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:158
-msgid "As folder…"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:162
-msgid "As ZIP file…"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:167
-msgid "Cancel export"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:173
-msgid "Delete album…"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:179
-msgid "Remove from album"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:185
-msgid "Tags…"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:192 src/qml/ViewerPage.qml:77
-msgid "Delete"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:210 src/qml/ViewerPage.qml:84
-msgid "Save locally"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:216
-msgid "Sort"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:219
-msgid "Smart date"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:224
-msgid "Date taken (EXIF)"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:229
-msgid "File created"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:234
-msgid "File modified"
-msgstr ""
-
-#: src/qml/GalleryPage.qml:239
+#: src/qml/GalleryPage.qml:73 src/qml/GalleryPage.qml:290
+#: src/qml/PersonsPage.qml:71
 msgid "Name"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:245
+#: src/qml/GalleryPage.qml:76
+msgid "Text"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:77
+msgid "From (yyyy-mm-dd)"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:78
+msgid "To (yyyy-mm-dd)"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:91
+msgid "Folder: %1"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:96
+msgid "Minimum confidence of automatic tags"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:177
+msgid "Remove from favorites"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:177 src/qml/ViewerPage.qml:38
+msgid "Favorite"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:192
+msgid "Rename album…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:198
+msgid "Export"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:203
+msgid "As folder…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:207
+msgid "As ZIP file…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:212
+msgid "Cancel export"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:218
+msgid "Delete album…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:224
+msgid "Remove from album"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:230
+msgid "Set location…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:236
+msgid "Tags…"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:243 src/qml/ViewerPage.qml:78
+msgid "Delete"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:261 src/qml/ViewerPage.qml:85
+msgid "Save locally"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:267
+msgid "Sort"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:270
+msgid "Smart date"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:275
+msgid "Date taken (EXIF)"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:280
+msgid "File created"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:285
+msgid "File modified"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:296
 msgid "Rescan"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:264
+#: src/qml/GalleryPage.qml:315
 msgid "Add tags"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:265
+#: src/qml/GalleryPage.qml:316
 msgid "Separate several tags with “;”."
 msgstr ""
 
-#: src/qml/GalleryPage.qml:272
+#: src/qml/GalleryPage.qml:323
 msgid "e.g. Holiday; Grandma"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:312
+#: src/qml/GalleryPage.qml:363
 msgid "Export album into a folder"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:317
+#: src/qml/GalleryPage.qml:368
 msgid "Export album as ZIP file"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:319
+#: src/qml/GalleryPage.qml:370
 msgid "ZIP files (*.zip)"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:360
+#: src/qml/GalleryPage.qml:411
 msgid "%1 entry of this album is not available on this device."
 msgid_plural "%1 entries of this album are not available on this device."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/qml/GalleryPage.qml:362
+#: src/qml/GalleryPage.qml:413
 msgid "Show names"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:371
+#: src/qml/GalleryPage.qml:422
 msgid "No favorites yet"
 msgstr ""
 
-#: src/qml/GalleryPage.qml:371
+#: src/qml/GalleryPage.qml:422
 msgid "No photos or videos found"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:442
+msgid "Set location"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:443
+msgid ""
+"Enter latitude and longitude in decimal degrees, for example 48.7758, "
+"9.1829. The position is also written into the image files."
+msgstr ""
+
+#: src/qml/GalleryPage.qml:451
+msgid "That is not a valid position."
+msgstr ""
+
+#: src/qml/GalleryPage.qml:456
+msgid "48.7758, 9.1829"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:463
+msgid "Location saved: %1 files written, %2 only in the database, %3 failed"
 msgstr ""
 
 #: src/qml/LocalOnlyDialog.qml:12
@@ -840,49 +965,85 @@ msgstr ""
 msgid "Only here"
 msgstr ""
 
-#: src/qml/Main.qml:38 src/qml/Main.qml:159 src/qml/SettingsPage.qml:132
+#: src/qml/LogPage.qml:9
+msgid "Analysis log"
+msgstr ""
+
+#: src/qml/LogPage.qml:22
+msgid "Refresh"
+msgstr ""
+
+#: src/qml/LogPage.qml:43
+msgid "Nothing logged yet"
+msgstr ""
+
+#: src/qml/Main.qml:38 src/qml/Main.qml:219 src/qml/SettingsPage.qml:132
 msgid "Camera folder"
 msgstr ""
 
-#: src/qml/Main.qml:56 src/qml/OnlineFoldersPage.qml:14
+#: src/qml/Main.qml:62 src/qml/MapPage.qml:16
+msgid "Map"
+msgstr ""
+
+#: src/qml/Main.qml:80 src/qml/OnlineFoldersPage.qml:14
 msgid "Online folders"
 msgstr ""
 
-#: src/qml/Main.qml:80 src/qml/TrashPage.qml:10
+#: src/qml/Main.qml:104 src/qml/TrashPage.qml:10
 msgid "Trash"
 msgstr ""
 
-#: src/qml/Main.qml:86 src/qml/SettingsPage.qml:10
+#: src/qml/Main.qml:110 src/qml/SettingsPage.qml:10
 msgid "Settings"
 msgstr ""
 
-#: src/qml/Main.qml:100
+#: src/qml/Main.qml:124
 msgid "Nothing here yet"
 msgstr ""
 
-#: src/qml/Main.qml:163
+#: src/qml/Main.qml:223
 msgid "No camera folder chosen"
 msgstr ""
 
-#: src/qml/Main.qml:164
+#: src/qml/Main.qml:224
 msgid ""
 "galgal looks for a folder named DCIM or Camera. You can pick one in the "
 "settings."
 msgstr ""
 
-#: src/qml/Main.qml:166 src/qml/OnlineFoldersPage.qml:101
+#: src/qml/Main.qml:226 src/qml/OnlineFoldersPage.qml:101
 msgid "Open settings"
 msgstr ""
 
-#: src/qml/Main.qml:288
+#: src/qml/Main.qml:361
 msgid "Writing tags to files … %1 open"
 msgstr ""
 
-#: src/qml/Main.qml:289
+#: src/qml/Main.qml:362
 msgid "%1 file is not writable, its tags are only stored in galgal"
 msgid_plural "%1 files are not writable, their tags are only stored in galgal"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/qml/MapPage.qml:158
+msgid "The map is not available"
+msgstr ""
+
+#: src/qml/MapPage.qml:159
+msgid ""
+"The OpenStreetMap plugin of Qt Location is not installed (package qt6-"
+"location-plugins)."
+msgstr ""
+
+#: src/qml/MapPage.qml:166
+msgid "No pictures with a position yet"
+msgstr ""
+
+#: src/qml/MapPage.qml:167
+msgid ""
+"Pictures with GPS data appear here. You can also select pictures in the "
+"gallery and set their location."
+msgstr ""
 
 #: src/qml/OnlineFoldersPage.qml:57
 msgid "All files"
@@ -894,6 +1055,66 @@ msgstr ""
 
 #: src/qml/OnlineFoldersPage.qml:157
 msgid "Select the folder to show it in the gallery"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:45 src/qml/SettingsPage.qml:227
+msgid "Stop analysis"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:45 src/qml/SettingsPage.qml:227
+msgid "Analyse now"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:57
+msgid "Log"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:65
+msgid "Name this person"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:77
+msgid "Merge people?"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:78
+msgid ""
+"“%1” already exists. Merge both into one person? This moves all faces to "
+"“%1”."
+msgstr ""
+
+#: src/qml/PersonsPage.qml:82
+msgid "Merge"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:91
+msgid "Name…"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:187
+msgid "%1 picture"
+msgid_plural "%1 pictures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/qml/PersonsPage.qml:198
+msgid "No people found yet"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:198
+msgid "Face recognition is not available"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:199
+msgid "Start the analysis to find faces in your pictures."
+msgstr ""
+
+#: src/qml/PersonsPage.qml:200
+msgid "The face models are missing: %1"
+msgstr ""
+
+#: src/qml/PersonsPage.qml:213 src/qml/SettingsPage.qml:228
+msgid "%1 of %2"
 msgstr ""
 
 #: src/qml/SettingsPage.qml:13
@@ -1010,38 +1231,163 @@ msgid ""
 msgstr ""
 
 #: src/qml/SettingsPage.qml:161
-msgid "Appearance"
+msgid "Analysis"
 msgstr ""
 
 #: src/qml/SettingsPage.qml:165
+msgid "Recognise faces"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:166
+msgid "Groups the people in your pictures. Nothing leaves this computer."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:166
+msgid "Not available: face models missing"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:172
+msgid "Suggest tags automatically"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:173
+msgid "Adds automatic tags with a confidence value."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:173
+msgid "Not available: classifier model missing"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:179
+msgid "Recognise text in pictures"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:180
+msgid "Makes the text in pictures searchable."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:180
+msgid "Not available: Tesseract or its language data missing"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:186
+msgid "Only on mains power"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:191
+msgid "Only on unmetered connections"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:196
+msgid "Analyse in the background"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:198
+msgid "Last run: %1 (%2)"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:198
+msgid "Has not run yet"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:199
+msgid "Runs at low priority while you do other things (systemd user timer)."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:206
+msgid "The background service could not be changed."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:211
+msgid "Run every (minutes)"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:240
+msgid "Write results into the files now…"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:241
+msgid ""
+"Automatic tags and face names go into the image files so other programs see "
+"them."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:247
+msgid "Rebuilding the search index…"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:247
+msgid "Rebuild the search index"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:254
+msgid "Missing models in %1: %2"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:260
+msgid "Write results into the files?"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:261
+msgid ""
+"This changes the image files (the XMP part only; the pictures and their "
+"dates stay as they are). Only pictures with automatic tags or named people "
+"are touched."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:265
+msgid "Write"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:274
+msgid "Written: %1, skipped: %2, failed: %3"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:278
+msgid "Another analysis is already running."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:280
+msgid "No analysis step is available. See the missing models below."
+msgstr ""
+
+#: src/qml/SettingsPage.qml:282
+msgid "Analysis finished: %1 pictures, %2 skipped, %3 failed"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:288
+msgid "Appearance"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:292
 msgid "Theme"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:166
+#: src/qml/SettingsPage.qml:293
 msgid "System"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:166
+#: src/qml/SettingsPage.qml:293
 msgid "Light"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:166
+#: src/qml/SettingsPage.qml:293
 msgid "Dark"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:174
+#: src/qml/SettingsPage.qml:301
 msgid "Logarithmic time-jump marks"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:185
+#: src/qml/SettingsPage.qml:312
 msgid "Choose download folder"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:201
+#: src/qml/SettingsPage.qml:328
 msgid "Choose camera folder"
 msgstr ""
 
-#: src/qml/SettingsPage.qml:210
+#: src/qml/SettingsPage.qml:337
 msgid "Add library folder"
 msgstr ""
 
@@ -1125,22 +1471,78 @@ msgstr ""
 msgid "The trash is empty"
 msgstr ""
 
-#: src/qml/ViewerPage.qml:63
+#: src/qml/VideoEditorPage.qml:21
+msgid "Edit video"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:50
+msgid "Save video"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:87
+msgid "Saved %1"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:168
+msgid "Start %1"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:184
+msgid "End %1"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:191
+msgid "Play the selection"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:205
+msgid "Start here"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:209
+msgid "End here"
+msgstr ""
+
+#: src/qml/VideoEditorPage.qml:214
+msgid "Remove crop"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:116
+msgid "This video cannot be played: %1"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:134
+msgid "Pause"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:134
+msgid "Play"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:141
+msgid "Back 5 seconds"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:148
+msgid "Forward 5 seconds"
+msgstr ""
+
+#: src/qml/VideoPlayer.qml:173
+msgid "Double speed"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:64
 msgid "Show in gallery"
 msgstr ""
 
-#: src/qml/ViewerPage.qml:70
+#: src/qml/ViewerPage.qml:71
 msgid "Edit"
 msgstr ""
 
-#: src/qml/ViewerPage.qml:100
+#: src/qml/ViewerPage.qml:101
 msgid "Details"
 msgstr ""
 
-#: src/qml/ViewerPage.qml:108
+#: src/qml/ViewerPage.qml:109
 msgid "Fullscreen"
-msgstr ""
-
-#: src/qml/ViewerPage.qml:179
-msgid "Playback is coming in a later version"
 msgstr ""

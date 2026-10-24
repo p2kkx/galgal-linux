@@ -205,10 +205,10 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 ### Task 14: Abschluss Meilenstein 4
 
-- [ ] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
-- [ ] **Step 2:** Neue Strings extrahieren (C++ als C++, QML als JavaScript; unter zsh die Schlüsselwörter als Array übergeben), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
-- [ ] **Step 3:** Messungen in `PROGRESS.md`: Pipeline-Durchsatz mit Fake-Schritten (2500 Bilder), echte Modelle nur, wenn der Nutzer `scripts/fetch-models.sh` ausgeführt hat; Suche (10 000/100 000 Zeilen), Kartenclustering (50 000 Punkte), Video-Export (Testvideo).
-- [ ] **Step 4:** `PROGRESS.md` aktualisieren, Commit `M4 done: progress notes and German translation`. Danach frischen Reviewer über M4 schicken (Review Focus oben), Befunde beheben, Plan für Meilenstein 5 schreiben.
+- [x] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
+- [x] **Step 2:** Neue Strings extrahieren (C++ als C++, QML als JavaScript; unter zsh die Schlüsselwörter als Array übergeben), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
+- [x] **Step 3:** Messungen in `PROGRESS.md`: Pipeline-Durchsatz mit Fake-Schritten (2500 Bilder), echte Modelle nur, wenn der Nutzer `scripts/fetch-models.sh` ausgeführt hat; Suche (10 000/100 000 Zeilen), Kartenclustering (50 000 Punkte), Video-Export (Testvideo).
+- [x] **Step 4:** `PROGRESS.md` aktualisieren, Commit `M4 done: progress notes and German translation`. Danach frischen Reviewer über M4 schicken (Review Focus oben), Befunde beheben, Plan für Meilenstein 5 schreiben.
 
 ---
 

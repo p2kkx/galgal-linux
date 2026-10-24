@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 committet, 34/34 Tests grün. Review M3 abgearbeitet (siehe unten). Als Nächstes: Plan für Meilenstein 4 (Video, Analyse-Pipeline, Suche, Karte) schreiben und dem Nutzer geben. Plan M3: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md`.
+Meilenstein 4 (Video, Analyse, Suche, Karte) umgesetzt, Tasks 0–14 committet, 49/49 Tests grün, Voll-Build `-j1` ohne eigene Warnungen. Als Nächstes: Review M4 (frischer Opus-Reviewer), Befunde beheben, M5-Plan schreiben; danach (Nutzerwunsch, zuletzt): Settings-Seite neu anordnen, auswählbares modernes Design, größere Menü-Icons. Plan M4: `docs/superpowers/plans/2026-10-25-m4-video-analysis-search-map.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -121,3 +121,15 @@ Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 co
 - Cloud-Videos spielen über `CloudVideoProxy` (Loopback, zufällige Token, Range, Zugangsdaten bleiben im Proxy); Sidecar-Thumbnails `.thumb_<video>.jpg` werden gelesen und bei Bedarf angelegt (abschaltbar über `CloudThumbnails::setCreateSidecars`, noch ohne Einstellungs-Schalter in der Oberfläche).
 - Sichtprüfung per Screenshot (temporäre Startargumente, nicht eingecheckt): Player im Viewer mit Bedienleiste (spielt, Position 0:05/0:20), Video-Editor-Seite mit erstem Bild, Zeitleiste und Knöpfen. Der zweite Griff der Zeitleiste war beim ersten Versuch unsichtbar (Bindung) und wurde auf `sync()` umgestellt – nicht erneut per Screenshot geprüft.
 - NICHT interaktiv geprüft: Abspielen/Pause per Leertaste, ±5 s, 2×, Zoom/Pan, Zuschneide-Rahmen im Video-Editor, Speichern-Dialog, Export-Fortschritt/Abbruch, Cloud-Video-Streaming gegen ein echtes Nextcloud.
+
+## Hinweise M4 Task 6–14 (Analyse, Suche, Karte)
+- Schema v6 (persons, faces, analysis_state, media_ocr, analysis_log) und v7 (`search_fts`, FTS5 `unicode61 remove_diacritics 2`). `analysis_state` hängt an `mediaStamp` (mtime*31+size), damit „Ersetzen“ im Editor neu analysiert; fehlgeschlagene Bilder werden bis zur Dateiänderung nicht erneut versucht.
+- Modelle liegen NICHT im Repo: `~/.local/share/galgal-linux/models` (`scripts/fetch-models.sh`, vom Nutzer auszuführen, **nicht** ausgeführt). Ohne Modelle/Tesseract melden die Schritte „nicht verfügbar“; Tests mit echten Modellen werden übersprungen. EfficientNet-Lite gibt es nicht als ONNX im Zoo → Datei muss vom Nutzer kommen (NCHW, 224/260 px). Tesseract nutzt nur installierte Sprachen (aktuell nur `deu`; `tesseract-ocr-eng` fehlt).
+- Gesichter: SFace-Cosine ≥ 0.363 (Handy: FaceNet 0.6, Embeddings nicht teilbar); Embedding-Versionen werden nie gemischt; Umbenennen auf vorhandenen Namen fragt nach Zusammenführen.
+- Hintergrunddienst: systemd-User-Timer (`CPUQuota=100%`, `Nice=19`, `IOSchedulingClass=idle`), `galgal-linux --analyze` ohne Fenster (Exit 0/1/2/75 gesperrt/78 nichts verfügbar), `flock`-Sperre `analysis.lock`. Headless-Lauf analysiert keine Cloud-Bilder (kein Login ohne Fenster); Läufe im Fenster ebenfalls nur lokal (kein Download-Hook verdrahtet) – **Lücke**.
+- „Jetzt schreiben“: AUTO-Tags (`galgal:Tags` mit Confidence) und Gesichtsnamen (MWG-Regionen, nie bestehende löschen) per `XmpTags::writeAuto/writeFaceNames`; OCR-Text bleibt in der DB.
+- Suche: Index-Pflege per Hooks (TagController, Personen umbenennen/zusammenführen, Pipeline) + `SearchController::sync` nach Scans (Hintergrund). Suchseite = `GalleryPage` im `searchMode`.
+- Karte: braucht `qt6-location-plugins` (jetzt in `setup-toolchain.sh`, Nutzer muss es ausführen) – bis dahin Platzhalter statt Karte. „Ort setzen“ per Koordinateneingabe; Datei-Schreiben (`GpsWriter`) im Hintergrund, Cloud-only-Bilder werden übersprungen.
+- Messungen: Suche 10 000 Zeilen < 1 ms (Index-Aufbau 1,4 s), Kartenclustering 50 000 Punkte < 200 ms (Test), Video-Export Testvideo 11 Tests in 8 s. Pipeline-Durchsatz mit echten Modellen nicht gemessen (keine Modelle).
+- NICHT interaktiv geprüft: Personen-Raster/Umbenennen-Dialog, Protokoll, Einstellungen „Analyse“, Suchleiste, Karte (Kacheln), „Ort setzen“-Dialog – nur Offscreen-Smoke ohne QML-Fehler. Protokoll-Einträge öffnen kein Bild.
+- Übersetzung: 363 Meldungen, `msgfmt -c` ok.
