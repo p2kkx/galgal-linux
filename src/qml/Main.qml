@@ -44,7 +44,7 @@ Kirigami.ApplicationWindow {
                 text: i18n("Trash")
                 icon.name: "user-trash"
                 checked: root.currentPage === "trash"
-                onTriggered: root.show("trash", placeholderPage)
+                onTriggered: root.show("trash", trashPage)
             },
             Kirigami.Action {
                 text: i18n("Settings")
@@ -93,6 +93,25 @@ Kirigami.ApplicationWindow {
                 }
                 root.pageStack.pop();
             }
+        }
+    }
+
+    Component {
+        id: trashPage
+        TrashPage {}
+    }
+
+    DeleteDialog {
+        id: permanentDialog
+        permanent: true
+        onConfirmed: ids => GalleryController.deleteFilesPermanently(ids)
+    }
+
+    Connections {
+        target: GalleryController
+        function onPermanentDeleteRequested(ids) {
+            permanentDialog.ids = ids;
+            permanentDialog.open();
         }
     }
 

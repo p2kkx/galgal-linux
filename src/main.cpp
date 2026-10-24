@@ -20,6 +20,8 @@
 #include "MediaRangeModel.h"
 #include "Settings.h"
 #include "ThumbnailImageProvider.h"
+#include "TrashImageProvider.h"
+#include "TrashModel.h"
 #include "ViewerController.h"
 #include "ViewerImageProvider.h"
 
@@ -58,6 +60,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
     qmlRegisterType<ViewerController>("org.galgal.linux", 1, 0, "ViewerController");
     GalleryController gallery;
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "GalleryController", &gallery);
@@ -72,6 +75,7 @@ int main(int argc, char *argv[])
     QObject::connect(Settings::self(), &Settings::hideHiddenFoldersChanged, &gallery, [&] { configureGallery(); gallery.rescan(); });
     gallery.rescan();
 
+    engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "Settings", Settings::self());
     engine.loadFromModule("org.galgal.linux", "Main");

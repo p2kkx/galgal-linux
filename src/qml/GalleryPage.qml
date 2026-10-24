@@ -48,6 +48,13 @@ Kirigami.Page {
             }
         },
         Kirigami.Action {
+            text: i18n("Delete")
+            icon.name: "edit-delete"
+            visible: model.selectedCount > 0
+            shortcut: "Delete"
+            onTriggered: { deleteDialog.ids = model.selectedIds(); deleteDialog.open(); }
+        },
+        Kirigami.Action {
             text: i18n("Sort")
             icon.name: "view-sort"
             Kirigami.Action {
@@ -92,6 +99,11 @@ Kirigami.Page {
         sequences: ["Space"]
         enabled: model.selectedCount > 0
         onActivated: page.openMedia(model, model.rowForMedia(model.selectedIds()[0]))
+    }
+
+    DeleteDialog {
+        id: deleteDialog
+        onConfirmed: ids => { GalleryController.trash(ids); model.clearSelection(); }
     }
 
     RowLayout {

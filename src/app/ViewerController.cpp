@@ -142,6 +142,27 @@ void ViewerController::toggleFavorite()
     reloadRecord();
 }
 
+void ViewerController::trashCurrent()
+{
+    if (!m_record || !m_gallery || !m_model || m_pendingTrash.contains(m_record->id)) {
+        return;
+    }
+    const qint64 id = m_record->id;
+    m_pendingTrash.insert(id);
+    int target = m_model->nextMediaRow(m_row, 1);
+    if (target < 0) {
+        target = m_model->nextMediaRow(m_row, -1);
+    }
+    m_gallery->trash({id});
+    if (target < 0) {
+        m_record.reset();
+        Q_EMIT currentChanged();
+        Q_EMIT closeRequested();
+    } else {
+        setCurrentRow(target);
+    }
+}
+
 QVariantMap ViewerController::details() const
 {
     QVariantMap out;

@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–7 erledigt, weiter mit Task 8.
+Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–8 erledigt, weiter mit Task 9.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -36,3 +36,9 @@ Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0
 - `pageStack` läuft im Einspalten-Modus, damit der Viewer die ganze Fläche nimmt.
 - Manuell geprüft: Viewer öffnen, Details-Panel, Drehen (Orientierung in Datei geändert, mtime erhalten). Nicht interaktiv geprüft: Strg+Mausrad-/Pinch-Zoom, Doppelklick-Zoom, Pan-Grenzen, Pfeiltasten, F11 (kein Eingabewerkzeug).
 - Löschen-Aktion im Viewer ist bis Task 8 deaktiviert.
+
+## Hinweise Task 8
+- `TrashService` (KIO) in `core/`, Fassade in `GalleryController`. Trash-Tests laufen unterhalb des Build-Verzeichnisses (gleiches Device wie `$XDG_DATA_HOME`), der echte Papierkorb bleibt unberührt. `tst_trashunavailable` ist ein eigener Prozess, weil kio_trash den Papierkorbpfad pro Worker cached.
+- Abweichungen siehe Hinweis im Plan vor Task 9 (Leeren nur eigene Einträge, Vorschau statt Viewer-Modus, Favoriten-Flag geht beim Wiederherstellen verloren).
+- Viewer: Löschen blendet das Bild sofort aus (nächstes Bild), doppeltes Löschen derselben Datei wird ignoriert.
+- Nicht interaktiv geprüft: Löschen/Wiederherstellen per UI, Bestätigungsdialoge (nur Trash-Seite leer gerendert).

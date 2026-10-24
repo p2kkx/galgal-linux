@@ -4,6 +4,7 @@
 
 #include "LibraryScanner.h"
 #include "LibraryWatcher.h"
+#include "TrashService.h"
 
 // Scan orchestration and library-wide actions; selection lives in MediaGridModel.
 class GalleryController : public QObject
@@ -19,6 +20,13 @@ public:
     void configure(const ScanOptions &options);
 
     Q_INVOKABLE void rescan();
+    TrashService *trashService() { return &m_trash; }
+    Q_INVOKABLE void trash(const QList<qint64> &mediaIds) { m_trash.trash(mediaIds); }
+    Q_INVOKABLE void deleteFilesPermanently(const QList<qint64> &mediaIds) { m_trash.deleteFilesPermanently(mediaIds); }
+    Q_INVOKABLE void restoreFromTrash(const QList<qint64> &recordIds) { m_trash.restore(recordIds); }
+    Q_INVOKABLE void deleteFromTrash(const QList<qint64> &recordIds) { m_trash.deletePermanently(recordIds); }
+    Q_INVOKABLE void emptyTrash() { m_trash.emptyAll(); }
+    Q_INVOKABLE void reconcileTrash() { m_trash.reconcile(); }
     Q_INVOKABLE void notifyChanged() { Q_EMIT libraryChanged(); }
     Q_INVOKABLE void setFavorite(const QList<qint64> &ids, bool favorite);
 
@@ -26,9 +34,13 @@ Q_SIGNALS:
     void scanningChanged();
     // The index changed: models should reload.
     void libraryChanged();
+    // These files cannot be moved to the trash; the UI must ask before deleting them for good.
+    void permanentDeleteRequested(const QList<qint64> &mediaIds);
+    void trashFinished(int ok, int failed);
 
 private:
     ScanOptions m_options;
     LibraryWatcher m_watcher;
+    TrashService m_trash;
     bool m_scanning = false;
 };

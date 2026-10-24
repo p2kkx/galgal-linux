@@ -1,6 +1,7 @@
 #include "GalleryController.h"
 
 #include <QSqlDatabase>
+#include <QStandardPaths>
 #include <QtConcurrent>
 
 #include "Database.h"
@@ -8,13 +9,20 @@
 
 GalleryController::GalleryController(QObject *parent)
     : QObject(parent)
+    , m_trash(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/galgal-linux/thumbs"))
 {
+    connect(&m_trash, &TrashService::finished, this, [this](int ok, int failed) {
+        Q_EMIT libraryChanged();
+        Q_EMIT trashFinished(ok, failed);
+    });
+    connect(&m_trash, &TrashService::needsPermanentDeleteConfirmation, this, &GalleryController::permanentDeleteRequested);
     connect(&m_watcher, &LibraryWatcher::libraryChanged, this, &GalleryController::libraryChanged);
 }
 
 void GalleryController::configure(const ScanOptions &options)
 {
     m_options = options;
+    m_trash.setScanOptions(options);
     m_watcher.start(options);
 }
 

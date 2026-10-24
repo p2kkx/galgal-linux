@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSet>
 #include <QVariantMap>
 
 #include "GalleryController.h"
@@ -51,6 +52,8 @@ public:
     Q_INVOKABLE void previous();
     Q_INVOKABLE void rotate(bool clockwise);
     Q_INVOKABLE void toggleFavorite();
+    // Moves to the trash and shows the next medium at once; a second call for the same file is ignored.
+    Q_INVOKABLE void trashCurrent();
     Q_INVOKABLE QVariantMap details() const;
 
 Q_SIGNALS:
@@ -69,4 +72,5 @@ private:
     GalleryController *m_gallery = nullptr;
     int m_row = -1;
     std::optional<MediaRecord> m_record;
+    QSet<qint64> m_pendingTrash;
 };

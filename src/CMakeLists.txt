@@ -9,11 +9,12 @@ add_library(galgalcore STATIC
     core/Sections.cpp
     core/FileTimes.cpp
     core/ImageTransform.cpp
+    core/TrashService.cpp
     core/Rotation.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
-target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 KF6::CoreAddons KF6::I18n)
+target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 KF6::CoreAddons KF6::I18n KF6::KIOCore)
 
 add_library(galgalapp STATIC
     app/MediaGridModel.cpp
@@ -21,13 +22,14 @@ add_library(galgalapp STATIC
     app/MediaRangeModel.cpp
     app/GridRowsModel.cpp
     app/ViewerController.cpp
+    app/TrashModel.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
 
 add_executable(galgal-linux main.cpp)
 kconfig_add_kcfg_files(GALGAL_SETTINGS GENERATE_MOC app/Settings.kcfgc)
-target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp)
+target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp app/TrashImageProvider.cpp)
 target_include_directories(galgal-linux PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(galgal-linux PRIVATE galgalapp galgalcore Qt6::Quick Qt6::QuickControls2 Qt6::Widgets
     KF6::Kirigami KF6::I18n KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::KIOCore)
@@ -42,6 +44,8 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/MediaTile.qml
     qml/TimeJumpScrollbar.qml
     qml/ViewerPage.qml
+    qml/DeleteDialog.qml
+    qml/TrashPage.qml
     qml/ZoomableImage.qml
     qml/DetailsPanel.qml
     qml/ExpandableSection.qml

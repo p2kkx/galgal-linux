@@ -55,8 +55,8 @@ Kirigami.Page {
             text: i18n("Delete")
             icon.name: "edit-delete"
             shortcut: "Delete"
-            // wired up with the trash service in the next task
-            enabled: false
+            enabled: viewer.mediaId !== 0
+            onTriggered: deleteDialog.open()
         },
         Kirigami.Action {
             text: i18n("Details")
@@ -80,6 +80,12 @@ Kirigami.Page {
     Shortcut { sequences: ["Left", "PgUp"]; onActivated: viewer.previous() }
     Shortcut { sequences: ["Right", "PgDown", "Space"]; onActivated: viewer.next() }
     Shortcut { sequences: ["Escape"]; onActivated: page.closeRequested() }
+
+    DeleteDialog {
+        id: deleteDialog
+        ids: [viewer.mediaId]
+        onConfirmed: viewer.trashCurrent()
+    }
 
     RowLayout {
         anchors.fill: parent
