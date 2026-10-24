@@ -4,10 +4,14 @@
 #include <QProcess>
 #include <QTemporaryDir>
 #include <atomic>
+#include <exiv2/exiv2.hpp>
+#include <QSqlQuery>
 
 #include "Database.h"
 #include "LibraryScanner.h"
 #include "MediaRepository.h"
+#include "TagRepository.h"
+#include "XmpTags.h"
 
 class tst_Scanner : public QObject
 {
@@ -225,6 +229,111 @@ private Q_SLOTS:
         QFile::copy(dataDir + "/pic.png", lib + "/new/n.png");
         const ScanResult r = scanner.scanFolder(lib + "/new", {{lib}});
         QCOMPARE(r.added, 1);
+    }
+
+    // --- tags from XMP ---
+    qint64 idOf(const QString &lib, const QString &name) { return MediaRepository().byFolderPrefix(lib).value(lib + "/" + name).id; }
+    static QStringList manualNames(qint64 id)
+    {
+        QStringList out;
+        for (const auto &t : TagRepository().tagsOf(id)) {
+            if (t.source == TagSource::Manual) {
+                out << t.name;
+            }
+        }
+        out.sort();
+        return out;
+    }
+
+    void tagsAreReadFromXmp()
+    {
+        const QString lib = freshLibrary();
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Urlaub", "Oma"}, "1"), XmpWriteResult::Ok);
+        LibraryScanner().scan({{lib}});
+        QCOMPARE(manualNames(idOf(lib, "photo.jpg")), (QStringList{"Oma", "Urlaub"}));
+        QVERIFY(manualNames(idOf(lib, "pic.png")).isEmpty());
+    }
+    void fileIsTruthOnReindex()
+    {
+        const QString lib = freshLibrary();
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Urlaub", "Oma"}, "1"), XmpWriteResult::Ok);
+        LibraryScanner scanner;
+        scanner.scan({{lib}});
+        const qint64 id = idOf(lib, "photo.jpg");
+        TagRepository().replaceAuto(id, {{"Strand", {}, TagSource::Auto, 0.8, "1"}});
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Oma"}, "1"), XmpWriteResult::Ok);
+        scanner.scan({{lib}});
+        QCOMPARE(manualNames(id), QStringList{"Oma"});
+        QCOMPARE(TagRepository().tagsOf(id).size(), 2); // Oma + the auto tag that only lives in the database
+    }
+    void pendingQueueProtectsManualTags()
+    {
+        const QString lib = freshLibrary();
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Urlaub", "Oma"}, "1"), XmpWriteResult::Ok);
+        LibraryScanner scanner;
+        scanner.scan({{lib}});
+        const qint64 id = idOf(lib, "photo.jpg");
+        QSqlQuery q(Database::connection());
+        q.prepare("INSERT INTO write_queue(media_path, created_ms) VALUES (?, 0)");
+        q.addBindValue(QString(lib + "/photo.jpg"));
+        QVERIFY(q.exec());
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Fremd"}, "1"), XmpWriteResult::Ok);
+        scanner.scan({{lib}});
+        QCOMPARE(manualNames(id), (QStringList{"Oma", "Urlaub"}));
+        QVERIFY(QSqlQuery(Database::connection()).exec("DELETE FROM write_queue"));
+        // changed again after the queue drained: the file wins
+        QCOMPARE(XmpTags::writeManual(lib + "/photo.jpg", {"Fremd", "Zwei"}, "1"), XmpWriteResult::Ok);
+        scanner.scan({{lib}});
+        QCOMPARE(manualNames(id), (QStringList{"Fremd", "Zwei"}));
+    }
+    void galgalTagsWithConfidenceAreAuto()
+    {
+        const QString lib = freshLibrary();
+        QFile f(QStringLiteral(SOURCE_DIR "/data/phone-xmp.xml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        auto image = Exiv2::ImageFactory::open(QString(lib + "/photo.jpg").toStdString());
+        image->readMetadata();
+        QCOMPARE(Exiv2::XmpParser::decode(image->xmpData(), f.readAll().toStdString()), 0);
+        image->writeMetadata();
+        LibraryScanner().scan({{lib}});
+        const qint64 id = idOf(lib, "photo.jpg");
+        QCOMPARE(manualNames(id), QStringList{"Oma"});
+        bool found = false;
+        for (const auto &t : TagRepository().tagsOf(id)) {
+            if (t.source == TagSource::Auto) {
+                found = true;
+                QCOMPARE(t.name, QString("Strand & Meer"));
+                QVERIFY(t.confidence && qAbs(*t.confidence - 0.87) < 1e-6);
+                QCOMPARE(t.appVersion, QString("1.4.0"));
+            }
+        }
+        QVERIFY(found);
+    }
+    void faceNamesLandInPeople()
+    {
+        const QString lib = freshLibrary();
+        XmpTags::read(lib + "/photo.jpg");
+        auto image = Exiv2::ImageFactory::open(QString(lib + "/photo.jpg").toStdString());
+        image->readMetadata();
+        Exiv2::XmpData &x = image->xmpData();
+        Exiv2::Value::UniquePtr bag = Exiv2::Value::create(Exiv2::xmpBag);
+        x.add(Exiv2::XmpKey("Xmp.mwg-rs.Regions/mwg-rs:RegionList"), bag.get());
+        x["Xmp.mwg-rs.Regions/mwg-rs:RegionList[1]/mwg-rs:Name"] = "Oma";
+        x["Xmp.mwg-rs.Regions/mwg-rs:RegionList[1]/mwg-rs:Type"] = "Face";
+        image->writeMetadata();
+        LibraryScanner().scan({{lib}});
+        QCOMPARE(TagRepository().peopleOf(idOf(lib, "photo.jpg")), QStringList{"Oma"});
+    }
+    void unchangedFileIsNotReread()
+    {
+        const QString lib = freshLibrary();
+        LibraryScanner scanner;
+        const int start = XmpTags::readCount();
+        scanner.scan({{lib}});
+        const int before = XmpTags::readCount();
+        QCOMPARE(before - start, 2); // photo.jpg and pic.png, not the video
+        scanner.scan({{lib}});
+        QCOMPARE(XmpTags::readCount(), before);
     }
 };
 

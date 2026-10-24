@@ -84,9 +84,9 @@ tests/                         tst_tags tst_xmptags tst_writequeue tst_editor ts
 
 **Interfaces – Consumes:** `XmpTags::read/manualTags`, `TagRepository`. **Produces:** Scanner liest XMP nur für geänderte Dateien (ctime-Erkennung aus M1 greift: Schreiben ändert immer ctime), nur für Fotos der unterstützten Formate; Zeilen mit Eintrag in `write_queue` (Pfad) behalten ihre MANUAL-Tags.
 
-- [ ] **Step 1: Tests** – `tagsAreReadFromXmp` (`writeManual({"Urlaub","Oma"})` → Scan → `tagsOf` hat beide als Manual); `fileIsTruthOnReindex` (danach `writeManual({"Oma"})` → Rescan → „Urlaub" weg, Auto-Tag aus `replaceAuto` bleibt); `pendingQueueProtectsManualTags` (Eintrag in `write_queue` für den Pfad, Datei extern geändert → Rescan lässt DB-Tags unverändert); `galgalTagsWithConfidenceAreAuto` (Datei mit Konfidenz-Eintrag → Tag mit `source==Auto`, nicht Manual; erscheint nicht in `dc:subject`-Lesepfad); `faceNamesLandInPeople`; `unchangedFileIsNotReread` (zweiter Scan ruft `XmpTags::read` nicht auf – Zähler-Hook wie `ThumbnailCache::decodeCount`).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Index: read tags and face names from XMP`.
+- [x] **Step 1: Tests** – `tagsAreReadFromXmp` (`writeManual({"Urlaub","Oma"})` → Scan → `tagsOf` hat beide als Manual); `fileIsTruthOnReindex` (danach `writeManual({"Oma"})` → Rescan → „Urlaub" weg, Auto-Tag aus `replaceAuto` bleibt); `pendingQueueProtectsManualTags` (Eintrag in `write_queue` für den Pfad, Datei extern geändert → Rescan lässt DB-Tags unverändert); `galgalTagsWithConfidenceAreAuto` (Datei mit Konfidenz-Eintrag → Tag mit `source==Auto`, nicht Manual; erscheint nicht in `dc:subject`-Lesepfad); `faceNamesLandInPeople`; `unchangedFileIsNotReread` (zweiter Scan ruft `XmpTags::read` nicht auf – Zähler-Hook wie `ThumbnailCache::decodeCount`).
+- [x] **Step 2–4:** (Abweichungen: AUTO-Einträge aus der Datei werden zur DB hinzugefügt, reine DB-AUTO-Tags bleiben; Migration v2 setzt `ctime_ms=0`, damit bestehende Bilder einmal neu gelesen werden; `XmpTags::readCount()` als Test-Hook) FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Index: read tags and face names from XMP`.
 
 ### Task 3: Persistente Schreibwarteschlange
 

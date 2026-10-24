@@ -5,12 +5,15 @@
 #include <QFileInfo>
 #include <QSet>
 #include <QSqlDatabase>
+#include <QSqlQuery>
 
 #include "Database.h"
 #include "MediaDates.h"
 #include "MediaRepository.h"
 #include "MediaTypes.h"
 #include "MetadataReader.h"
+#include "TagRepository.h"
+#include "XmpTags.h"
 
 namespace {
 
@@ -68,9 +71,11 @@ struct Walker {
     QHash<QString, MediaRecord> known;
     QStringList unreadableDirs;
     int rootEntries = 0; // entries found directly in the folder being scanned
+    TagRepository tags;
     struct Pending {
         MediaRecord record;
         bool isNew;
+        std::optional<XmpTagData> xmp; // only for photos of formats we write tags to
     };
     QList<Pending> pending;
 
@@ -86,14 +91,46 @@ struct Walker {
         QSqlDatabase db = Database::connection();
         db.transaction();
         for (const Pending &p : std::as_const(pending)) {
-            if (repo.upsert(p.record) == 0) {
+            const qint64 id = repo.upsert(p.record);
+            if (id == 0) {
                 ++result.failed;
             } else {
                 ++(p.isNew ? result.added : result.updated);
+                if (p.xmp) {
+                    applyXmp(id, p.record.path, *p.xmp);
+                }
             }
         }
         db.commit();
         pending.clear();
+    }
+
+    // The file is the truth for MANUAL tags, unless a write to it is still queued: then the database is newer.
+    // AUTO tags found in the file are added; AUTO tags that only exist in the database stay.
+    void applyXmp(qint64 id, const QString &path, const XmpTagData &xmp)
+    {
+        tags.replacePeople(id, xmp.faceNames);
+        QSqlQuery queued(Database::connection());
+        queued.prepare(QStringLiteral("SELECT 1 FROM write_queue WHERE media_path = ?"));
+        queued.addBindValue(path);
+        if (queued.exec() && queued.next()) {
+            return;
+        }
+        tags.replaceManual(id, XmpTags::manualTags(xmp));
+        QList<MediaTag> autos;
+        QSet<QString> fromFile;
+        for (const XmpGalgalTag &t : xmp.galgalTags) {
+            if (t.confidence && !fromFile.contains(t.label.toCaseFolded())) {
+                fromFile.insert(t.label.toCaseFolded());
+                autos.append({t.label, {}, TagSource::Auto, t.confidence, t.appVersion});
+            }
+        }
+        for (const MediaTag &t : tags.tagsOf(id)) {
+            if (t.source == TagSource::Auto && !fromFile.contains(t.name.toCaseFolded())) {
+                autos.append(t);
+            }
+        }
+        tags.replaceAuto(id, autos);
     }
 
     void walk(const QString &dir, bool isRoot)
@@ -180,7 +217,11 @@ struct Walker {
         r.durationMs = meta.durationMs;
         r.lat = meta.lat;
         r.lon = meta.lon;
-        pending.append({r, !isKnown});
+        std::optional<XmpTagData> xmp;
+        if (type == MediaType::Photo && XmpTags::supportsWriting(path)) {
+            xmp = XmpTags::read(path);
+        }
+        pending.append({r, !isKnown, xmp});
         if (pending.size() >= kBatchSize) {
             flush();
         }
@@ -203,7 +244,7 @@ struct Walker {
 // make the whole library look deleted.
 ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel, bool protectEmptyRoot)
 {
-    Walker w{options, cancel, {}, {}, {}, {}, {}, 0, {}};
+    Walker w{options, cancel, {}, {}, {}, {}, {}, 0, {}, {}};
     for (const QString &root : roots) {
         w.known = w.repo.byFolderPrefix(root);
         w.seen.clear();

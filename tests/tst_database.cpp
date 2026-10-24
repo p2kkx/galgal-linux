@@ -35,10 +35,13 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 1));
         QCOMPARE(Database::schemaVersion(), 1);
         MediaRepository repo;
-        const qint64 id = repo.upsert(rec("/x/a.jpg", 1));
+        MediaRecord r = rec("/x/a.jpg", 1);
+        r.ctimeMs = 7;
+        const qint64 id = repo.upsert(r);
         QVERIFY(Database::open(p));
         QCOMPARE(Database::schemaVersion(), 2);
         QVERIFY(repo.get(id).has_value());
+        QCOMPARE(repo.get(id)->ctimeMs, 0); // forces one re-scan so existing XMP tags get imported
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT COUNT(*) FROM tags"));
         QVERIFY(q.exec("SELECT COUNT(*) FROM write_queue"));

@@ -75,7 +75,8 @@ bool migrateToV2(QSqlDatabase &db)
             return false;
         }
     }
-    return true;
+    // ctime differs from the stored one → every file is read once more, so tags already present in XMP get indexed
+    return exec(db, QStringLiteral("UPDATE media SET ctime_ms = 0"));
 }
 
 const QList<Migration> &migrations()

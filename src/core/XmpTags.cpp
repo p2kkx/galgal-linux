@@ -4,12 +4,15 @@
 #include <QMap>
 #include <QRegularExpression>
 #include <QSet>
+#include <atomic>
 #include <exiv2/exiv2.hpp>
 #include <mutex>
 
 #include "FileTimes.h"
 
 namespace {
+
+std::atomic_int s_readCount{0};
 
 void registerNamespace()
 {
@@ -115,8 +118,14 @@ bool XmpTags::supportsWriting(const QString &path)
         || s == QLatin1String("tif") || s == QLatin1String("tiff");
 }
 
+int XmpTags::readCount()
+{
+    return s_readCount.load();
+}
+
 XmpTagData XmpTags::read(const QString &path)
 {
+    ++s_readCount;
     registerNamespace();
     XmpTagData out;
     try {

@@ -28,5 +28,7 @@ XmpTagData read(const QString &path);
 QStringList manualTags(const XmpTagData &data);
 // Read-modify-write: replaces dc:subject and the confidence-less galgal:Tags entries, keeps everything else
 // (other XMP, EXIF, AUTO tags) and the file's access/modification times. Never throws.
+// Number of read() calls so far (lets tests assert that unchanged files are not re-read).
+int readCount();
 XmpWriteResult writeManual(const QString &path, const QStringList &manual, const QString &appVersion);
 }
