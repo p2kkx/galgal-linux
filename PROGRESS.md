@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–3 erledigt, weiter mit Task 4.
+Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–4 erledigt, weiter mit Task 5.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.

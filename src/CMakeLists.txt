@@ -5,6 +5,7 @@ add_library(galgalcore STATIC
     core/MetadataReader.cpp
     core/LibraryScanner.cpp
     core/LibraryWatcher.cpp
+    core/ThumbnailCache.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
@@ -12,7 +13,7 @@ target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurr
 
 add_executable(galgal-linux main.cpp)
 kconfig_add_kcfg_files(GALGAL_SETTINGS GENERATE_MOC app/Settings.kcfgc)
-target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS})
+target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp)
 target_include_directories(galgal-linux PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(galgal-linux PRIVATE galgalcore Qt6::Quick Qt6::QuickControls2 Qt6::Widgets
     KF6::Kirigami KF6::I18n KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::KIOCore)

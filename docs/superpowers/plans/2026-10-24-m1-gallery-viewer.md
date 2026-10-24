@@ -135,9 +135,9 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 - Produces: `class ThumbnailCache { explicit ThumbnailCache(const QString& dir); QString cachedPath(const MediaRecord&) const; QImage load(const MediaRecord&, int maxEdge=400); void invalidate(const MediaRecord&); };` – Schlüssel `sha1(path + mtimeMs + size + orientation)`, Datei `<dir>/<ab>/<sha1>.jpg`, JPEG Qualität 85, längste Kante 400 px; Fotos per `QImageReader::setScaledSize` + `setAutoTransform(true)`; Videos per `ffmpeg -ss 1 -i <f> -frames:v 1 -vf scale=400:-2 -f image2 -` (Fallback `-ss 0`); bei Fehler eine Marker-Datei `<sha1>.fail` → Platzhalter, kein erneuter Versuch bis sich der Schlüssel ändert.
 - Produces: `ThumbnailImageProvider : QQuickAsyncImageProvider` für `image://thumb/<id>`; eigener `QThreadPool` mit `maxThreadCount = max(2, idealThreadCount/2)`.
 
-- [ ] **Step 1: Tests** – `photoThumbnailRespectsOrientation` (JPEG mit Orientation 6, 600×400 → Thumbnail ist hochkant, längste Kante 400); `secondLoadHitsCache` (Datei existiert nach erstem Load, mtime der Cache-Datei unverändert beim zweiten); `videoThumbnailFromFrame`; `brokenFilesGivePlaceholder` (0-Byte-JPEG und abgeschnittenes JPEG → `isNull()==false` Platzhalter, `.fail` existiert, zweiter Aufruf ruft keinen Decoder auf – messbar über `<1 ms`/Zähler-Hook).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Core: thumbnail cache with EXIF rotation and video frames`.
+- [x] **Step 1: Tests** – `photoThumbnailRespectsOrientation` (JPEG mit Orientation 6, 600×400 → Thumbnail ist hochkant, längste Kante 400); `secondLoadHitsCache` (Datei existiert nach erstem Load, mtime der Cache-Datei unverändert beim zweiten); `videoThumbnailFromFrame`; `brokenFilesGivePlaceholder` (0-Byte-JPEG und abgeschnittenes JPEG → `isNull()==false` Platzhalter, `.fail` existiert, zweiter Aufruf ruft keinen Decoder auf – messbar über `<1 ms`/Zähler-Hook).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Core: thumbnail cache with EXIF rotation and video frames`.
 
 ### Task 5: Abschnitte und Rastermodell
 

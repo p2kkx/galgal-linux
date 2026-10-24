@@ -11,7 +11,11 @@
 #include <KLocalizedContext>
 #include <KLocalizedString>
 
+#include <QStandardPaths>
+
+#include "Database.h"
 #include "Settings.h"
+#include "ThumbnailImageProvider.h"
 
 int main(int argc, char *argv[])
 {
@@ -36,7 +40,14 @@ int main(int argc, char *argv[])
     applyTheme();
     QObject::connect(Settings::self(), &Settings::themeModeChanged, &app, applyTheme);
 
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/galgal-linux");
+    const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/galgal-linux/thumbs");
+    if (!Database::open(dataDir + QStringLiteral("/galgal.db"))) {
+        return 1;
+    }
+
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailImageProvider(cacheDir));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "Settings", Settings::self());
     engine.loadFromModule("org.galgal.linux", "Main");
