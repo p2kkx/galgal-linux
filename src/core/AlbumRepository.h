@@ -22,6 +22,11 @@ struct AlbumItemInfo {
     bool available() const { return mediaId > 0; }
 };
 
+struct AlbumRemovedInfo {
+    QString key;
+    qint64 removedMs = 0;
+};
+
 // Albums and their entries in the database. Pictures are only linked, never copied. Entries whose picture is gone stay
 // (as "not available"); removing and deleting leaves tombstones so the sync can tell other devices.
 class AlbumRepository
@@ -54,6 +59,16 @@ public:
     // Sync bookkeeping
     QList<qint64> dirtyAlbums() const;
     void markClean(qint64 albumId, const QString &etag, const QString &remoteFile);
+    void setDirty(qint64 albumId, bool dirty);
+    void setRemote(qint64 albumId, const QString &etag, const QString &remoteFile); // keeps the dirty flag
+    QList<Album> allIncludingDeleted() const;
+    QList<AlbumRemovedInfo> removedOf(qint64 albumId) const;
+    // A clean album that was read from a remote album file.
+    qint64 createRemote(const QString &uuid, const QString &name, qint64 createdMs, qint64 modifiedMs);
+    // Replaces name, entries and tombstones (the state after a merge); the dirty flag is not touched.
+    void replaceContents(qint64 albumId, const QString &name, qint64 modifiedMs, const QList<AlbumItemInfo> &items, const QList<AlbumRemovedInfo> &removed);
+    void setDeleted(qint64 albumId, qint64 deletedMs); // grave: entries and tombstones go
+    void purge(qint64 albumId);                         // forget the grave
 
 private:
     QString m_device;

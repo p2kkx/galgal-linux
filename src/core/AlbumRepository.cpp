@@ -266,3 +266,78 @@ void AlbumRepository::markClean(qint64 albumId, const QString &etag, const QStri
     run(QStringLiteral("UPDATE albums SET dirty = 0, etag = ?, remote_file = ? WHERE id = ?"),
         {etag.isEmpty() ? QVariant() : QVariant(etag), remoteFile.isEmpty() ? QVariant() : QVariant(remoteFile), albumId});
 }
+
+void AlbumRepository::setDirty(qint64 albumId, bool dirty)
+{
+    run(QStringLiteral("UPDATE albums SET dirty = ? WHERE id = ?"), {dirty ? 1 : 0, albumId});
+}
+
+void AlbumRepository::setRemote(qint64 albumId, const QString &etag, const QString &remoteFile)
+{
+    run(QStringLiteral("UPDATE albums SET etag = ?, remote_file = ? WHERE id = ?"),
+        {etag.isEmpty() ? QVariant() : QVariant(etag), remoteFile.isEmpty() ? QVariant() : QVariant(remoteFile), albumId});
+}
+
+QList<Album> AlbumRepository::allIncludingDeleted() const
+{
+    QList<Album> out;
+    QSqlQuery q = prepared(QStringLiteral("SELECT %1 FROM albums ORDER BY id").arg(kAlbumColumns));
+    if (q.exec()) {
+        while (q.next()) {
+            out.append(fromQuery(q));
+        }
+    }
+    return out;
+}
+
+QList<AlbumRemovedInfo> AlbumRepository::removedOf(qint64 albumId) const
+{
+    QList<AlbumRemovedInfo> out;
+    QSqlQuery q = prepared(QStringLiteral("SELECT key, removed_ms FROM album_removed WHERE album_id = ? ORDER BY key"), {albumId});
+    if (q.exec()) {
+        while (q.next()) {
+            out.append({q.value(0).toString(), q.value(1).toLongLong()});
+        }
+    }
+    return out;
+}
+
+qint64 AlbumRepository::createRemote(const QString &uuid, const QString &name, qint64 createdMs, qint64 modifiedMs)
+{
+    QSqlQuery q = prepared(QStringLiteral("INSERT INTO albums(uuid, name, created_ms, modified_ms, dirty) VALUES (?, ?, ?, ?, 0)"), {uuid, name, createdMs, modifiedMs});
+    return q.exec() ? q.lastInsertId().toLongLong() : 0;
+}
+
+void AlbumRepository::replaceContents(qint64 albumId, const QString &name, qint64 modifiedMs, const QList<AlbumItemInfo> &items, const QList<AlbumRemovedInfo> &removed)
+{
+    QSqlDatabase db = Database::connection();
+    db.transaction();
+    run(QStringLiteral("UPDATE albums SET name = ?, modified_ms = ?, deleted_ms = NULL WHERE id = ?"), {name, modifiedMs, albumId});
+    run(QStringLiteral("DELETE FROM album_items WHERE album_id = ?"), {albumId});
+    run(QStringLiteral("DELETE FROM album_removed WHERE album_id = ?"), {albumId});
+    for (const AlbumItemInfo &i : items) {
+        run(QStringLiteral("INSERT OR REPLACE INTO album_items(album_id, key, media_id, rel_path, name, size, taken_at, added_ms, local_only_device)"
+                           " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"),
+            {albumId, i.key, i.mediaId > 0 ? QVariant(i.mediaId) : QVariant(), i.relPath.isEmpty() ? QVariant() : QVariant(i.relPath), i.name, i.size,
+             i.takenAt.isEmpty() ? QVariant() : QVariant(i.takenAt), i.addedMs, i.localOnlyDevice.isEmpty() ? QVariant() : QVariant(i.localOnlyDevice)});
+    }
+    for (const AlbumRemovedInfo &r : removed) {
+        run(QStringLiteral("INSERT OR REPLACE INTO album_removed(album_id, key, removed_ms) VALUES (?, ?, ?)"), {albumId, r.key, r.removedMs});
+    }
+    db.commit();
+}
+
+void AlbumRepository::setDeleted(qint64 albumId, qint64 deletedMs)
+{
+    QSqlDatabase db = Database::connection();
+    db.transaction();
+    run(QStringLiteral("DELETE FROM album_items WHERE album_id = ?"), {albumId});
+    run(QStringLiteral("DELETE FROM album_removed WHERE album_id = ?"), {albumId});
+    run(QStringLiteral("UPDATE albums SET deleted_ms = ?, modified_ms = ? WHERE id = ?"), {deletedMs, deletedMs, albumId});
+    db.commit();
+}
+
+void AlbumRepository::purge(qint64 albumId)
+{
+    run(QStringLiteral("DELETE FROM albums WHERE id = ?"), {albumId});
+}

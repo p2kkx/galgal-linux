@@ -50,6 +50,7 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(url.size(), 1, 5000);
         QTRY_VERIFY_WITH_TIMEOUT(nc.requestCount("POST") >= 3, 5000);
         flow.cancel();
+        QTest::qWait(100); // a request that was already on its way may still arrive
         const int before = nc.requestCount("POST");
         nc.completeLogin("alice", "x");
         QTest::qWait(200);
