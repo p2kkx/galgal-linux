@@ -130,9 +130,35 @@ bool migrateToV5(QSqlDatabase &db)
     return true;
 }
 
+// Analysis: faces and persons, per-step state, OCR text, log. Face coordinates are fractions of the upright picture.
+bool migrateToV6(QSqlDatabase &db)
+{
+    const QStringList statements{
+        QStringLiteral("CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT, thumbnail_face_id INTEGER, created_ms INTEGER NOT NULL,"
+                       "embedding BLOB, embedding_version TEXT)"),
+        QStringLiteral("CREATE TABLE faces ("
+                       "id INTEGER PRIMARY KEY, media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,"
+                       "person_id INTEGER REFERENCES persons(id) ON DELETE SET NULL, x REAL, y REAL, w REAL, h REAL,"
+                       "confidence REAL, embedding BLOB, embedding_version TEXT)"),
+        QStringLiteral("CREATE INDEX idx_faces_media ON faces(media_id)"),
+        QStringLiteral("CREATE INDEX idx_faces_person ON faces(person_id)"),
+        QStringLiteral("CREATE TABLE analysis_state ("
+                       "media_id INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE, faces_ms INTEGER, classify_ms INTEGER,"
+                       "ocr_ms INTEGER, gps_ms INTEGER, mtime_ms INTEGER)"),
+        QStringLiteral("CREATE TABLE media_ocr (media_id INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE, text TEXT NOT NULL)"),
+        QStringLiteral("CREATE TABLE analysis_log (id INTEGER PRIMARY KEY, ts_ms INTEGER NOT NULL, message TEXT NOT NULL, media_id INTEGER)"),
+    };
+    for (const auto &s : statements) {
+        if (!exec(db, s)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6};
     return list;
 }
 

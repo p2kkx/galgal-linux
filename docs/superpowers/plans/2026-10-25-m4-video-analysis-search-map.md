@@ -126,9 +126,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** Migration v6: `persons(id INTEGER PRIMARY KEY, name TEXT, thumbnail_face_id INTEGER, created_ms INTEGER NOT NULL, embedding BLOB, embedding_version TEXT)`, `faces(id INTEGER PRIMARY KEY, media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE, person_id INTEGER REFERENCES persons(id) ON DELETE SET NULL, x REAL, y REAL, w REAL, h REAL, confidence REAL, embedding BLOB, embedding_version TEXT)` (Koordinaten als Anteile 0…1), `analysis_state(media_id INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE, faces_ms INTEGER, classify_ms INTEGER, ocr_ms INTEGER, gps_ms INTEGER, mtime_ms INTEGER)`, `media_ocr(media_id INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE, text TEXT NOT NULL)`, `analysis_log(id INTEGER PRIMARY KEY, ts_ms INTEGER NOT NULL, message TEXT NOT NULL, media_id INTEGER)`, `ALTER TABLE online_folders` hat `ml_enabled` bereits. `FaceRepository`: `addFaces(mediaId, QList<FaceRecord>)`, `facesOf(mediaId)`, `persons()` (Name, Anzahl Bilder, Titelgesicht), `personsOf(mediaId)`, `mediaOfPerson(personId)`, `rename(personId, name)` → `RenameResult { Renamed, WouldMerge(otherId) }`, `merge(from, into)`, `removeOrphanPersons()`, `clearFacesOf(mediaId)`; `AnalysisLog::add(message, mediaId)`, `entries(limit)`, `prune(maxEntries = 5000)`.
 
-- [ ] **Step 1: Tests** – v5→v6 Migration; `facesCascadeWithMedia`; `renameToExistingNameAsksForMerge` (Groß/Klein egal, Name mit `;`/Emoji ok, leerer Name verboten); `mergeMovesAllFaces`; `orphanPersonsAreRemoved`; `personRepresentativeIsStable`; `logPrunes`; `analysisStateResetsWhenFileChanges` (neuer `mtime_ms` → Zustand ungültig).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Analysis: schema v6, faces/persons/log repositories`.
+- [x] **Step 1: Tests** – v5→v6 Migration; `facesCascadeWithMedia`; `renameToExistingNameAsksForMerge` (Groß/Klein egal, Name mit `;`/Emoji ok, leerer Name verboten); `mergeMovesAllFaces`; `orphanPersonsAreRemoved`; `personRepresentativeIsStable`; `logPrunes`; `analysisStateResetsWhenFileChanges` (neuer `mtime_ms` → Zustand ungültig).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Analysis: schema v6, faces/persons/log repositories`. (Abweichung: `personNamesOf(mediaId)` statt `personsOf`; zusätzlich `AnalysisState` in `src/core/AnalysisState.*` für die Schritt-Zustände.)
 
 ### Task 7: Schritt-Schnittstellen und echte Implementierungen
 
