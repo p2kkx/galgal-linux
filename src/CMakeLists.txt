@@ -32,6 +32,7 @@ add_library(galgalapp STATIC
     app/TagController.cpp
     app/EditorController.cpp
     app/FolderTreeModel.cpp
+    app/FolderListModel.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
@@ -58,6 +59,8 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/ZoomableImage.qml
     qml/TagChips.qml
     qml/TagsPage.qml
+    qml/FoldersPage.qml
+    qml/FolderTreePage.qml
     qml/EditorPage.qml
     qml/EditorCanvas.qml
     qml/CropOverlay.qml

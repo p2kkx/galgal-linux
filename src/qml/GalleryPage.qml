@@ -72,11 +72,11 @@ Kirigami.Page {
     // Shows the medium in the unfiltered gallery: clears filters, opens its section, scrolls to it and selects it.
     property double pendingShow: 0
     function showMedia(id: double): void {
-        const filtered = tag !== "" || folder !== "";
+        const wait = tag !== "" || folder !== "" || model.mediaCount === 0;
         pendingShow = id;
         tag = "";
         folder = "";
-        if (!filtered) {
+        if (!wait) {
             finishShow();
         } // otherwise the model reloads first and onReloaded continues
     }

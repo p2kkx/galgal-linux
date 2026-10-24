@@ -18,6 +18,7 @@ Kirigami.Page {
 
     signal closeRequested
     signal editRequested(double mediaId)
+    signal showInGalleryRequested(double mediaId)
 
     ViewerController {
         id: viewer
@@ -51,6 +52,13 @@ Kirigami.Page {
             shortcut: "Ctrl+R"
             enabled: !viewer.isVideo
             onTriggered: viewer.rotate(true)
+        },
+        Kirigami.Action {
+            text: i18n("Show in gallery")
+            icon.name: "go-jump"
+            shortcut: "Ctrl+G"
+            enabled: viewer.mediaId !== 0
+            onTriggered: page.showInGalleryRequested(viewer.mediaId)
         },
         Kirigami.Action {
             text: i18n("Edit")

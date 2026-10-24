@@ -6,6 +6,7 @@
 
 #include "Database.h"
 #include "FolderRepository.h"
+#include "FolderListModel.h"
 #include "FolderTreeModel.h"
 #include "LibraryScanner.h"
 #include "MediaRepository.h"
@@ -198,6 +199,22 @@ private Q_SLOTS:
         const ScanResult r = LibraryScanner().scanFolder(canonicalRoot + "/privat", options);
         QCOMPARE(r.added + r.updated + r.removed, 0);
         QVERIFY(MediaRepository().list(SortMode::Name, false).isEmpty());
+    }
+    void folderListModelExposesFolders()
+    {
+        const qint64 cover = add("/lib/b/2.jpg", 9);
+        add("/lib/b/1.jpg", 1);
+        add("/lib/a/3.jpg", 3);
+        FolderListModel m;
+        m.reload();
+        QCOMPARE(m.rowCount(), 2);
+        QCOMPARE(m.data(m.index(0), FolderListModel::NameRole).toString(), QString("a"));
+        QCOMPARE(m.data(m.index(1), FolderListModel::PathRole).toString(), QString("/lib/b"));
+        QCOMPARE(m.data(m.index(1), FolderListModel::CountRole).toInt(), 2);
+        QCOMPARE(m.data(m.index(1), FolderListModel::CoverRole).toLongLong(), cover);
+        m.setExcludedFolders({"/lib/a"});
+        QCOMPARE(m.rowCount(), 1);
+        QCOMPARE(m.data(m.index(0), FolderListModel::NameRole).toString(), QString("b"));
     }
     void cameraFolderGuess()
     {

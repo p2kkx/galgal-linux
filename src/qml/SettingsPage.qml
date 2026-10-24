@@ -52,6 +52,24 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: i18n("Folders")
+    }
+    FormCard.FormCard {
+        FormCard.FormButtonDelegate {
+            text: i18n("Camera folder")
+            description: Settings.cameraFolder !== "" ? Settings.cameraFolder : i18n("Not chosen")
+            icon.name: "camera-photo"
+            onClicked: cameraFolderDialog.open()
+        }
+        FormCard.FormTextDelegate {
+            text: i18n("Hidden folders")
+            description: Settings.excludedFolders.length > 0
+                ? i18np("%1 folder is hidden from the gallery. Change this in the folder tree.", "%1 folders are hidden from the gallery. Change this in the folder tree.", Settings.excludedFolders.length)
+                : i18n("Hide folders in the folder tree. Their favorites and tags are kept.")
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Tags")
     }
     FormCard.FormCard {
@@ -86,6 +104,15 @@ FormCard.FormCardPage {
                 Settings.logarithmicJumpMarks = checked;
                 Settings.save();
             }
+        }
+    }
+
+    FolderDialog {
+        id: cameraFolderDialog
+        title: i18n("Choose camera folder")
+        onAccepted: {
+            Settings.cameraFolder = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""));
+            Settings.save();
         }
     }
 

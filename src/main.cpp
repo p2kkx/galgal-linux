@@ -17,6 +17,7 @@
 #include "EditorController.h"
 #include "EditorImageProvider.h"
 #include "FolderRepository.h"
+#include "FolderListModel.h"
 #include "FolderTreeModel.h"
 #include "GalleryController.h"
 #include "GridRowsModel.h"
@@ -67,6 +68,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    qmlRegisterType<FolderListModel>("org.galgal.linux", 1, 0, "FolderListModel");
     qmlRegisterType<FolderTreeModel>("org.galgal.linux", 1, 0, "FolderTreeModel");
     qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
     qmlRegisterType<ViewerController>("org.galgal.linux", 1, 0, "ViewerController");

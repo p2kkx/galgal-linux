@@ -70,3 +70,9 @@ Meilenstein 1 fertig, Review-Befunde behoben (siehe unten). Plan für Meilenstei
 - Sichtprüfung per Screenshot (temporäres Startargument, nicht eingecheckt): Editor lädt, Vorschau, Leisten für Anpassen, Zuschneiden (Overlay mit Ecken, Drittel-Gitter) und Stift sichtbar korrekt. Layout-Fehler gefunden und behoben (Zuschneiden-Leiste war breiter als die Seite → jetzt `Flow`).
 - NICHT interaktiv geprüft (kein Eingabewerkzeug): Ziehen der Zuschneide-Ecken, Stift-Strich, Verpixeln-Ziehen mit Live-Vorschau, Schieberegler (eine Undo-Stufe je Ziehen, per Test `sliderDragCommitsOneUndoStep` abgedeckt), Speichern-Dialog, Verwerfen-Rückfrage, Strg+Z, Strg+E im Viewer.
 - Beim Ziehen im Verpixeln-Werkzeug wird pro Mausbewegung synchron neu gerendert; bei sehr großen Bildern evtl. ruckelig (Vorschau ist auf Fenstergröße begrenzt, aber der Zuschnitt wird je Aufruf aus dem Volllast-Bild kopiert).
+
+## Hinweise M2 Task 9/10 (Ordner)
+- Ausschluss blendet nur aus: `MediaFilter.excludedFolders` (Liste, Ordnerliste), Scanner betritt ausgeschlossene Ordner nicht und löscht ihre Zeilen nicht (Test `exclusionHidesButKeepsRows`, per Mutation geprüft). `FolderTreeModel` speichert nur oberste Pfade; Wiedereinschließen eines Unterordners unter ausgeschlossenem Elternordner schließt dessen Geschwister aus.
+- Kamera-Ordner: Setting `cameraFolder`; leer → `main.cpp` setzt nach jedem Index-Update den DCIM-/Camera-Ordner mit den meisten Medien.
+- Sichtprüfung per Screenshot (temporäres Startargument, nicht eingecheckt): Ordnerkacheln mit Cover, Ordnerbaum mit Häkchen/Zahlen. Dabei Fehler gefunden und behoben: Platzhalter wurde trotz Inhalt angezeigt (nicht-reaktiver `rowCount()`).
+- NICHT interaktiv geprüft: Häkchen im Baum klicken (Ausschließen/Einschließen, Teilzustand), Listenansicht-Umschalter, Klick auf Ordner → gefilterte Galerie + Chip, Kamera-Ordner-Seite, „In Galerie zeigen“ (Strg+G; Scrollen/Auswählen), Ordnerdialog in den Einstellungen.

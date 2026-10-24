@@ -35,10 +35,28 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("gallery", galleryPage)
             },
             Kirigami.Action {
+                text: i18n("Camera folder")
+                icon.name: "camera-photo"
+                checked: root.currentPage === "camera"
+                onTriggered: root.show("camera", Settings.cameraFolder !== "" ? cameraPage : cameraMissingPage)
+            },
+            Kirigami.Action {
                 text: i18n("Favorites")
                 icon.name: "bookmark-new"
                 checked: root.currentPage === "favorites"
                 onTriggered: root.show("favorites", favoritesPage)
+            },
+            Kirigami.Action {
+                text: i18n("Folders")
+                icon.name: "folder"
+                checked: root.currentPage === "folders"
+                onTriggered: root.show("folders", foldersPage)
+            },
+            Kirigami.Action {
+                text: i18n("Folder tree")
+                icon.name: "view-list-tree"
+                checked: root.currentPage === "foldertree"
+                onTriggered: root.show("foldertree", folderTreePage)
             },
             Kirigami.Action {
                 text: i18n("Tags")
@@ -105,6 +123,7 @@ Kirigami.ApplicationWindow {
         id: viewerPage
         ViewerPage {
             onEditRequested: mediaId => root.openEditor(mediaId)
+            onShowInGalleryRequested: mediaId => root.showInGallery(mediaId)
             onCloseRequested: {
                 if (root.visibility === Window.FullScreen) {
                     root.visibility = Window.AutomaticVisibility;
@@ -112,6 +131,54 @@ Kirigami.ApplicationWindow {
                 root.pageStack.pop();
             }
         }
+    }
+
+    Component {
+        id: cameraPage
+        GalleryPage {
+            folder: Settings.cameraFolder
+            onOpenMedia: (model, row) => root.openViewer(model, row)
+        }
+    }
+
+    Component {
+        id: cameraMissingPage
+        Kirigami.Page {
+            title: i18n("Camera folder")
+            Kirigami.PlaceholderMessage {
+                anchors.centerIn: parent
+                width: parent.width - Kirigami.Units.gridUnit * 4
+                text: i18n("No camera folder chosen")
+                explanation: i18n("galgal looks for a folder named DCIM or Camera. You can pick one in the settings.")
+                helpfulAction: Kirigami.Action {
+                    text: i18n("Open settings")
+                    icon.name: "configure"
+                    onTriggered: root.show("settings", settingsPage)
+                }
+            }
+        }
+    }
+
+    Component {
+        id: foldersPage
+        FoldersPage {
+            onFolderRequested: path => root.pageStack.push(galleryPage, {folder: path})
+        }
+    }
+
+    Component {
+        id: folderTreePage
+        FolderTreePage {
+            onFolderRequested: path => root.pageStack.push(galleryPage, {folder: path})
+        }
+    }
+
+    // Closes viewer and filters, shows the medium in the plain gallery.
+    function showInGallery(mediaId: double): void {
+        currentPage = "gallery";
+        pageStack.clear();
+        const page = pageStack.push(galleryPage);
+        page.showMedia(mediaId);
     }
 
     Component {

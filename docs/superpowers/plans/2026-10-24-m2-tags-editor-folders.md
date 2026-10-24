@@ -174,10 +174,10 @@ tests/                         tst_tags tst_xmptags tst_writequeue tst_editor ts
 
 **Interfaces – Consumes:** `FolderRepository`, `FolderTreeModel`, `MediaFilter`, `GalleryPage.showMedia`.
 
-- [ ] **Step 1:** `FoldersPage`: Kacheln oder Liste (Umschalter, gespeichert in `Settings.folderViewTiles`) mit Cover (`image://thumb/<coverMediaId>`), Name, Anzahl; Klick → `GalleryPage { folder: path }`. `FolderTreePage`: Baum mit Checkboxen (Teilzustand), Wurzeln = Bibliotheksordner, Zahl je Knoten. „Kamera-Ordner": `GalleryPage { folder: Settings.cameraFolder }` bzw. Platzhalter mit Link zu den Einstellungen.
-- [ ] **Step 2:** `ViewerPage`-Aktion „In Galerie zeigen": schließt den Viewer, wechselt zur ungefilterten Galerie und ruft `showMedia(id)`.
-- [ ] **Step 3:** Manuell prüfen (synthetische Bibliothek im isolierten XDG-Profil wie in `PROGRESS.md`): Ordnerliste, Baum, Ausschließen/Einschließen, Kamera-Ordner, „In Galerie zeigen", Ordnerfilter-Chip; Ergebnis und nicht prüfbare Interaktionen in `PROGRESS.md`.
-- [ ] **Step 4:** Commit `Folders: folders page, tree with exclusion, camera folder, show in gallery`.
+- [x] **Step 1:** `FoldersPage`: Kacheln oder Liste (Umschalter, gespeichert in `Settings.folderViewTiles`) mit Cover (`image://thumb/<coverMediaId>`), Name, Anzahl; Klick → `GalleryPage { folder: path }`. `FolderTreePage`: Baum mit Checkboxen (Teilzustand), Wurzeln = Bibliotheksordner, Zahl je Knoten. „Kamera-Ordner": `GalleryPage { folder: Settings.cameraFolder }` bzw. Platzhalter mit Link zu den Einstellungen.
+- [x] **Step 2:** `ViewerPage`-Aktion „In Galerie zeigen": schließt den Viewer, wechselt zur ungefilterten Galerie und ruft `showMedia(id)`.
+- [x] **Step 3:** Manuell prüfen (synthetische Bibliothek im isolierten XDG-Profil wie in `PROGRESS.md`): Ordnerliste, Baum, Ausschließen/Einschließen, Kamera-Ordner, „In Galerie zeigen", Ordnerfilter-Chip; Ergebnis und nicht prüfbare Interaktionen in `PROGRESS.md`.
+- [x] **Step 4:** Commit `Folders: folders page, tree with exclusion, camera folder, show in gallery`.
 
 ### Task 11: Abschluss Meilenstein 2
 
