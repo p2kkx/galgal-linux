@@ -1,0 +1,302 @@
+# German translation for galgal-linux.
+# This file is distributed under the same license as the galgal-linux package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: galgal-linux\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-24 18:57+0200\n"
+"PO-Revision-Date: 2026-10-24 19:00+0200\n"
+"Last-Translator: Alex <alex.lange@posteo.de>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.cpp:40 src/qml/Main.qml:9 src/qml/Main.qml:61
+msgid "galgal"
+msgstr "galgal"
+
+#: src/main.cpp:41
+msgid "Photo and video gallery"
+msgstr "Foto- und Videogalerie"
+
+#: src/app/ViewerController.cpp:115
+msgid "This file is write-protected and cannot be rotated."
+msgstr "Diese Datei ist schreibgeschützt und kann nicht gedreht werden."
+
+#: src/app/ViewerController.cpp:118
+msgid "This file type cannot be rotated losslessly (HEIC, AVIF, GIF and videos are not supported)."
+msgstr "Dieser Dateityp lässt sich nicht verlustfrei drehen (HEIC, AVIF, GIF und Videos werden nicht unterstützt)."
+
+#: src/app/ViewerController.cpp:121
+msgid "Rotating failed; the file was left unchanged."
+msgstr "Drehen fehlgeschlagen; die Datei blieb unverändert."
+
+#: src/app/ViewerController.cpp:193
+msgid "Date taken"
+msgstr "Aufnahmedatum"
+
+#: src/app/ViewerController.cpp:194
+msgid "Modified"
+msgstr "Geändert"
+
+#: src/app/ViewerController.cpp:196
+msgid "Resolution"
+msgstr "Auflösung"
+
+#: src/app/ViewerController.cpp:196
+msgid "%1 × %2 (%3 MP)"
+msgstr "%1 × %2 (%3 MP)"
+
+#: src/app/ViewerController.cpp:198
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/app/ViewerController.cpp:199
+msgid "Exposure"
+msgstr "Belichtung"
+
+#: src/app/ViewerController.cpp:200
+msgid "Aperture"
+msgstr "Blende"
+
+#: src/app/ViewerController.cpp:201
+msgid "ISO"
+msgstr "ISO"
+
+#: src/app/ViewerController.cpp:202
+msgid "Focal length"
+msgstr "Brennweite"
+
+#: src/core/Sections.cpp:29
+msgid "Today"
+msgstr "Heute"
+
+#: src/core/Sections.cpp:32
+msgid "Yesterday"
+msgstr "Gestern"
+
+#: src/qml/ViewerPage.qml:35 src/qml/GalleryPage.qml:42
+msgid "Favorite"
+msgstr "Favorit"
+
+#: src/qml/ViewerPage.qml:41
+msgid "Rotate left"
+msgstr "Nach links drehen"
+
+#: src/qml/ViewerPage.qml:48
+msgid "Rotate right"
+msgstr "Nach rechts drehen"
+
+#: src/qml/ViewerPage.qml:55 src/qml/GalleryPage.qml:51
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/qml/ViewerPage.qml:62
+msgid "Details"
+msgstr "Details"
+
+#: src/qml/ViewerPage.qml:70
+msgid "Fullscreen"
+msgstr "Vollbild"
+
+#: src/qml/ViewerPage.qml:129
+msgid "Playback is coming in a later version"
+msgstr "Wiedergabe folgt in einer späteren Version"
+
+#: src/qml/DetailsPanel.qml:23
+msgid "Location"
+msgstr "Speicherort"
+
+#: src/qml/DetailsPanel.qml:27
+msgid "Path"
+msgstr "Pfad"
+
+#: src/qml/DetailsPanel.qml:38
+msgid "Copy path"
+msgstr "Pfad kopieren"
+
+#: src/qml/DetailsPanel.qml:43
+msgid "Size"
+msgstr "Größe"
+
+#: src/qml/DetailsPanel.qml:49
+msgid "Photo details"
+msgstr "Foto-Details"
+
+#: src/qml/DetailsPanel.qml:64
+msgid "Show fewer"
+msgstr "Weniger anzeigen"
+
+#: src/qml/DetailsPanel.qml:64
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:38
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:32
+msgid "Gallery"
+msgstr "Galerie"
+
+#: src/qml/GalleryPage.qml:42
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+#: src/qml/GalleryPage.qml:58
+msgid "Sort"
+msgstr "Sortieren"
+
+#: src/qml/GalleryPage.qml:61
+msgid "Smart date"
+msgstr "Smart-Datum"
+
+#: src/qml/GalleryPage.qml:66
+msgid "Date taken (EXIF)"
+msgstr "Aufnahmedatum (EXIF)"
+
+#: src/qml/GalleryPage.qml:71
+msgid "File created"
+msgstr "Datei erstellt"
+
+#: src/qml/GalleryPage.qml:76
+msgid "File modified"
+msgstr "Datei geändert"
+
+#: src/qml/GalleryPage.qml:81
+msgid "Name"
+msgstr "Name"
+
+#: src/qml/GalleryPage.qml:87
+msgid "Rescan"
+msgstr "Neu einlesen"
+
+#: src/qml/GalleryPage.qml:133
+msgid "No favorites yet"
+msgstr "Noch keine Favoriten"
+
+#: src/qml/GalleryPage.qml:133
+msgid "No photos or videos found"
+msgstr "Keine Fotos oder Videos gefunden"
+
+#: src/qml/GalleryPage.qml:134
+msgid "Add library folders in the settings."
+msgstr "Füge in den Einstellungen Bibliotheksordner hinzu."
+
+#: src/qml/TrashPage.qml:10 src/qml/Main.qml:44
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: src/qml/TrashPage.qml:22 src/qml/TrashPage.qml:141
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/qml/TrashPage.qml:28 src/qml/TrashPage.qml:146
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+#: src/qml/TrashPage.qml:34
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: src/qml/TrashPage.qml:40
+msgid "Empty trash now"
+msgstr "Papierkorb jetzt leeren"
+
+#: src/qml/TrashPage.qml:53 src/qml/DeleteDialog.qml:12
+msgid "Delete permanently?"
+msgstr "Endgültig löschen?"
+
+#: src/qml/TrashPage.qml:54
+msgid "Delete %1 item permanently? This cannot be undone."
+msgid_plural "Delete %1 items permanently? This cannot be undone."
+msgstr[0] "%1 Element endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgstr[1] "%1 Elemente endgültig löschen? Das lässt sich nicht rückgängig machen."
+
+#: src/qml/TrashPage.qml:61
+msgid "Empty trash?"
+msgstr "Papierkorb leeren?"
+
+#: src/qml/TrashPage.qml:62
+msgid "All items that galgal moved to the trash will be deleted permanently. This cannot be undone."
+msgstr "Alle Elemente, die galgal in den Papierkorb verschoben hat, werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+
+#: src/qml/TrashPage.qml:150
+msgid "Close"
+msgstr "Schließen"
+
+#: src/qml/TrashPage.qml:158
+msgid "The trash is empty"
+msgstr "Der Papierkorb ist leer"
+
+#: src/qml/DeleteDialog.qml:12
+msgid "Move to trash?"
+msgstr "In den Papierkorb verschieben?"
+
+#: src/qml/DeleteDialog.qml:14
+msgid "The trash is not available for this file. Delete %1 item permanently? This cannot be undone."
+msgid_plural "The trash is not available for these files. Delete %1 items permanently? This cannot be undone."
+msgstr[0] "Für diese Datei ist kein Papierkorb verfügbar. %1 Element endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgstr[1] "Für diese Dateien ist kein Papierkorb verfügbar. %1 Elemente endgültig löschen? Das lässt sich nicht rückgängig machen."
+
+#: src/qml/DeleteDialog.qml:16
+msgid "Move %1 item to the trash?"
+msgid_plural "Move %1 items to the trash?"
+msgstr[0] "%1 Element in den Papierkorb verschieben?"
+msgstr[1] "%1 Elemente in den Papierkorb verschieben?"
+
+#: src/qml/Main.qml:50 src/qml/SettingsPage.qml:10
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/qml/Main.qml:64
+msgid "Nothing here yet"
+msgstr "Hier ist noch nichts"
+
+#: src/qml/SettingsPage.qml:13
+msgid "Library folders"
+msgstr "Bibliotheksordner"
+
+#: src/qml/SettingsPage.qml:28
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/qml/SettingsPage.qml:40
+msgid "Add folder…"
+msgstr "Ordner hinzufügen …"
+
+#: src/qml/SettingsPage.qml:45
+msgid "Hide hidden folders"
+msgstr "Versteckte Ordner ausblenden"
+
+#: src/qml/SettingsPage.qml:55
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: src/qml/SettingsPage.qml:59
+msgid "Theme"
+msgstr "Design"
+
+#: src/qml/SettingsPage.qml:60
+msgid "System"
+msgstr "System"
+
+#: src/qml/SettingsPage.qml:60
+msgid "Light"
+msgstr "Hell"
+
+#: src/qml/SettingsPage.qml:60
+msgid "Dark"
+msgstr "Dunkel"
+
+#: src/qml/SettingsPage.qml:68
+msgid "Logarithmic time-jump marks"
+msgstr "Logarithmische Sprungmarken"
+
+#: src/qml/SettingsPage.qml:79
+msgid "Add library folder"
+msgstr "Bibliotheksordner hinzufügen"

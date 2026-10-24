@@ -197,9 +197,9 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 
 ### Task 9: Abschluss Meilenstein 1
 
-- [ ] **Step 1:** `ctest --test-dir build --output-on-failure` → alle Tests grün; `cmake --build build` ohne Warnungen aus eigenem Code.
-- [ ] **Step 2:** Mit echter Bibliothek starten, Zeiten (Erst-Scan, Start mit Index) und offene Punkte in PROGRESS.md; deutsche Übersetzung ergänzen (`po/de`).
-- [ ] **Step 3:** Commit `M1 done: progress notes and German translation`. Danach Plan für Meilenstein 2 (Pakete 4–6: Tags/XMP, Editor, Ordner) schreiben.
+- [x] **Step 1:** `ctest --test-dir build --output-on-failure` → alle Tests grün; `cmake --build build` ohne Warnungen aus eigenem Code.
+- [x] **Step 2:** Mit echter Bibliothek starten, Zeiten (Erst-Scan, Start mit Index) und offene Punkte in PROGRESS.md; deutsche Übersetzung ergänzen (`po/de`).
+- [x] **Step 3:** Commit `M1 done: progress notes and German translation`. Danach Plan für Meilenstein 2 (Pakete 4–6: Tags/XMP, Editor, Ordner) schreiben.
 
 ---
 

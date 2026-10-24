@@ -13,6 +13,8 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 include(ECMQmlModule)
 include(ECMAddTests)
 include(FeatureSummary)
+include(KDEInstallDirs)
+include(KF6I18nMacros OPTIONAL)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,5 +34,7 @@ add_subdirectory(tests)
 install(FILES org.galgal.linux.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES org.galgal.linux.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES icons/sc-apps-org.galgal.linux.png DESTINATION ${KDE_INSTALL_DATADIR}/icons/hicolor/256x256/apps RENAME org.galgal.linux.png)
+
+ki18n_install(po)
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

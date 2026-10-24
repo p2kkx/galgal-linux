@@ -1,0 +1,313 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the galgal-linux package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: galgal-linux\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-24 18:57+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.cpp:40 src/qml/Main.qml:9 src/qml/Main.qml:61
+msgid "galgal"
+msgstr ""
+
+#: src/main.cpp:41
+msgid "Photo and video gallery"
+msgstr ""
+
+#: src/app/ViewerController.cpp:115
+msgid "This file is write-protected and cannot be rotated."
+msgstr ""
+
+#: src/app/ViewerController.cpp:118
+msgid ""
+"This file type cannot be rotated losslessly (HEIC, AVIF, GIF and videos are "
+"not supported)."
+msgstr ""
+
+#: src/app/ViewerController.cpp:121
+msgid "Rotating failed; the file was left unchanged."
+msgstr ""
+
+#: src/app/ViewerController.cpp:193
+msgid "Date taken"
+msgstr ""
+
+#: src/app/ViewerController.cpp:194
+msgid "Modified"
+msgstr ""
+
+#: src/app/ViewerController.cpp:196
+msgid "Resolution"
+msgstr ""
+
+#: src/app/ViewerController.cpp:196
+msgid "%1 × %2 (%3 MP)"
+msgstr ""
+
+#: src/app/ViewerController.cpp:198
+msgid "Camera"
+msgstr ""
+
+#: src/app/ViewerController.cpp:199
+msgid "Exposure"
+msgstr ""
+
+#: src/app/ViewerController.cpp:200
+msgid "Aperture"
+msgstr ""
+
+#: src/app/ViewerController.cpp:201
+msgid "ISO"
+msgstr ""
+
+#: src/app/ViewerController.cpp:202
+msgid "Focal length"
+msgstr ""
+
+#: src/core/Sections.cpp:29
+msgid "Today"
+msgstr ""
+
+#: src/core/Sections.cpp:32
+msgid "Yesterday"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:35 src/qml/GalleryPage.qml:42
+msgid "Favorite"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:41
+msgid "Rotate left"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:48
+msgid "Rotate right"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:55 src/qml/GalleryPage.qml:51
+msgid "Delete"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:62
+msgid "Details"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:70
+msgid "Fullscreen"
+msgstr ""
+
+#: src/qml/ViewerPage.qml:129
+msgid "Playback is coming in a later version"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:23
+msgid "Location"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:27
+msgid "Path"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:38
+msgid "Copy path"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:43
+msgid "Size"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:49
+msgid "Photo details"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:64
+msgid "Show fewer"
+msgstr ""
+
+#: src/qml/DetailsPanel.qml:64
+msgid "Show all"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:38
+msgid "Favorites"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:32
+msgid "Gallery"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:42
+msgid "Remove from favorites"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:58
+msgid "Sort"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:61
+msgid "Smart date"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:66
+msgid "Date taken (EXIF)"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:71
+msgid "File created"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:76
+msgid "File modified"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:81
+msgid "Name"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:87
+msgid "Rescan"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:133
+msgid "No favorites yet"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:133
+msgid "No photos or videos found"
+msgstr ""
+
+#: src/qml/GalleryPage.qml:134
+msgid "Add library folders in the settings."
+msgstr ""
+
+#: src/qml/TrashPage.qml:10 src/qml/Main.qml:44
+msgid "Trash"
+msgstr ""
+
+#: src/qml/TrashPage.qml:22 src/qml/TrashPage.qml:141
+msgid "Restore"
+msgstr ""
+
+#: src/qml/TrashPage.qml:28 src/qml/TrashPage.qml:146
+msgid "Delete permanently"
+msgstr ""
+
+#: src/qml/TrashPage.qml:34
+msgid "Select all"
+msgstr ""
+
+#: src/qml/TrashPage.qml:40
+msgid "Empty trash now"
+msgstr ""
+
+#: src/qml/TrashPage.qml:53 src/qml/DeleteDialog.qml:12
+msgid "Delete permanently?"
+msgstr ""
+
+#: src/qml/TrashPage.qml:54
+msgid "Delete %1 item permanently? This cannot be undone."
+msgid_plural "Delete %1 items permanently? This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/qml/TrashPage.qml:61
+msgid "Empty trash?"
+msgstr ""
+
+#: src/qml/TrashPage.qml:62
+msgid ""
+"All items that galgal moved to the trash will be deleted permanently. This "
+"cannot be undone."
+msgstr ""
+
+#: src/qml/TrashPage.qml:150
+msgid "Close"
+msgstr ""
+
+#: src/qml/TrashPage.qml:158
+msgid "The trash is empty"
+msgstr ""
+
+#: src/qml/DeleteDialog.qml:12
+msgid "Move to trash?"
+msgstr ""
+
+#: src/qml/DeleteDialog.qml:14
+msgid ""
+"The trash is not available for this file. Delete %1 item permanently? This "
+"cannot be undone."
+msgid_plural ""
+"The trash is not available for these files. Delete %1 items permanently? "
+"This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/qml/DeleteDialog.qml:16
+msgid "Move %1 item to the trash?"
+msgid_plural "Move %1 items to the trash?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/qml/Main.qml:50 src/qml/SettingsPage.qml:10
+msgid "Settings"
+msgstr ""
+
+#: src/qml/Main.qml:64
+msgid "Nothing here yet"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:13
+msgid "Library folders"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:28
+msgid "Remove"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:40
+msgid "Add folder…"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:45
+msgid "Hide hidden folders"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:55
+msgid "Appearance"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:59
+msgid "Theme"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:60
+msgid "System"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:60
+msgid "Light"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:60
+msgid "Dark"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:68
+msgid "Logarithmic time-jump marks"
+msgstr ""
+
+#: src/qml/SettingsPage.qml:79
+msgid "Add library folder"
+msgstr ""

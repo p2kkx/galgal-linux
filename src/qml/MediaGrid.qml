@@ -94,10 +94,6 @@ ListView {
                         font.bold: true
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    QQC2.Label {
-                        text: row.collapsed ? i18np("%1 item hidden", "%1 items hidden", 0) : ""
-                        visible: false
-                    }
                 }
                 TapHandler {
                     onTapped: list.gridModel.toggleSection(row.sectionIndex)

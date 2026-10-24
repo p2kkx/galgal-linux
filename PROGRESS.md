@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–8 erledigt, weiter mit Task 9.
+Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–9 erledigt (Meilenstein 1 fertig). Als Nächstes: Review durch frischen Reviewer-Agenten, Befunde beheben, dann Plan für Meilenstein 2 schreiben..
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -17,7 +17,7 @@ Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0
 
 ## Zeiten
 - Start mit vorhandenem Index (2500 synthetische JPEGs): Prozessstart → erstes Raster ≈ 0,64 s (Task 6, Ziel < 1 s).
-- Erst-Scan: folgt in Task 9.
+- Erst-Scan (2500 kleine synthetische JPEGs, frische DB): alle Zeilen nach ≈ 1,6 s (Task 9). Echte Bibliothek `~/Bilder` enthält nur 1 Datei, daher keine Messung dort.
 
 ## Hinweise Task 3
 - `scanFolder` scannt rekursiv (neue Unterordner werden so mit erfasst). `LibraryWatcher` ist noch nicht per Test abgedeckt, wird in Task 6 manuell geprüft.
@@ -42,3 +42,9 @@ Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0
 - Abweichungen siehe Hinweis im Plan vor Task 9 (Leeren nur eigene Einträge, Vorschau statt Viewer-Modus, Favoriten-Flag geht beim Wiederherstellen verloren).
 - Viewer: Löschen blendet das Bild sofort aus (nächstes Bild), doppeltes Löschen derselben Datei wird ignoriert.
 - Nicht interaktiv geprüft: Löschen/Wiederherstellen per UI, Bestätigungsdialoge (nur Trash-Seite leer gerendert).
+
+## Hinweise Task 9
+- Sauberer Voll-Build ohne Warnungen aus eigenem Code (nur das Qt-Paket-Rauschen `-Wmissing-include-dirs`), 11/11 Tests grün.
+- Deutsch: `po/galgal-linux.pot` und `po/de/galgal-linux.po` (70 Meldungen), installiert über `ki18n_install(po)`. Neue Strings später mit `xgettext` (Keywords `-kde -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 -ki18ncp:1c,2,3`) neu extrahieren.
+- WICHTIG beim Bauen: nie parallel mit allen Kernen kompilieren (Rechner hat 8 GB, die Session wurde zweimal wegen Speichermangel beendet). `cmake --build build -j2`, Voll-Rebuilds `-j1` im Hintergrund.
+- Offene Punkte für den Nutzer: interaktive Bedienung (Maus/Tastatur, Rahmenauswahl, Zoom im Viewer, Löschen/Wiederherstellen per UI) wurde mangels Eingabewerkzeug nicht getestet.
