@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0–9 erledigt (Meilenstein 1 fertig). Als Nächstes: Review durch frischen Reviewer-Agenten, Befunde beheben, dann Plan für Meilenstein 2 schreiben..
+Meilenstein 1 fertig, Review-Befunde behoben (siehe unten). Plan für Meilenstein 2 liegt vor: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md` – wartet auf Durchsicht durch den Nutzer, danach Task 0 beginnen.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
