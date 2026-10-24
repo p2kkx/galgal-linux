@@ -25,6 +25,7 @@ add_library(galgalcore STATIC
     core/CloudThumbnails.cpp
     core/NextcloudClientConfig.cpp
     core/CloudLinker.cpp
+    core/CloudOps.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
