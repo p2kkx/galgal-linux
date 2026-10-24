@@ -20,6 +20,7 @@ add_library(galgalcore STATIC
     core/NextcloudAccount.cpp
     core/CredentialStore.cpp
     core/LoginFlowV2.cpp
+    core/WebDavClient.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)

@@ -1,3 +1,4 @@
+#include <KLocalizedString>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -14,6 +15,8 @@ class tst_LoginFlow : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void initTestCase() { KLocalizedString::setApplicationDomain("galgal-linux"); }
+
     void loginSucceedsAfterBrowser()
     {
         FakeNextcloud nc;
