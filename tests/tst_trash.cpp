@@ -19,15 +19,16 @@ class tst_Trash : public QObject
     TrashService *service = nullptr;
     int counter = 0;
 
-    qint64 indexedFile(const QString &name)
+    qint64 indexedFile(const QString &name, const QString &dir = QString())
     {
-        QFile f(lib + "/" + name);
+        const QString d = dir.isEmpty() ? lib : dir;
+        QFile f(d + "/" + name);
         Q_ASSERT(f.open(QIODevice::WriteOnly));
         f.write("data");
         f.close();
         MediaRecord r;
         r.path = f.fileName();
-        r.folder = lib;
+        r.folder = d;
         r.name = name;
         r.size = 4;
         return MediaRepository().upsert(r);
@@ -111,6 +112,35 @@ private Q_SLOTS:
         service->reconcile();
         QVERIFY(rec2.wait(15000));
         QCOMPARE(trashRows(), 0);
+    }
+
+    void foreignEntryWithReusedNameSurvives()
+    {
+        const qint64 a = indexedFile("foo.jpg");
+        QSignalSpy done(service, &TrashService::finished);
+        service->trash({a});
+        QVERIFY(done.wait(15000));
+        const auto recA = service->records().first();
+        // the user restores it in a file manager; the entry disappears ...
+        QVERIFY(QFile::remove(TrashService::trashedFilePath(recA.trashUrl)));
+        QVERIFY(QFile::remove(work.filePath("xdg/Trash/info/foo.jpg.trashinfo")));
+        // ... and later trashes a different file of the same name there (not ours)
+        QDir().mkpath(lib + "/sub");
+        const qint64 b = indexedFile("foo.jpg", lib + "/sub");
+        service->trash({b});
+        QVERIFY(done.wait(15000));
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec(QStringLiteral("DELETE FROM trash_records WHERE original_path LIKE '%/sub/foo.jpg'")));
+        const QString foreign = work.filePath("xdg/Trash/files/foo.jpg");
+        QVERIFY(QFile::exists(foreign));
+
+        QSignalSpy rec(service, &TrashService::reconciled);
+        service->reconcile();
+        QVERIFY(rec.wait(15000));
+        QCOMPARE(trashRows(), 0); // our stale record is gone
+        service->emptyAll();
+        QTest::qWait(300);
+        QVERIFY(QFile::exists(foreign)); // the foreign file was not touched
     }
 
     void emptyAllOnlyTouchesOwnRecords()

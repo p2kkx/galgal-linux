@@ -25,6 +25,8 @@ class MediaRepository
 public:
     qint64 upsert(const MediaRecord &record);
     void removeByPaths(const QStringList &paths);
+    QStringList allFolders() const;
+    int removeFolderTree(const QString &folder); // rows in `folder` and below, returns how many
     QHash<QString, MediaRecord> byFolderPrefix(const QString &prefix) const;
     QList<MediaRecord> list(SortMode mode, bool favoritesOnly) const;
     std::optional<MediaRecord> get(qint64 id) const;

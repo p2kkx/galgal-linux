@@ -29,6 +29,7 @@ void GalleryController::configure(const ScanOptions &options)
 void GalleryController::rescan()
 {
     if (m_scanning) {
+        m_rescanQueued = true; // settings may have changed meanwhile; run again with the current options
         return;
     }
     m_scanning = true;
@@ -42,6 +43,10 @@ void GalleryController::rescan()
         Q_EMIT scanningChanged();
         if (r.added + r.updated + r.removed > 0) {
             Q_EMIT libraryChanged();
+        }
+        if (m_rescanQueued) {
+            m_rescanQueued = false;
+            rescan();
         }
     });
     watcher->setFuture(QtConcurrent::run([options] { return LibraryScanner().scan(options); }));

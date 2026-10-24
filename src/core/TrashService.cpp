@@ -10,6 +10,10 @@
 #include <QSet>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QSettings>
+#include <QUrl>
+#include <QFutureWatcher>
+#include <QtConcurrent>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -95,6 +99,31 @@ QString TrashService::trashedFilePath(const QString &trashUrl)
     return QFileInfo::exists(path) ? path : QString();
 }
 
+TrashService::Match TrashService::verify(const TrashRecord &r)
+{
+    const QString name = QUrl(r.trashUrl).path().mid(1);
+    if (!name.startsWith(QLatin1String("0-"))) {
+        return Match::Unknown; // other partitions' trash: cannot check, trust the name
+    }
+    const QString info = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash/info/")
+        + name.mid(2) + QStringLiteral(".trashinfo");
+    QFile f(info);
+    if (!f.open(QIODevice::ReadOnly)) {
+        return Match::No;
+    }
+    QString path;
+    QDateTime date;
+    for (const QByteArray &line : f.readAll().split('\n')) {
+        if (line.startsWith("Path=")) {
+            path = QUrl::fromPercentEncoding(line.mid(5).trimmed());
+        } else if (line.startsWith("DeletionDate=")) {
+            date = QDateTime::fromString(QString::fromUtf8(line.mid(13).trimmed()), Qt::ISODate);
+        }
+    }
+    const bool sameDate = date.isValid() && qAbs(date.toMSecsSinceEpoch() - r.trashedAtMs) < 120000;
+    return path == r.originalPath && sameDate ? Match::Yes : Match::No;
+}
+
 void TrashService::finish(const std::shared_ptr<Batch> &batch)
 {
     Q_EMIT recordsChanged();
@@ -122,7 +151,6 @@ void TrashService::trash(const QList<qint64> &mediaIds)
             --batch->pending;
             continue;
         }
-        cache.load(*rec); // make sure a thumbnail exists before the file leaves its folder
         auto target = std::make_shared<QUrl>();
         KIO::CopyJob *job = KIO::trash(QUrl::fromLocalFile(rec->path), KIO::HideProgressInfo);
         connect(job, &KIO::CopyJob::copyingDone, this, [target](KIO::Job *, const QUrl &, const QUrl &to, const QDateTime &, bool, bool) { *target = to; });
@@ -138,7 +166,9 @@ void TrashService::trash(const QList<qint64> &mediaIds)
                 if (q.exec()) {
                     const qint64 recordId = q.lastInsertId().toLongLong();
                     QDir().mkpath(m_thumbDir + QStringLiteral("/trash"));
-                    QFile::copy(cache.cachedPath(rec), thumbnailPath(recordId));
+                    if (QFile::exists(cache.cachedPath(rec))) { // only an existing thumbnail; never decode on the UI thread
+                        QFile::copy(cache.cachedPath(rec), thumbnailPath(recordId));
+                    }
                 }
                 MediaRepository().removeByPaths({rec.path});
                 ++batch->ok;
@@ -159,16 +189,31 @@ void TrashService::restore(const QList<qint64> &recordIds)
     batch->pending = recordIds.size() + 1;
     const auto done = [this, batch] {
         if (--batch->pending == 0) {
-            LibraryScanner scanner; // shortcut: scans in the UI thread, delta scans are cheap
-            for (const QString &folder : std::as_const(batch->foldersToScan)) {
-                scanner.scanFolder(folder, m_options);
-            }
-            finish(batch);
+            const QStringList folders(batch->foldersToScan.cbegin(), batch->foldersToScan.cend());
+            const ScanOptions options = m_options;
+            auto *watcher = new QFutureWatcher<void>(this);
+            connect(watcher, &QFutureWatcher<void>::finished, this, [this, batch, watcher] {
+                watcher->deleteLater();
+                finish(batch);
+            });
+            watcher->setFuture(QtConcurrent::run([folders, options] {
+                LibraryScanner scanner;
+                for (const QString &folder : folders) {
+                    scanner.scanFolder(folder, options);
+                }
+            }));
         }
     };
     for (const qint64 id : recordIds) {
         const auto rec = record(id);
         if (!rec) {
+            ++batch->failed;
+            --batch->pending;
+            continue;
+        }
+        if (verify(*rec) == Match::No) { // the entry is gone or now belongs to another file
+            removeRecord(rec->id);
+            QFile::remove(thumbnailPath(rec->id));
             ++batch->failed;
             --batch->pending;
             continue;
@@ -202,6 +247,13 @@ void TrashService::deletePermanently(const QList<qint64> &recordIds)
         const auto rec = record(id);
         if (!rec) {
             ++batch->failed;
+            --batch->pending;
+            continue;
+        }
+        if (verify(*rec) == Match::No) { // never delete an entry that is no longer ours
+            removeRecord(rec->id);
+            QFile::remove(thumbnailPath(rec->id));
+            ++batch->ok;
             --batch->pending;
             continue;
         }
@@ -258,7 +310,7 @@ void TrashService::reconcile()
     connect(job, &KJob::result, this, [this, names](KJob *j) {
         if (j->error() == 0) {
             for (const TrashRecord &r : records()) {
-                if (!names->contains(QUrl(r.trashUrl).path().mid(1))) {
+                if (!names->contains(QUrl(r.trashUrl).path().mid(1)) || verify(r) == Match::No) {
                     removeRecord(r.id);
                     QFile::remove(thumbnailPath(r.id));
                 }

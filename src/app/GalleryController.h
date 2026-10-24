@@ -43,4 +43,5 @@ private:
     LibraryWatcher m_watcher;
     TrashService m_trash;
     bool m_scanning = false;
+    bool m_rescanQueued = false;
 };

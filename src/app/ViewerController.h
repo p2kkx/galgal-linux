@@ -22,6 +22,7 @@ class ViewerController : public QObject
     Q_PROPERTY(bool isAnimated READ isAnimated NOTIFY currentChanged)
     Q_PROPERTY(bool favorite READ favorite NOTIFY currentChanged)
     Q_PROPERTY(int version READ version NOTIFY currentChanged)
+    Q_PROPERTY(qint64 stamp READ stamp NOTIFY currentChanged)
     Q_PROPERTY(bool hasNext READ hasNext NOTIFY currentChanged)
     Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY currentChanged)
     Q_PROPERTY(qint64 nextId READ nextId NOTIFY currentChanged)
@@ -43,6 +44,7 @@ public:
     bool isAnimated() const;
     bool favorite() const { return m_record && m_record->favorite; }
     int version() const { return m_record ? m_record->orientation : 1; }
+    qint64 stamp() const { return m_record ? m_record->mtimeMs : 0; }
     bool hasNext() const { return m_model && m_model->nextMediaRow(m_row, 1) >= 0; }
     bool hasPrevious() const { return m_model && m_model->nextMediaRow(m_row, -1) >= 0; }
     qint64 nextId() const { return m_model ? m_model->mediaIdAt(m_model->nextMediaRow(m_row, 1)) : 0; }

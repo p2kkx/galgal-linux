@@ -22,5 +22,5 @@ public:
     ScanResult scanFolder(const QString &folder, const ScanOptions &options);
 
 private:
-    ScanResult scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel);
+    ScanResult scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel, bool protectEmptyRoot);
 };

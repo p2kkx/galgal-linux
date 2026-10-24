@@ -7,6 +7,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QThread>
+#include <atomic>
 #include <functional>
 
 namespace {
@@ -56,6 +57,21 @@ const QList<Migration> &migrations()
     static const QList<Migration> list{migrateToV1};
     return list;
 }
+
+// Connection names must not be derived from QThread::currentThreadId(): glibc reuses ids of exited threads,
+// and Qt refuses a cached connection that belongs to another (dead) thread.
+struct ThreadConnections {
+    QStringList names;
+    int generation = -1;
+    QString current;
+    ~ThreadConnections()
+    {
+        for (const QString &n : std::as_const(names)) {
+            QSqlDatabase::removeDatabase(n);
+        }
+    }
+};
+std::atomic_int s_nameCounter{0};
 
 QMutex s_mutex;
 QString s_path;
@@ -130,10 +146,14 @@ QSqlDatabase Database::connection()
         path = s_path;
         generation = s_generation;
     }
-    const QString name = QStringLiteral("galgal-%1-%2").arg(generation).arg(reinterpret_cast<quintptr>(QThread::currentThreadId()));
-    if (QSqlDatabase::contains(name)) {
-        return QSqlDatabase::database(name);
+    thread_local ThreadConnections mine;
+    if (mine.generation == generation && QSqlDatabase::contains(mine.current)) {
+        return QSqlDatabase::database(mine.current);
     }
+    const QString name = QStringLiteral("galgal-%1").arg(++s_nameCounter);
+    mine.names.append(name);
+    mine.current = name;
+    mine.generation = generation;
     QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
     db.setDatabaseName(path);
     openConnection(db);

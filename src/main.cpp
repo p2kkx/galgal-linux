@@ -62,7 +62,8 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
     qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
     qmlRegisterType<ViewerController>("org.galgal.linux", 1, 0, "ViewerController");
-    GalleryController gallery;
+    auto *galleryPtr = new GalleryController(&app); // destroyed after the QML engine
+    GalleryController &gallery = *galleryPtr;
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "GalleryController", &gallery);
     const auto configureGallery = [&gallery] {
         ScanOptions options;

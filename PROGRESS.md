@@ -48,3 +48,20 @@ Meilenstein 1 (`docs/superpowers/plans/2026-10-24-m1-gallery-viewer.md`): Task 0
 - Deutsch: `po/galgal-linux.pot` und `po/de/galgal-linux.po` (70 Meldungen), installiert über `ki18n_install(po)`. Neue Strings später mit `xgettext` (Keywords `-kde -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 -ki18ncp:1c,2,3`) neu extrahieren.
 - WICHTIG beim Bauen: nie parallel mit allen Kernen kompilieren (Rechner hat 8 GB, die Session wurde zweimal wegen Speichermangel beendet). `cmake --build build -j2`, Voll-Rebuilds `-j1` im Hintergrund.
 - Offene Punkte für den Nutzer: interaktive Bedienung (Maus/Tastatur, Rahmenauswahl, Zoom im Viewer, Löschen/Wiederherstellen per UI) wurde mangels Eingabewerkzeug nicht getestet.
+
+## Review-Befunde M1 (frischer Reviewer, Opus) – behoben
+- Kritisch: DB-Verbindungen waren nach Thread-ID benannt; glibc recycelt IDs → leere Galerie/Thumbnails nach Pausen. Jetzt eindeutiger Name pro Thread, Aufräumen beim Thread-Ende (`tst_database::connectionSurvivesThreadIdReuse`).
+- Scanner hält keine lange Schreibtransaktion mehr während Metadaten gelesen werden (Favoriten/Drehen/Papierkorb wurden bis 5 s blockiert und scheiterten still).
+- Unlesbare Ordner und leere Wurzeln (nicht eingehängtes Laufwerk) löschen keine Index-Zeilen/Favoriten mehr; entfernte Wurzeln werden bereinigt (nur wenn alle konfigurierten Wurzeln erreichbar sind); `scanFolder` akzeptiert nur Ordner unterhalb einer Wurzel; Watcher ignoriert Pfade außerhalb/an gelöschten Wurzeln; `rescan()` während eines Scans wird vorgemerkt statt verworfen.
+- Papierkorb: Einträge werden vor Löschen/Wiederherstellen/Abgleich gegen die `.trashinfo` (Pfad + Löschzeit) geprüft, damit kio_trash-Namenswiederverwendung keine fremden Dateien trifft; kein Thumbnail-Decoding mehr im UI-Thread beim Löschen; Wiederherstellen scannt asynchron; Papierkorb-Thumbnails fallen auf die Datei zurück.
+- Veraltete Bilder durch wiederverwendete SQLite-IDs: Bild-URLs tragen mtime/Löschzeit.
+- Kleinere Punkte: Viewer-Löschsperre wird nach `trashFinished` zurückgesetzt; `GalleryController` gehört der QApplication (Shutdown-Reihenfolge).
+
+### Zurückgestellt (Minor, bewusst nicht behoben)
+- Drehen eines JPEG mit Orientierung nur in XMP startet bei EXIF 1 (Sprung um 180°).
+- Drehen schreibt JPEG in place; bei vollem Datenträger kann die Datei abgeschnitten werden (Backup/Platzprüfung wäre nötig).
+- Jeder KIO-Fehler außer „nicht vorhanden"/„abgebrochen" führt zur Rückfrage „Endgültig löschen?" (auch vorübergehende).
+- Zweite Rückfrage überschreibt die IDs eines noch offenen Dialogs.
+- Symlinks auf Dateien werden zusätzlich zum Ziel indexiert.
+- Papierkorb vorschau ignoriert XMP-Orientierung; `details()` blockiert den UI-Thread; Viewer-Vorladen nutzt abweichende URL; `MediaRangeModel::setFirst` ohne Zeilen-Signale.
+- Tests: `unreadableAndVanishingFiles` lässt keine Datei mitten im Scan verschwinden.

@@ -155,6 +155,67 @@ private Q_SLOTS:
         QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 4);
     }
 
+    void unreadableDirectoryKeepsItsRows()
+    {
+        const QString lib = freshLibrary();
+        QDir().mkpath(lib + "/sub");
+        QFile::copy(dataDir + "/pic.png", lib + "/sub/s.png");
+        LibraryScanner scanner;
+        QCOMPARE(scanner.scan({{lib}}).added, 4);
+        QVERIFY(QFile::setPermissions(lib + "/sub", QFileDevice::Permissions()));
+        const ScanResult r = scanner.scan({{lib}});
+        QFile::setPermissions(lib + "/sub", QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        QCOMPARE(r.removed, 0);
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 4);
+    }
+
+    void emptyRootLikeUnmountedKeepsRows()
+    {
+        const QString lib = freshLibrary();
+        LibraryScanner scanner;
+        scanner.scan({{lib}});
+        QVERIFY(QDir(lib).removeRecursively());
+        QVERIFY(QDir().mkpath(lib)); // mount point without its content
+        QCOMPARE(scanner.scan({{lib}}).removed, 0);
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 3);
+    }
+
+    void rowsOfRemovedRootsArePurged()
+    {
+        const QString lib = freshLibrary();
+        const QString other = work.filePath("otherroot");
+        QDir().mkpath(other);
+        QFile::copy(dataDir + "/pic.png", other + "/o.png");
+        const QString otherCanon = QFileInfo(other).canonicalFilePath();
+        LibraryScanner scanner;
+        QCOMPARE(scanner.scan({{lib, otherCanon}}).added, 4);
+        // a configured root that is currently missing keeps its rows
+        QVERIFY(QDir(otherCanon).removeRecursively());
+        scanner.scan({{lib, otherCanon}});
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 4);
+        // dropping it from the settings removes them
+        const ScanResult r = scanner.scan({{lib}});
+        QCOMPARE(r.removed, 1);
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 3);
+    }
+
+    void scanFolderOutsideRootsIsIgnored()
+    {
+        const QString lib = freshLibrary();
+        const QString outside = work.filePath("outside");
+        QDir().mkpath(outside);
+        QFile::copy(dataDir + "/pic.png", outside + "/x.png");
+        LibraryScanner scanner;
+        scanner.scan({{lib}});
+        QCOMPARE(scanner.scanFolder(outside, {{lib}}).added, 0);
+        QCOMPARE(scanner.scanFolder(work.path(), {{lib}}).added, 0); // parent of the root
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 3);
+        // a vanished root itself is not a reason to forget its files
+        QVERIFY(QDir(lib).removeRecursively());
+        QCOMPARE(scanner.scanFolder(lib, {{lib}}).removed, 0);
+        QCOMPARE(MediaRepository().list(SortMode::Name, false).size(), 3);
+    }
+
     void scanFolderIsDeltaForOneFolder()
     {
         const QString lib = freshLibrary();

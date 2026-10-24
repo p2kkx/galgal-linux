@@ -29,6 +29,7 @@ QHash<int, QByteArray> MediaGridModel::roles()
         {SectionCountRole, "sectionCount"},
         {NameRole, "name"},
         {OrientationRole, "orientation"},
+        {StampRole, "stamp"},
     };
 }
 
@@ -76,6 +77,8 @@ QVariant MediaGridModel::data(const QModelIndex &index, int role) const
         return r.name;
     case OrientationRole:
         return r.orientation;
+    case StampRole:
+        return r.mtimeMs;
     case SectionIndexRole: {
         int lo = 0, hi = m_sections.size() - 1;
         while (lo < hi) {

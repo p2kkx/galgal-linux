@@ -66,26 +66,49 @@ struct Walker {
     ScanResult result;
     QSet<QString> seen;
     QHash<QString, MediaRecord> known;
-    int pending = 0;
+    QStringList unreadableDirs;
+    int rootEntries = 0; // entries found directly in the folder being scanned
+    struct Pending {
+        MediaRecord record;
+        bool isNew;
+    };
+    QList<Pending> pending;
 
     bool cancelled() const { return cancel && cancel->load(); }
 
-    void commitIfFull()
+    // Writes in short transactions: metadata is read outside of them, so the SQLite write lock is
+    // never held while exiv2/ffprobe run and UI writes (favorites, rotation, trash) are not starved.
+    void flush()
     {
-        if (++pending >= kBatchSize) {
-            QSqlDatabase db = Database::connection();
-            db.commit();
-            db.transaction();
-            pending = 0;
+        if (pending.isEmpty()) {
+            return;
         }
+        QSqlDatabase db = Database::connection();
+        db.transaction();
+        for (const Pending &p : std::as_const(pending)) {
+            if (repo.upsert(p.record) == 0) {
+                ++result.failed;
+            } else {
+                ++(p.isNew ? result.added : result.updated);
+            }
+        }
+        db.commit();
+        pending.clear();
     }
 
-    void walk(const QString &dir)
+    void walk(const QString &dir, bool isRoot)
     {
         if (cancelled()) {
             return;
         }
+        if (!QFileInfo(dir).isReadable() || !QFileInfo(dir).isExecutable()) {
+            unreadableDirs.append(dir);
+            return;
+        }
         const QFileInfoList entries = QDir(dir).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+        if (isRoot) {
+            rootEntries = entries.size();
+        }
         for (const QFileInfo &fi : entries) {
             if (cancelled()) {
                 return;
@@ -106,7 +129,7 @@ struct Walker {
                     }
                 }
                 if (!excluded) {
-                    walk(path);
+                    walk(path, false);
                 }
                 continue;
             }
@@ -157,66 +180,119 @@ struct Walker {
         r.durationMs = meta.durationMs;
         r.lat = meta.lat;
         r.lon = meta.lon;
-        if (repo.upsert(r) == 0) {
-            ++result.failed;
-            return;
+        pending.append({r, !isKnown});
+        if (pending.size() >= kBatchSize) {
+            flush();
         }
-        ++(isKnown ? result.updated : result.added);
-        commitIfFull();
+    }
+
+    bool underUnreadable(const QString &path) const
+    {
+        for (const QString &d : unreadableDirs) {
+            if (isInside(path, d)) {
+                return true;
+            }
+        }
+        return false;
     }
 };
 
 }
 
-ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel)
+// protectEmptyRoot: a root folder that lists nothing at all (e.g. an unmounted drive's mount point) must not
+// make the whole library look deleted.
+ScanResult LibraryScanner::scanRoots(const QStringList &roots, const ScanOptions &options, std::atomic_bool *cancel, bool protectEmptyRoot)
 {
-    Walker w{options, cancel, {}, {}, {}, {}, 0};
-    QSqlDatabase db = Database::connection();
-    db.transaction();
+    Walker w{options, cancel, {}, {}, {}, {}, {}, 0, {}};
     for (const QString &root : roots) {
         w.known = w.repo.byFolderPrefix(root);
         w.seen.clear();
-        w.walk(root);
+        w.unreadableDirs.clear();
+        w.rootEntries = 0;
+        w.walk(root, true);
+        w.flush();
         if (w.cancelled()) {
             break;
         }
+        if (protectEmptyRoot && w.rootEntries == 0 && !w.known.isEmpty()) {
+            continue;
+        }
         QStringList gone;
         for (auto it = w.known.cbegin(); it != w.known.cend(); ++it) {
-            if (!w.seen.contains(it.key())) {
+            if (!w.seen.contains(it.key()) && !w.underUnreadable(it.key())) {
                 gone.append(it.key());
             }
         }
+        QSqlDatabase db = Database::connection();
+        db.transaction();
         w.repo.removeByPaths(gone);
+        db.commit();
         w.result.removed += gone.size();
     }
-    db.commit();
     return w.result;
 }
 
 ScanResult LibraryScanner::scan(const ScanOptions &options, std::atomic_bool *cancel)
 {
-    return scanRoots(normalizedRoots(options.roots), options, cancel);
+    const QStringList roots = normalizedRoots(options.roots);
+    ScanResult result = scanRoots(roots, options, cancel, true);
+    if (cancel && cancel->load()) {
+        return result;
+    }
+    // Rows of folders that are no longer library roots are purged, but only when every configured root is
+    // reachable: otherwise a missing drive could be mistaken for a removed root.
+    bool allReachable = !options.roots.isEmpty();
+    for (const QString &r : options.roots) {
+        allReachable = allReachable && QFileInfo(r).isDir() && QFileInfo(r).isReadable();
+    }
+    if (allReachable) {
+        MediaRepository repo;
+        QSqlDatabase db = Database::connection();
+        db.transaction();
+        for (const QString &folder : repo.allFolders()) {
+            bool inside = false;
+            for (const QString &root : roots) {
+                inside = inside || isInside(folder, root);
+            }
+            if (!inside) {
+                result.removed += repo.removeFolderTree(folder);
+            }
+        }
+        db.commit();
+    }
+    return result;
 }
 
 ScanResult LibraryScanner::scanFolder(const QString &folder, const ScanOptions &options)
 {
+    const QStringList roots = normalizedRoots(options.roots);
     const QString canonical = QFileInfo(folder).canonicalFilePath();
-    if (canonical.isEmpty()) {
-        // folder is gone: drop everything that was below it
-        const QStringList roots = normalizedRoots(options.roots);
-        ScanResult r;
-        MediaRepository repo;
-        QStringList gone;
+    const auto insideRoot = [&roots](const QString &p) {
         for (const QString &root : roots) {
-            if (isInside(QDir::cleanPath(folder), root)) {
-                for (const auto &rec : repo.byFolderPrefix(QDir::cleanPath(folder))) {
-                    gone.append(rec.path);
-                }
+            if (isInside(p, root)) {
+                return true;
             }
         }
-        repo.removeByPaths(gone);
-        r.removed = gone.size();
+        return false;
+    };
+    if (canonical.isEmpty()) {
+        // folder is gone: forget what was below it, unless it is a root itself (drive unplugged)
+        const QString clean = QDir::cleanPath(folder);
+        ScanResult r;
+        if (roots.contains(clean) || !insideRoot(clean)) {
+            return r;
+        }
+        MediaRepository repo;
+        r.removed = repo.removeFolderTree(clean);
         return r;
     }
-    return scanRoots({canonical}, options, nullptr);
+    if (!insideRoot(canonical)) {
+        return {};
+    }
+    for (const QString &ex : options.excludedFolders) {
+        if (isInside(canonical, QDir::cleanPath(ex))) {
+            return {};
+        }
+    }
+    return scanRoots({canonical}, options, nullptr, roots.contains(canonical));
 }

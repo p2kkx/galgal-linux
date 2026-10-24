@@ -14,7 +14,7 @@ class TrashModel : public QAbstractListModel
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
 
 public:
-    enum Roles { RecordIdRole = Qt::UserRole + 1, NameRole, MediaTypeRole, TrashedAtRole, SelectedRole };
+    enum Roles { RecordIdRole = Qt::UserRole + 1, NameRole, MediaTypeRole, TrashedAtRole, SelectedRole, StampRole };
 
     explicit TrashModel(QObject *parent = nullptr);
 

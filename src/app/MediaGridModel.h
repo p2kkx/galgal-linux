@@ -32,6 +32,7 @@ public:
         SectionCountRole,
         NameRole,
         OrientationRole,
+        StampRole,
     };
     Q_ENUM(Roles)
 

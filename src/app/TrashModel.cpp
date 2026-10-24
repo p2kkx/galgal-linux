@@ -14,7 +14,7 @@ int TrashModel::rowCount(const QModelIndex &parent) const
 
 QHash<int, QByteArray> TrashModel::roleNames() const
 {
-    return {{RecordIdRole, "recordId"}, {NameRole, "name"}, {MediaTypeRole, "mediaType"}, {TrashedAtRole, "trashedAt"}, {SelectedRole, "selected"}};
+    return {{RecordIdRole, "recordId"}, {NameRole, "name"}, {MediaTypeRole, "mediaType"}, {TrashedAtRole, "trashedAt"}, {SelectedRole, "selected"}, {StampRole, "stamp"}};
 }
 
 QVariant TrashModel::data(const QModelIndex &index, int role) const
@@ -34,6 +34,8 @@ QVariant TrashModel::data(const QModelIndex &index, int role) const
         return QLocale().toString(QDateTime::fromMSecsSinceEpoch(r.trashedAtMs), QStringLiteral("d. MMMM yyyy, HH:mm"));
     case SelectedRole:
         return m_selected.contains(r.id);
+    case StampRole:
+        return r.trashedAtMs;
     }
     return {};
 }

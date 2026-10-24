@@ -52,6 +52,9 @@ Q_SIGNALS:
 private:
     struct Batch;
     void finish(const std::shared_ptr<Batch> &batch);
+    // kio_trash reuses entry names, so a record only counts while the trash entry is still the file we trashed.
+    enum class Match { Yes, No, Unknown };
+    static Match verify(const TrashRecord &record);
 
     QString m_thumbDir;
     ScanOptions m_options;

@@ -101,7 +101,7 @@ Kirigami.Page {
                 anchors.fill: parent
                 animated: viewer.isAnimated
                 source: viewer.mediaId === 0 ? "" : viewer.isAnimated ? "file://" + viewer.path
-                        : (viewer.isVideo ? "image://thumb/" + viewer.mediaId : "image://viewer/" + viewer.mediaId + "?o=" + viewer.version)
+                        : (viewer.isVideo ? "image://thumb/" + viewer.mediaId : "image://viewer/" + viewer.mediaId + "?o=" + viewer.version + "&m=" + viewer.stamp)
                 onNavigate: step => step > 0 ? viewer.next() : viewer.previous()
             }
 

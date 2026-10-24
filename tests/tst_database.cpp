@@ -1,5 +1,7 @@
 #include <QTest>
 #include <QTemporaryDir>
+#include <atomic>
+#include <thread>
 
 #include "Database.h"
 #include "MediaRepository.h"
@@ -68,6 +70,19 @@ private Q_SLOTS:
         const auto all = repo.list(SortMode::Name, false);
         QCOMPARE(all[0].name, QString("b.jpg"));
         QCOMPARE(all[1].name, QString("C.jpg"));
+    }
+    void connectionSurvivesThreadIdReuse()
+    {
+        QVERIFY(Database::open(dir.filePath("g.db")));
+        MediaRepository repo;
+        const qint64 id = repo.upsert(rec("/x/a.jpg", 1));
+        std::atomic_int ok{0};
+        for (int i = 0; i < 30; ++i) {
+            // glibc hands the id of an exited thread to the next one
+            std::thread t([&] { ok += MediaRepository().get(id).has_value() ? 1 : 0; });
+            t.join();
+        }
+        QCOMPARE(ok.load(), 30);
     }
     void favoritesRemoveAndFolderPrefix()
     {

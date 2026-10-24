@@ -36,7 +36,17 @@ void LibraryWatcher::touched(const QString &path, bool)
     }
     const QFileInfo fi(path);
     // A changed file or folder means its parent folder (and below) must be re-scanned.
-    m_pending.insert(fi.isDir() ? path : fi.absolutePath());
+    const QString folder = fi.isDir() ? path : fi.absolutePath();
+    // never above or at a library root that vanished (unplugged drive): scanFolder would not accept it anyway
+    bool belowRoot = false;
+    for (const QString &root : std::as_const(m_options.roots)) {
+        const QString r = QDir::cleanPath(root);
+        belowRoot = belowRoot || QDir::cleanPath(folder) == r || QDir::cleanPath(folder).startsWith(r + QLatin1Char('/'));
+    }
+    if (!belowRoot) {
+        return;
+    }
+    m_pending.insert(folder);
     m_debounce.start();
 }
 

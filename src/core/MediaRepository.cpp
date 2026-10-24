@@ -174,3 +174,22 @@ void MediaRepository::updateOrientation(qint64 id, int orientation)
     q.addBindValue(id);
     q.exec();
 }
+
+QStringList MediaRepository::allFolders() const
+{
+    QStringList out;
+    QSqlQuery q(Database::connection());
+    q.exec(QStringLiteral("SELECT DISTINCT folder FROM media"));
+    while (q.next()) {
+        out.append(q.value(0).toString());
+    }
+    return out;
+}
+
+int MediaRepository::removeFolderTree(const QString &folder)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("DELETE FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/'"));
+    q.bindValue(QStringLiteral(":p"), folder);
+    return q.exec() ? q.numRowsAffected() : 0;
+}

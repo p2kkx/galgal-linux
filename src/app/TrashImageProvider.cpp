@@ -1,5 +1,6 @@
 #include "TrashImageProvider.h"
 
+#include <QFile>
 #include <QImageReader>
 #include <QQuickImageResponse>
 #include <QRunnable>
@@ -12,9 +13,10 @@ namespace {
 class Response : public QQuickImageResponse, public QRunnable
 {
 public:
-    Response(QString thumb, QString full)
+    Response(QString thumb, QString full, bool wantFull)
         : m_thumb(std::move(thumb))
         , m_full(std::move(full))
+        , m_wantFull(wantFull)
     {
         setAutoDelete(false);
     }
@@ -23,12 +25,13 @@ public:
 
     void run() override
     {
-        if (!m_full.isEmpty()) {
+        if (!m_full.isEmpty() && (m_wantFull || !QFile::exists(m_thumb))) {
             QImageReader reader(m_full);
             reader.setAutoTransform(true);
             const QSize size = reader.size();
-            if (size.isValid() && qMax(size.width(), size.height()) > 2000) {
-                reader.setScaledSize(size.scaled(2000, 2000, Qt::KeepAspectRatio));
+            const int limit = m_wantFull ? 2000 : 400;
+            if (size.isValid() && qMax(size.width(), size.height()) > limit) {
+                reader.setScaledSize(size.scaled(limit, limit, Qt::KeepAspectRatio));
             }
             m_image = reader.read();
         }
@@ -40,6 +43,7 @@ public:
 
 private:
     QString m_thumb, m_full;
+    bool m_wantFull;
     QImage m_image;
 };
 
@@ -56,13 +60,11 @@ QQuickImageResponse *TrashImageProvider::requestImageResponse(const QString &id,
     const qint64 recordId = id.section(QLatin1Char('?'), 0, 0).toLongLong();
     const bool full = id.contains(QLatin1String("full=1"));
     QString fullPath;
-    if (full) {
-        // looked up here (UI thread) because the database connection is per thread
-        if (const auto rec = m_service->record(recordId)) {
-            fullPath = TrashService::trashedFilePath(rec->trashUrl);
-        }
+    // looked up here (UI thread) because the database connection is per thread
+    if (const auto rec = m_service->record(recordId)) {
+        fullPath = TrashService::trashedFilePath(rec->trashUrl);
     }
-    auto *response = new Response(m_service->thumbnailPath(recordId), fullPath);
+    auto *response = new Response(m_service->thumbnailPath(recordId), fullPath, full);
     m_pool.start(response);
     return response;
 }

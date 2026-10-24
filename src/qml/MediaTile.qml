@@ -11,6 +11,7 @@ Item {
     required property bool favorite
     required property bool selected
     required property int orientation
+    required property var stamp
 
     signal clicked(int modifiers)
 
@@ -33,7 +34,7 @@ Item {
             id: thumb
             anchors.fill: parent
             anchors.margins: tile.selected ? parent.width * 0.06 : 0
-            source: "image://thumb/" + tile.mediaId + "?o=" + tile.orientation
+            source: "image://thumb/" + tile.mediaId + "?o=" + tile.orientation + "&m=" + tile.stamp
             asynchronous: true
             cache: false
             fillMode: Image.PreserveAspectCrop

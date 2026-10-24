@@ -80,6 +80,7 @@ Kirigami.Page {
             required property int recordId
             required property string name
             required property bool selected
+            required property var stamp
 
             width: grid.cellWidth
             height: grid.cellHeight
@@ -92,7 +93,7 @@ Kirigami.Page {
                 Image {
                     anchors.fill: parent
                     anchors.margins: cell.selected ? parent.width * 0.06 : 0
-                    source: "image://trash/" + cell.recordId
+                    source: "image://trash/" + cell.recordId + "?t=" + cell.stamp
                     asynchronous: true
                     cache: false
                     fillMode: Image.PreserveAspectCrop

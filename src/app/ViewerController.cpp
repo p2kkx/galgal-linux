@@ -35,6 +35,9 @@ void ViewerController::setGridModel(MediaGridModel *model)
 void ViewerController::setGallery(GalleryController *gallery)
 {
     m_gallery = gallery;
+    if (m_gallery) {
+        connect(m_gallery, &GalleryController::trashFinished, this, [this] { m_pendingTrash.clear(); });
+    }
     Q_EMIT galleryChanged();
 }
 
