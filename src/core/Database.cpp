@@ -105,9 +105,34 @@ bool migrateToV4(QSqlDatabase &db)
     return true;
 }
 
+// Albums (linked pictures, never copies). key: remote path for cloud pictures, "local:<device>:<name>|<size>" otherwise.
+bool migrateToV5(QSqlDatabase &db)
+{
+    const QStringList statements{
+        QStringLiteral("CREATE TABLE albums (id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, name TEXT NOT NULL,"
+                       "created_ms INTEGER NOT NULL, modified_ms INTEGER NOT NULL, etag TEXT, remote_file TEXT, deleted_ms INTEGER,"
+                       "dirty INTEGER NOT NULL DEFAULT 1)"),
+        QStringLiteral("CREATE TABLE album_items ("
+                       "album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE, key TEXT NOT NULL,"
+                       "media_id INTEGER REFERENCES media(id) ON DELETE SET NULL, rel_path TEXT, name TEXT NOT NULL, size INTEGER,"
+                       "taken_at TEXT, added_ms INTEGER NOT NULL, local_only_device TEXT, PRIMARY KEY(album_id, key))"),
+        QStringLiteral("CREATE INDEX idx_album_items_media ON album_items(media_id)"),
+        QStringLiteral("CREATE TABLE album_removed ("
+                       "album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE, key TEXT NOT NULL, removed_ms INTEGER NOT NULL,"
+                       "PRIMARY KEY(album_id, key))"),
+        QStringLiteral("CREATE TABLE app_state (key TEXT PRIMARY KEY, value TEXT)"),
+    };
+    for (const auto &s : statements) {
+        if (!exec(db, s)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5};
     return list;
 }
 

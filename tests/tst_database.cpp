@@ -37,10 +37,10 @@ class tst_Database : public QObject
     Q_OBJECT
     QTemporaryDir dir;
 private Q_SLOTS:
-    void freshDbIsVersion4()
+    void freshDbIsVersion5()
     {
         QVERIFY(Database::open(dir.filePath("a.db")));
-        QCOMPARE(Database::schemaVersion(), 4);
+        QCOMPARE(Database::schemaVersion(), 5);
     }
     void v1DbIsUpgradedAndKeepsData()
     {
@@ -51,7 +51,7 @@ private Q_SLOTS:
         const qint64 id = insertLegacy("/x/a.jpg", 7);
         QVERIFY(id > 0);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 4);
+        QCOMPARE(Database::schemaVersion(), 5);
         QVERIFY(repo.get(id).has_value());
         QCOMPARE(repo.get(id)->ctimeMs, 0); // forces one re-scan so existing XMP tags get imported
         QSqlQuery q(Database::connection());
@@ -65,7 +65,7 @@ private Q_SLOTS:
         MediaRepository repo;
         repo.upsert(rec("/x/a.jpg", 1));
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 4);
+        QCOMPARE(Database::schemaVersion(), 5);
         QCOMPARE(repo.list(SortMode::Smart, false).size(), 1);
     }
     void upsertSamePathUpdates()
@@ -109,7 +109,7 @@ private Q_SLOTS:
         const qint64 id = insertLegacy("/x/a.jpg");
         QVERIFY(id > 0);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 4);
+        QCOMPARE(Database::schemaVersion(), 5);
         const auto r = repo.get(id);
         QVERIFY(r.has_value());
         QCOMPARE(r->source, 0);
@@ -117,6 +117,19 @@ private Q_SLOTS:
         QCOMPARE(r->missingListings, 0);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT path, ml_enabled, last_listed_ms FROM online_folders"));
+    }
+    void v4DbGetsAlbumTables()
+    {
+        const QString p = dir.filePath("v4.db");
+        QVERIFY(Database::open(p, 4));
+        QCOMPARE(Database::schemaVersion(), 4);
+        QVERIFY(Database::open(p));
+        QCOMPARE(Database::schemaVersion(), 5);
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec("SELECT id, uuid, name, created_ms, modified_ms, etag, remote_file, deleted_ms, dirty FROM albums"));
+        QVERIFY(q.exec("SELECT album_id, key, media_id, rel_path, name, size, taken_at, added_ms, local_only_device FROM album_items"));
+        QVERIFY(q.exec("SELECT album_id, key, removed_ms FROM album_removed"));
+        QVERIFY(q.exec("SELECT key, value FROM app_state"));
     }
     void cloudColumnsRoundTripAndLocalUpsertKeepsThem()
     {
