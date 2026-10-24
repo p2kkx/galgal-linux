@@ -5,6 +5,10 @@ function(galgal_test name)
     ecm_add_test(${name}.cpp TEST_NAME ${name} LINK_LIBRARIES galgalcore Qt6::Test ${ARGN})
 endfunction()
 
+add_library(fakenextcloud STATIC FakeNextcloud.cpp)
+target_link_libraries(fakenextcloud PUBLIC Qt6::Core Qt6::Network)
+target_include_directories(fakenextcloud PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 galgal_test(tst_mediadates)
 galgal_test(tst_database)
 galgal_test(tst_tags)
@@ -32,3 +36,5 @@ galgal_test(tst_trashunavailable KF6::KIOCore)
 galgal_test(tst_xmptags PkgConfig::EXIV2)
 target_compile_options(tst_xmptags PRIVATE -fexceptions)
 target_compile_definitions(tst_xmptags PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+galgal_test(tst_credentials fakenextcloud)

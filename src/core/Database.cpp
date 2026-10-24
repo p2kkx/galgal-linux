@@ -85,9 +85,29 @@ bool migrateToV3(QSqlDatabase &db)
     return exec(db, QStringLiteral("ALTER TABLE write_queue ADD COLUMN generation INTEGER NOT NULL DEFAULT 0"));
 }
 
+// Cloud rows (Nextcloud): source 0 = local, 1 = only in the cloud, 2 = local and cloud
+bool migrateToV4(QSqlDatabase &db)
+{
+    const QStringList statements{
+        QStringLiteral("ALTER TABLE media ADD COLUMN source INTEGER NOT NULL DEFAULT 0"),
+        QStringLiteral("ALTER TABLE media ADD COLUMN remote_path TEXT"),
+        QStringLiteral("ALTER TABLE media ADD COLUMN remote_etag TEXT"),
+        QStringLiteral("ALTER TABLE media ADD COLUMN missing_listings INTEGER NOT NULL DEFAULT 0"),
+        QStringLiteral("CREATE INDEX idx_media_remote ON media(remote_path)"),
+        QStringLiteral("CREATE TABLE online_folders (path TEXT PRIMARY KEY, ml_enabled INTEGER NOT NULL DEFAULT 0,"
+                       "last_listed_ms INTEGER NOT NULL DEFAULT 0)"),
+    };
+    for (const auto &s : statements) {
+        if (!exec(db, s)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4};
     return list;
 }
 

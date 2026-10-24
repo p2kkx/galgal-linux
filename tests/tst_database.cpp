@@ -20,15 +20,27 @@ static MediaRecord rec(const QString &path, qint64 smart)
     return r;
 }
 
+// Row as an old schema version knows it (upsert would use columns that do not exist there yet)
+static qint64 insertLegacy(const QString &path, qint64 ctime = 0)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare("INSERT INTO media(path, folder, name, ctime_ms, smart_ms, mtime_ms, media_type) VALUES (?, ?, ?, ?, 1, 1, 0)");
+    q.addBindValue(path);
+    q.addBindValue(QFileInfo(path).path());
+    q.addBindValue(QFileInfo(path).fileName());
+    q.addBindValue(ctime);
+    return q.exec() ? q.lastInsertId().toLongLong() : 0;
+}
+
 class tst_Database : public QObject
 {
     Q_OBJECT
     QTemporaryDir dir;
 private Q_SLOTS:
-    void freshDbIsVersion3()
+    void freshDbIsVersion4()
     {
         QVERIFY(Database::open(dir.filePath("a.db")));
-        QCOMPARE(Database::schemaVersion(), 3);
+        QCOMPARE(Database::schemaVersion(), 4);
     }
     void v1DbIsUpgradedAndKeepsData()
     {
@@ -36,11 +48,10 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 1));
         QCOMPARE(Database::schemaVersion(), 1);
         MediaRepository repo;
-        MediaRecord r = rec("/x/a.jpg", 1);
-        r.ctimeMs = 7;
-        const qint64 id = repo.upsert(r);
+        const qint64 id = insertLegacy("/x/a.jpg", 7);
+        QVERIFY(id > 0);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 3);
+        QCOMPARE(Database::schemaVersion(), 4);
         QVERIFY(repo.get(id).has_value());
         QCOMPARE(repo.get(id)->ctimeMs, 0); // forces one re-scan so existing XMP tags get imported
         QSqlQuery q(Database::connection());
@@ -54,7 +65,7 @@ private Q_SLOTS:
         MediaRepository repo;
         repo.upsert(rec("/x/a.jpg", 1));
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 3);
+        QCOMPARE(Database::schemaVersion(), 4);
         QCOMPARE(repo.list(SortMode::Smart, false).size(), 1);
     }
     void upsertSamePathUpdates()
@@ -89,6 +100,46 @@ private Q_SLOTS:
         const auto all = repo.list(SortMode::Name, false);
         QCOMPARE(all[0].name, QString("b.jpg"));
         QCOMPARE(all[1].name, QString("C.jpg"));
+    }
+    void v3DbGetsCloudColumnsWithLocalDefaults()
+    {
+        const QString p = dir.filePath("v3.db");
+        QVERIFY(Database::open(p, 3));
+        MediaRepository repo;
+        const qint64 id = insertLegacy("/x/a.jpg");
+        QVERIFY(id > 0);
+        QVERIFY(Database::open(p));
+        QCOMPARE(Database::schemaVersion(), 4);
+        const auto r = repo.get(id);
+        QVERIFY(r.has_value());
+        QCOMPARE(r->source, 0);
+        QVERIFY(r->remotePath.isEmpty());
+        QCOMPARE(r->missingListings, 0);
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec("SELECT path, ml_enabled, last_listed_ms FROM online_folders"));
+    }
+    void cloudColumnsRoundTripAndLocalUpsertKeepsThem()
+    {
+        QVERIFY(Database::open(dir.filePath("c4.db")));
+        MediaRepository repo;
+        MediaRecord c = rec("nextcloud:/Fotos/a.jpg", 5);
+        c.source = 1;
+        c.remotePath = "/Fotos/a.jpg";
+        c.remoteEtag = "abc";
+        const qint64 id = repo.upsert(c);
+        QCOMPARE(repo.get(id)->source, 1);
+        QCOMPARE(repo.get(id)->remotePath, QString("/Fotos/a.jpg"));
+        QCOMPARE(repo.get(id)->remoteEtag, QString("abc"));
+        // a later scan-style upsert of the same path (source 0 in the record) must not reset the cloud bookkeeping
+        MediaRecord again = rec("nextcloud:/Fotos/a.jpg", 6);
+        repo.upsert(again);
+        QCOMPARE(repo.get(id)->source, 1);
+        QCOMPARE(repo.get(id)->remoteEtag, QString("abc"));
+        repo.updateCloud(id, 2, "/Fotos/b.jpg", "def", 1);
+        QCOMPARE(repo.get(id)->source, 2);
+        QCOMPARE(repo.get(id)->remotePath, QString("/Fotos/b.jpg"));
+        QCOMPARE(repo.get(id)->remoteEtag, QString("def"));
+        QCOMPARE(repo.get(id)->missingListings, 1);
     }
     void tagFilterManualAlwaysAutoByConfidence()
     {

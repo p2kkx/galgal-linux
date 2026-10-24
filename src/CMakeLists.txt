@@ -17,10 +17,12 @@ add_library(galgalcore STATIC
     core/ImageEditor.cpp
     core/EditSaver.cpp
     core/FolderRepository.cpp
+    core/NextcloudAccount.cpp
+    core/CredentialStore.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
-target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 KF6::CoreAddons KF6::I18n KF6::KIOCore)
+target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 Qt6::Network Qt6Keychain::Qt6Keychain KF6::CoreAddons KF6::I18n KF6::KIOCore)
 
 add_library(galgalapp STATIC
     app/MediaGridModel.cpp

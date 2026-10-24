@@ -10,7 +10,7 @@ namespace {
 
 const QString columns = QStringLiteral(
     "id, path, folder, name, size, mtime_ms, ctime_ms, birth_ms, exif_taken_ms, smart_ms, width, height, orientation,"
-    " media_type, duration_ms, favorite, latitude, longitude");
+    " media_type, duration_ms, favorite, latitude, longitude, source, remote_path, remote_etag, missing_listings");
 
 QVariant opt(const std::optional<qint64> &v)
 {
@@ -49,6 +49,10 @@ MediaRecord fromQuery(const QSqlQuery &q)
     if (!q.value(17).isNull()) {
         r.lon = q.value(17).toDouble();
     }
+    r.source = q.value(18).toInt();
+    r.remotePath = q.value(19).toString();
+    r.remoteEtag = q.value(20).toString();
+    r.missingListings = q.value(21).toInt();
     return r;
 }
 
@@ -76,8 +80,8 @@ qint64 MediaRepository::upsert(const MediaRecord &r)
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral(
         "INSERT INTO media (path, folder, name, size, mtime_ms, ctime_ms, birth_ms, exif_taken_ms, smart_ms, width, height,"
-        " orientation, media_type, duration_ms, favorite, latitude, longitude)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        " orientation, media_type, duration_ms, favorite, latitude, longitude, source, remote_path, remote_etag, missing_listings)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         " ON CONFLICT(path) DO UPDATE SET folder=excluded.folder, name=excluded.name, size=excluded.size,"
         " mtime_ms=excluded.mtime_ms, ctime_ms=excluded.ctime_ms, birth_ms=excluded.birth_ms,"
         " exif_taken_ms=excluded.exif_taken_ms, smart_ms=excluded.smart_ms, width=excluded.width,"
@@ -101,6 +105,10 @@ qint64 MediaRepository::upsert(const MediaRecord &r)
     q.addBindValue(r.favorite ? 1 : 0);
     q.addBindValue(opt(r.lat));
     q.addBindValue(opt(r.lon));
+    q.addBindValue(r.source);
+    q.addBindValue(r.remotePath.isEmpty() ? QVariant() : QVariant(r.remotePath));
+    q.addBindValue(r.remoteEtag.isEmpty() ? QVariant() : QVariant(r.remoteEtag));
+    q.addBindValue(r.missingListings);
     if (q.exec() && q.next()) {
         return q.value(0).toLongLong();
     }
@@ -201,6 +209,18 @@ void MediaRepository::setFavorite(qint64 id, bool favorite)
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral("UPDATE media SET favorite = ? WHERE id = ?"));
     q.addBindValue(favorite ? 1 : 0);
+    q.addBindValue(id);
+    q.exec();
+}
+
+void MediaRepository::updateCloud(qint64 id, int source, const QString &remotePath, const QString &remoteEtag, int missingListings)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE media SET source = ?, remote_path = ?, remote_etag = ?, missing_listings = ? WHERE id = ?"));
+    q.addBindValue(source);
+    q.addBindValue(remotePath.isEmpty() ? QVariant() : QVariant(remotePath));
+    q.addBindValue(remoteEtag.isEmpty() ? QVariant() : QVariant(remoteEtag));
+    q.addBindValue(missingListings);
     q.addBindValue(id);
     q.exec();
 }

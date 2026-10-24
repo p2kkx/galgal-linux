@@ -19,6 +19,9 @@ struct MediaRecord {
     qint64 durationMs = 0;
     bool favorite = false;
     std::optional<double> lat, lon;
+    int source = 0; // 0 local, 1 only in the cloud, 2 local and cloud
+    QString remotePath, remoteEtag;
+    int missingListings = 0;
 };
 
 // Changes whenever the file content may have changed, even if the modification time was restored (editor "replace").
@@ -50,4 +53,6 @@ public:
     std::optional<MediaRecord> get(qint64 id) const;
     void setFavorite(qint64 id, bool favorite);
     void updateOrientation(qint64 id, int orientation);
+    // Cloud bookkeeping is only changed here, never by upsert (a local scan must not reset it).
+    void updateCloud(qint64 id, int source, const QString &remotePath, const QString &remoteEtag, int missingListings);
 };
