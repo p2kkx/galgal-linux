@@ -190,9 +190,9 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Produces:** `class AlbumUploader { AlbumUploader(WebDavClient&, AlbumRepository&, MediaRepository&, const QString &uploadsDir); static bool isLocalOnly(const MediaRecord&); /* source==0 */ struct Result { int uploaded=0, linkedLocalOnly=0, failed=0; }; Result add(qint64 albumId, const QList<qint64> &mediaIds, Decision decision); /* enum class Decision { Upload, LocalOnly } */ };` Upload nach `galgal-uploads/<Album>/<Dateiname>` (Kollision → `name (2).jpg`, gleicher Inhalt/Größe+Name → wiederverwenden), `X-OC-MTime` = Datei-mtime, danach wird die lokale Zeile `source=2` mit `remote_path` und der Albumeintrag bekommt `path`; `LocalOnly` → Eintrag mit `localOnlyDevice` (kein lokaler Pfad in der Datei); offline → Upload scheitert → Eintrag wird **nicht** stillschweigend `localOnly`, sondern `failed` gemeldet (UI fragt erneut).
 
-- [ ] **Step 1: Tests** – `uploadCreatesFileWithMtimeAndLinksRow`; `localOnlyEntryHasDeviceAndNoPath`; `collisionGetsSuffix`; `offlineUploadFailsAndAddsNothing`; `cloudMediaIsAddedWithoutUpload`; `serializedFileContainsNoLocalPath` (JSON der Datei enthält weder den lokalen Pfad noch `/home`).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Albums: upload or keep local-only entries`.
+- [x] **Step 1: Tests** – `uploadCreatesFileWithMtimeAndLinksRow`; `localOnlyEntryHasDeviceAndNoPath`; `collisionGetsSuffix`; `offlineUploadFailsAndAddsNothing`; `cloudMediaIsAddedWithoutUpload`; `serializedFileContainsNoLocalPath` (JSON der Datei enthält weder den lokalen Pfad noch `/home`).
+- [x] **Step 2–4:** (Zusatz: gleiche Datei (Name + Größe) im Upload-Ordner wird wiederverwendet statt neu hochgeladen; Upload liest die Datei komplett in den Speicher – für sehr große Videos später streamen) FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Albums: upload or keep local-only entries`.
 
 ### Task 13: Album-Oberfläche
 
