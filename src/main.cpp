@@ -23,6 +23,7 @@
 #include "AlbumModel.h"
 #include "AnalysisController.h"
 #include "LogModel.h"
+#include "MapController.h"
 #include "SearchController.h"
 #include "PersonsModel.h"
 #include "Database.h"
@@ -185,6 +186,10 @@ int main(int argc, char *argv[])
     search->setMinConfidence(Settings::tagMinConfidence());
     QObject::connect(&gallery, &GalleryController::libraryChanged, search, &SearchController::sync);
     QTimer::singleShot(1500, search, &SearchController::sync);
+
+    auto *map = new MapController(&app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "MapController", map);
+    QObject::connect(map, &MapController::locationChanged, &gallery, &GalleryController::notifyChanged);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

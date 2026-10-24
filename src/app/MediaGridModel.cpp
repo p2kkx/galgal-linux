@@ -219,6 +219,22 @@ void MediaGridModel::setSearch(const QString &text, bool name, bool tags, bool p
     reload();
 }
 
+void MediaGridModel::setBounds(double south, double west, double north, double east)
+{
+    m_filter.bounds = GeoBounds{south, west, north, east};
+    Q_EMIT filterChanged();
+    reload();
+}
+
+void MediaGridModel::clearBounds()
+{
+    if (m_filter.bounds) {
+        m_filter.bounds.reset();
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
 void MediaGridModel::clearSearch()
 {
     if (m_filter.fts || m_filter.smartFrom || m_filter.smartTo) {

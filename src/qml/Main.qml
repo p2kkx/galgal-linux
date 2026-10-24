@@ -59,6 +59,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("albums", albumsPage)
             },
             Kirigami.Action {
+                text: i18n("Map")
+                icon.name: "map-globe"
+                checked: root.currentPage === "map"
+                onTriggered: root.show("map", mapPage)
+            },
+            Kirigami.Action {
                 text: i18n("Search")
                 icon.name: "edit-find"
                 checked: root.currentPage === "search"
@@ -126,6 +132,13 @@ Kirigami.ApplicationWindow {
 
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
+    Component {
+        id: mapPage
+        MapPage {
+            onAreaRequested: (south, west, north, east) => root.pageStack.push(galleryPage, {bounds: {south: south, west: west, north: north, east: east}})
+        }
     }
 
     Component {

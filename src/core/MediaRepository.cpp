@@ -56,6 +56,17 @@ MediaRecord fromQuery(const QSqlQuery &q)
     return r;
 }
 
+QString boundsClause(const GeoBounds &b, QVariantMap *binds)
+{
+    binds->insert(QStringLiteral(":south"), b.south);
+    binds->insert(QStringLiteral(":north"), b.north);
+    binds->insert(QStringLiteral(":west"), b.west);
+    binds->insert(QStringLiteral(":east"), b.east);
+    const QString lon = b.west <= b.east ? QStringLiteral("(media.longitude >= :west AND media.longitude <= :east)")
+                                         : QStringLiteral("(media.longitude >= :west OR media.longitude <= :east)");
+    return QStringLiteral("(media.latitude IS NOT NULL AND media.longitude IS NOT NULL AND media.latitude >= :south AND media.latitude <= :north AND %1)").arg(lon);
+}
+
 QString orderBy(SortMode mode)
 {
     switch (mode) {
@@ -182,6 +193,9 @@ QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *bin
         where << QStringLiteral("media.smart_ms <= :smartTo");
         binds->insert(QStringLiteral(":smartTo"), *filter.smartTo);
     }
+    if (filter.bounds) {
+        where << boundsClause(*filter.bounds, binds);
+    }
     if (filter.personId > 0) {
         where << QStringLiteral("media.id IN (SELECT media_id FROM faces WHERE person_id = :person)");
         binds->insert(QStringLiteral(":person"), filter.personId);
@@ -289,4 +303,22 @@ void MediaRepository::updateGps(qint64 id, std::optional<double> lat, std::optio
     q.bindValue(QStringLiteral(":lon"), lat && lon ? QVariant(*lon) : QVariant());
     q.bindValue(QStringLiteral(":id"), id);
     q.exec();
+}
+
+QList<MediaRepository::GeoRow> MediaRepository::geoRows(const std::optional<GeoBounds> &bounds) const
+{
+    QVariantMap binds;
+    const QString where = bounds ? boundsClause(*bounds, &binds) : QStringLiteral("(media.latitude IS NOT NULL AND media.longitude IS NOT NULL)");
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("SELECT id, latitude, longitude, smart_ms FROM media media WHERE %1").arg(where));
+    for (auto it = binds.cbegin(); it != binds.cend(); ++it) {
+        q.bindValue(it.key(), it.value());
+    }
+    QList<GeoRow> out;
+    if (q.exec()) {
+        while (q.next()) {
+            out.append({q.value(0).toLongLong(), q.value(3).toLongLong(), q.value(1).toDouble(), q.value(2).toDouble()});
+        }
+    }
+    return out;
 }

@@ -69,6 +69,9 @@ public:
     // Restricts the grid to the full text search result (see SearchIndex); dates are "yyyy-MM-dd" or empty.
     Q_INVOKABLE void setSearch(const QString &text, bool name, bool tags, bool people, bool ocr, const QString &from, const QString &to);
     Q_INVOKABLE void clearSearch();
+    // Only pictures with a position inside the box (west > east crosses the antimeridian).
+    Q_INVOKABLE void setBounds(double south, double west, double north, double east);
+    Q_INVOKABLE void clearBounds();
     void setAlbumId(qint64 id);
     QString folder() const { return m_filter.folder; }
     void setFolder(const QString &folder);

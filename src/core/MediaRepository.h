@@ -30,6 +30,10 @@ inline qint64 mediaStamp(const MediaRecord &r)
     return r.mtimeMs * 31 + r.size;
 }
 
+struct GeoBounds {
+    double south = -90, west = -180, north = 90, east = 180; // west > east: the box crosses the antimeridian
+};
+
 struct MediaFilter {
     bool favoritesOnly = false;
     QString tag;               // manual, or automatic with confidence >= minConfidence
@@ -39,6 +43,7 @@ struct MediaFilter {
     std::optional<MediaType> type; // photos or videos only
     std::optional<QString> fts; // FTS5 MATCH expression of SearchIndex; set but empty = nothing matches
     std::optional<qint64> smartFrom, smartTo; // smart_ms range, both inclusive
+    std::optional<GeoBounds> bounds; // only pictures with a position inside
     qint64 personId = 0; // pictures with a face of this person
     qint64 albumId = 0; // members of this album that are available on this device
 };
@@ -58,6 +63,12 @@ public:
     std::optional<MediaRecord> get(qint64 id) const;
     void setFavorite(qint64 id, bool favorite);
     void updateOrientation(qint64 id, int orientation);
+    struct GeoRow {
+        qint64 id = 0, smartMs = 0;
+        double lat = 0, lon = 0;
+    };
+    // Positions only (light query for the map); `bounds` none = everywhere.
+    QList<GeoRow> geoRows(const std::optional<GeoBounds> &bounds) const;
     void updateGps(qint64 id, std::optional<double> lat, std::optional<double> lon); // none clears the position
     // Cloud bookkeeping is only changed here, never by upsert (a local scan must not reset it).
     void updateCloud(qint64 id, int source, const QString &remotePath, const QString &remoteEtag, int missingListings);

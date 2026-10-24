@@ -26,6 +26,9 @@
     <entry name="collectionsFolder" type="String"><default>galgal-collections</default></entry>
     <entry name="uploadsFolder" type="String"><default>galgal-uploads</default></entry>
     <entry name="writeTagsToFiles" type="Bool"><default>true</default></entry>
+    <entry name="mapLat" type="Double"><default>30</default></entry>
+    <entry name="mapLon" type="Double"><default>10</default></entry>
+    <entry name="mapZoom" type="Double"><default>2.5</default></entry>
     <entry name="mlFaces" type="Bool"><default>true</default></entry>
     <entry name="mlTags" type="Bool"><default>true</default></entry>
     <entry name="mlOcr" type="Bool"><default>false</default></entry>

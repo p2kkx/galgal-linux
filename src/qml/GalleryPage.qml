@@ -15,6 +15,7 @@ Kirigami.Page {
     property double albumId: 0
     property double personId: 0
     property bool searchMode: false
+    property var bounds: null // {south, west, north, east}: only pictures inside (from the map)
     property string personName: ""
     property int mediaType: -1
     property string albumName: ""
@@ -22,7 +23,7 @@ Kirigami.Page {
     // Flat grid row of the clicked medium; the main window opens the viewer.
     signal openMedia(var gridModel, int gridRow)
 
-    title: searchMode ? i18n("Search") : mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : personId > 0 ? personName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    title: bounds ? i18n("Map selection") : searchMode ? i18n("Search") : mediaType === 1 ? i18n("Videos") : albumId > 0 ? albumName : personId > 0 ? personName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
     padding: 0
 
     MediaGridModel {
@@ -49,7 +50,7 @@ Kirigami.Page {
         interval: 250
         onTriggered: page.runSearch()
     }
-    Component.onCompleted: if (page.searchMode) { SearchController.sync(); page.runSearch(); }
+    Component.onCompleted: if (page.bounds) { model.setBounds(page.bounds.south, page.bounds.west, page.bounds.north, page.bounds.east); } else if (page.searchMode) { SearchController.sync(); page.runSearch(); }
     Connections {
         target: SearchController
         function onIndexed() { page.runSearch(); }
@@ -224,6 +225,12 @@ Kirigami.Page {
             icon.name: "list-remove"
             visible: page.albumId > 0 && model.selectedCount > 0
             onTriggered: { AlbumController.removeFromAlbum(page.albumId, model.selectedIds()); model.clearSelection(); model.reload(); }
+        },
+        Kirigami.Action {
+            text: i18n("Set location…")
+            icon.name: "mark-location"
+            visible: model.selectedCount > 0
+            onTriggered: { locationField.text = ""; locationDialog.open(); locationField.forceActiveFocus(); }
         },
         Kirigami.Action {
             text: i18n("Tags…")
@@ -420,5 +427,40 @@ Kirigami.Page {
         anchors.centerIn: parent
         running: GalleryController.scanning && model.mediaCount === 0
         visible: running
+    }
+
+    function parseLocation(text: string): var {
+        const m = text.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+        if (!m) {
+            return null;
+        }
+        const lat = parseFloat(m[1].replace(",", ".")), lon = parseFloat(m[2].replace(",", "."));
+        return (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) ? {lat: lat, lon: lon} : null;
+    }
+    Kirigami.PromptDialog {
+        id: locationDialog
+        title: i18n("Set location")
+        subtitle: i18n("Enter latitude and longitude in decimal degrees, for example 48.7758, 9.1829. The position is also written into the image files.")
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        onAccepted: {
+            const pos = page.parseLocation(locationField.text);
+            if (pos) {
+                MapController.setLocation(model.selectedIds(), pos.lat, pos.lon);
+                model.clearSelection();
+            } else {
+                applicationWindow().showPassiveNotification(i18n("That is not a valid position."));
+            }
+        }
+        QQC2.TextField {
+            id: locationField
+            placeholderText: i18n("48.7758, 9.1829")
+            onAccepted: locationDialog.accept()
+        }
+    }
+    Connections {
+        target: MapController
+        function onLocationWritten(written, databaseOnly, failed) {
+            applicationWindow().showPassiveNotification(i18n("Location saved: %1 files written, %2 only in the database, %3 failed", written, databaseOnly, failed));
+        }
     }
 }
