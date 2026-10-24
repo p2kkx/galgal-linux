@@ -57,7 +57,7 @@ Dafür werden **alle drei galgals** (Handy, TV, Linux) auf ein gemeinsames Forma
 
 ML-Embeddings vom PC sind **nicht** kompatibel mit denen vom Handy (FaceNet-TFLite) – unkritisch, da
 Gesichtsdaten nicht geräteübergreifend geteilt werden (Nicht-Ziel). Personen-*Namen* können über die
-Tags (Abschnitt 4.1) trotzdem wandern – siehe Abschnitt 10 (offen, Nutzer entscheidet).
+Bild wandern (Nutzerentscheidung, Abschnitt 4.1a).
 
 ## 4. Gemeinsames Format für alle drei galgals (Nutzerentscheidung)
 
@@ -92,6 +92,30 @@ Tags (Abschnitt 4.1) trotzdem wandern – siehe Abschnitt 10 (offen, Nutzer ents
   in eine persistente Schreibwarteschlange (DB-Tabelle, Hintergrund, Wiederholung bei Fehlern,
   Fortschritt in der Statusleiste) – die DB ist sofort aktuell, die Dateien folgen.
 - Andere XMP-Inhalte der Datei bleiben unangetastet (exiv2 merged, kein Komplett-Ersetzen des Pakets).
+
+### 4.1a Personennamen im Bild (Nutzerentscheidung)
+
+- Benannte Gesichter werden als **MWG-Regionen** geschrieben (`mwg-rs:Regions`, `Type=Face`,
+  `Name`, `Area` normiert x/y/w/h mit Mittelpunkt-Koordinaten laut MWG) – Standard, den digiKam,
+  Lightroom und Nextcloud Memories lesen. `galgal:Faces` bleibt zusätzlich (Konfidenz, App-Version).
+- Namen sind Nutzereingaben → wie manuelle Tags **sofort** (über die Schreibwarteschlange) in alle Bilder
+  des Clusters geschrieben (meine Wahl). Unbenannte Gesichter werden nicht geschrieben.
+- **Lesen:** beim Indexieren werden MWG-Regionen mit Namen übernommen. Erkennt das Gerät selbst ein Gesicht,
+  das die Region überlappt (IoU ≥ 0,5), bekommt sein Cluster den Namen, sofern er noch keinen hat; bei
+  abweichendem Namen gewinnt der lokale, Konflikt kommt ins Protokoll. Ohne eigene Erkennung erscheint
+  der Name trotzdem in Details und Suche.
+- Umbenennen einer Person = alle betroffenen Dateien neu schreiben (Warteschlange).
+
+### 4.1b Handy-Original und Backup-Kopie (Nutzerentscheidung: Variante A)
+
+Ein Handyfoto existiert als Original auf dem Handy und als Backup-Kopie in Nextcloud (verknüpfte Zeile).
+- Das Handy liest bei verknüpften Zeilen auch das XMP der **Cloud-Kopie** (Range-Request auf den Header,
+  ausgelöst bei geändertem ETag) und übernimmt neue/entfernte manuelle Tags und Namen.
+- Es **schreibt sie danach ins Original** (Merge, mtime erhalten), damit beide Kopien gleich sind.
+- Vor jedem Backup-Upload einer geänderten Datei wird zuerst das XMP der Cloud-Kopie hineingemerged,
+  damit ein Upload nie PC-Tags überschreibt.
+- Gleiches Prinzip am PC für Dateien im Nextcloud-Desktop-Sync-Ordner: dort erledigt der Client das
+  Hochladen, galgal-linux schreibt nur die lokale Datei.
 
 ### 4.2 Alben als Dateien in Nextcloud
 
@@ -155,7 +179,7 @@ angelegt bzw. gemergt.
 | | Tags (4.1) | Alben (4.2) |
 |---|---|---|
 | **galgal-linux** | lesen + schreiben (neu) | lesen + schreiben (neu) |
-| **galgal (Handy)** | beim Indexieren `dc:subject`/`galgal:Tags` lesen (lokal: Datei; Cloud: XMP aus Header-Range bzw. Download bei Analyse); Metadaten-Schreiben ergänzt `dc:subject` | Albumtabellen bleiben als lokaler Cache, bidirektionale Sync mit den JSON-Dateien; Einstellung für Collections-Ordner; Warn-/Upload-Dialog bei lokalen Bildern; DB-Migration (Album-`uuid`, Item-Metadaten, Tombstones) |
+| **galgal (Handy)** | beim Indexieren `dc:subject`/`galgal:Tags`/MWG-Regionen lesen (lokal: Datei; Cloud: XMP aus Header-Range); Metadaten-Schreiben als XMP-Merge mit `dc:subject` + MWG; manuelle Tags/Namen sofort schreiben; Abgleich Original ↔ Backup-Kopie (4.1b) | Albumtabellen bleiben als lokaler Cache, bidirektionale Sync mit den JSON-Dateien; Einstellung für Collections-Ordner; Warn-/Upload-Dialog bei lokalen Bildern; DB-Migration (Album-`uuid`, Item-Metadaten, Tombstones) |
 | **galgal-tv** | – (kein Tagging) | nur lesen: der Nutzer legt eine öffentliche Nur-Lesen-Freigabe für `galgal-collections/` an, neuer YAML-Schlüssel `collections: <url>` (bravia-screensaver ignoriert ihn – beim Umbau prüfen); Alben-Datei darüber lesen; Einträge auflösen, wenn ihr Pfad unter einer konfigurierten Freigabe liegt (Abgleich über Pfad-Endung ab Freigabe-Ordnername); Rest still ausblenden. Album erscheint in der Seitenleiste und in der Diashow. |
 
 Die Handy- und TV-Umbauten folgen den Konventionen jener Repos (PROGRESS.md, `android-dev`-Skill,
@@ -260,7 +284,8 @@ Jedes Paket endet mit lauffähigem Build und einem oder mehreren Commits.
 2. **Index & Galerie:** SQLite-Schema, Bibliotheks-Scanner + KDirWatch, Thumbnail-Cache, Raster mit
    Abschnitten, Sortierung, Spaltenzoom, Scrollleiste, Auswahl.
 3. **Viewer & Details:** Viewer, Drehen, Favoriten, EXIF-Details, Papierkorb (KIO), Löschdialoge.
-4. **Tags (manuell) + XMP-Format 4.1:** Tag-UI, Tags-Ansicht, Lesen/Schreiben mit exiv2, mtime-Erhalt.
+4. **Tags (manuell) + XMP-Format 4.1:** Tag-UI, Tags-Ansicht, Lesen/Schreiben mit exiv2 (inkl. MWG-Lesen),
+   mtime-Erhalt, Schreibwarteschlange.
 5. **Editor.**
 6. **Ordner, Ordnerbaum, Ausschluss, Favoriten, Kamera-Ordner.**
 7. **Nextcloud:** Login Flow v2, KWallet, WebDAV-Client, Online-Ordner-Baum, Cloud-Zeilen in Galerie,
