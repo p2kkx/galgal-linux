@@ -15,6 +15,8 @@
 #include <QStandardPaths>
 #include <QTimer>
 
+#include "AlbumController.h"
+#include "AlbumModel.h"
 #include "Database.h"
 #include "EditorController.h"
 #include "EditorImageProvider.h"
@@ -74,6 +76,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");
     qmlRegisterType<MediaRangeModel>("org.galgal.linux", 1, 0, "MediaRangeModel");
+    qmlRegisterType<AlbumModel>("org.galgal.linux", 1, 0, "AlbumModel");
     qmlRegisterType<FolderListModel>("org.galgal.linux", 1, 0, "FolderListModel");
     qmlRegisterType<FolderTreeModel>("org.galgal.linux", 1, 0, "FolderTreeModel");
     qmlRegisterType<TrashModel>("org.galgal.linux", 1, 0, "TrashModel");
@@ -133,6 +136,14 @@ int main(int argc, char *argv[])
     });
     QObject::connect(nextcloud, &NextcloudController::loginUrlReady, &app, [](const QUrl &url) { QDesktopServices::openUrl(url); });
     QObject::connect(nextcloud, &NextcloudController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
+    auto *albums = new AlbumController(nextcloud, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "AlbumController", albums);
+    albums->setCollectionsFolder(Settings::collectionsFolder());
+    albums->setUploadsFolder(Settings::uploadsFolder());
+    QObject::connect(Settings::self(), &Settings::collectionsFolderChanged, albums, [albums] { albums->setCollectionsFolder(Settings::collectionsFolder()); });
+    QObject::connect(Settings::self(), &Settings::uploadsFolderChanged, albums, [albums] { albums->setUploadsFolder(Settings::uploadsFolder()); });
+    QObject::connect(albums, &AlbumController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
+    QTimer::singleShot(3000, albums, &AlbumController::syncNow);
     nextcloud->refreshIfDue();
     auto *cloudTimer = new QTimer(&app);
     cloudTimer->setInterval(OnlineFolderRepository::kRefreshIntervalMs);

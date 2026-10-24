@@ -36,6 +36,7 @@ struct MediaFilter {
     double minConfidence = 0;
     QString folder;            // including subfolders
     QStringList excludedFolders;
+    qint64 albumId = 0; // members of this album that are available on this device
 };
 
 class MediaRepository

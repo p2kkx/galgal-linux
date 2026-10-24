@@ -105,6 +105,26 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: i18n("Albums")
+    }
+    FormCard.FormCard {
+        FormCard.FormTextFieldDelegate {
+            label: i18n("Album files folder in Nextcloud")
+            text: Settings.collectionsFolder
+            onEditingFinished: { Settings.collectionsFolder = text; Settings.save(); }
+        }
+        FormCard.FormTextFieldDelegate {
+            label: i18n("Upload folder in Nextcloud")
+            text: Settings.uploadsFolder
+            onEditingFinished: { Settings.uploadsFolder = text; Settings.save(); }
+        }
+        FormCard.FormTextDelegate {
+            text: i18n("Album sync")
+            description: AlbumController.syncStatus
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Folders")
     }
     FormCard.FormCard {

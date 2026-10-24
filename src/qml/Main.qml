@@ -47,6 +47,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("favorites", favoritesPage)
             },
             Kirigami.Action {
+                text: i18n("Albums")
+                icon.name: "view-media-album-cover"
+                checked: root.currentPage === "albums"
+                onTriggered: root.show("albums", albumsPage)
+            },
+            Kirigami.Action {
                 text: i18n("Online folders")
                 icon.name: "folder-cloud"
                 checked: root.currentPage === "online"
@@ -163,6 +169,45 @@ Kirigami.ApplicationWindow {
                 }
             }
         }
+    }
+
+    Component {
+        id: albumsPage
+        AlbumsPage {
+            onAlbumRequested: (albumId, name) => root.pageStack.push(galleryPage, {albumId: albumId, albumName: name})
+        }
+    }
+
+    LocalOnlyDialog {
+        id: localOnlyDialog
+    }
+    DeleteDialog {
+        id: albumFilesDialog
+        onConfirmed: ids => GalleryController.trash(ids)
+    }
+    CloudDeleteDialog {
+        id: albumCloudFilesDialog
+        onChosen: scope => NextcloudController.remove(ids, scope)
+    }
+    Connections {
+        target: AlbumController
+        function onLocalOnlyDecisionNeeded(albumId, ids) {
+            localOnlyDialog.albumId = albumId;
+            localOnlyDialog.ids = ids;
+            localOnlyDialog.open();
+        }
+        function onDeleteFilesRequested(ids) {
+            const kind = NextcloudController.cloudKind(ids);
+            if (kind > 0) {
+                albumCloudFilesDialog.ids = ids;
+                albumCloudFilesDialog.kind = kind;
+                albumCloudFilesDialog.open();
+            } else {
+                albumFilesDialog.ids = ids;
+                albumFilesDialog.open();
+            }
+        }
+        function onMessage(text) { root.showPassiveNotification(text); }
     }
 
     Component {

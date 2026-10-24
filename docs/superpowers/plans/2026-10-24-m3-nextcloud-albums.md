@@ -200,10 +200,10 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Consumes:** Tasks 8, 11, 12. **Produces:** `AlbumController` (Singleton): `Q_INVOKABLE qint64 createAlbum(const QString&)`, `addToAlbum(qint64 albumId, const QList<qint64> &ids)` (prüft lokal-only → Signal `localOnlyDecisionNeeded(albumId, ids)`; UI zeigt „Dieses Bild liegt nur auf diesem Gerät, andere Geräte sehen es nicht" mit „Hochladen" / „Nur hier"), `decideLocalOnly(albumId, ids, bool upload)`, `removeFromAlbum`, `renameAlbum`, `deleteAlbum(id, bool alsoFiles)` (mit Dateien über den normalen Löschdialog), `syncNow()`; Sync läuft nach jeder Änderung, beim Start und alle 10 min im Hintergrund-Thread, Status „offline" im Albumbereich. `AlbumModel`: Kreis-Raster (Cover, Name, Anzahl). Album-Detail = `GalleryPage { albumId }`; nicht verfügbare Einträge als graue Kacheln „nicht verfügbar" mit Name; zuletzt genutztes Album im Dialog vorausgewählt, „Neu anlegen" inline.
 
-- [ ] **Step 1: Tests** – `addToAlbumAsksForLocalOnly`; `lastUsedAlbumIsPreselected`; `deleteAlbumAlsoFilesGoesThroughTrash`; `syncRunsAfterChangeAndReportsOffline`; `albumFilterInGridModel` (`tst_gridmodel`: `albumId` zeigt nur Mitglieder, nicht verfügbare werden als Platzhalterzeilen mitgezählt).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML wie beschrieben; Screenshot-Prüfung wie in M2; Rest in `PROGRESS.md`.
-- [ ] **Step 6:** Commit `Albums: pages, add-to-album and sync wiring`.
+- [x] **Step 1: Tests** – `addToAlbumAsksForLocalOnly`; `lastUsedAlbumIsPreselected`; `deleteAlbumAlsoFilesGoesThroughTrash`; `syncRunsAfterChangeAndReportsOffline`; `albumFilterInGridModel` (`tst_gridmodel`: `albumId` zeigt nur Mitglieder, nicht verfügbare werden als Platzhalterzeilen mitgezählt).
+- [x] **Step 2–4:** (Abweichungen: nicht verfügbare Albumeinträge sind keine grauen Kacheln, sondern ein Hinweisbalken „n Einträge nicht verfügbar“ mit Namen (`unavailableCount/Names`); Album-Detail ist `GalleryPage { albumId }`; `AlbumController.deleteAlbum(id, alsoFiles)` meldet die Mitglieder per Signal, die normalen Löschdialoge laufen in `Main.qml`; Zusatz-Eigenschaften `syncState/syncStatus`; Ordner-Einstellungen `collectionsFolder`/`uploadsFolder`) FAIL → implementieren → PASS.
+- [x] **Step 5:** QML wie beschrieben; Screenshot-Prüfung wie in M2; Rest in `PROGRESS.md`.
+- [x] **Step 6:** Commit `Albums: pages, add-to-album and sync wiring`.
 
 ### Task 14: Export (Ordner/ZIP)
 

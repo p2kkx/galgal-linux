@@ -17,6 +17,7 @@ class MediaGridModel : public QAbstractListModel
     Q_PROPERTY(QString tag READ tag WRITE setTag NOTIFY filterChanged)
     Q_PROPERTY(double minConfidence READ minConfidence WRITE setMinConfidence NOTIFY filterChanged)
     Q_PROPERTY(QStringList excludedFolders READ excludedFolders WRITE setExcludedFolders NOTIFY filterChanged)
+    Q_PROPERTY(qint64 albumId READ albumId WRITE setAlbumId NOTIFY filterChanged)
     Q_PROPERTY(QString folder READ folder WRITE setFolder NOTIFY filterChanged)
     Q_PROPERTY(QVariantList jumpMarks READ jumpMarks NOTIFY jumpMarksChanged)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
@@ -58,6 +59,8 @@ public:
     void setMinConfidence(double value);
     QStringList excludedFolders() const { return m_filter.excludedFolders; }
     void setExcludedFolders(const QStringList &folders);
+    qint64 albumId() const { return m_filter.albumId; }
+    void setAlbumId(qint64 id);
     QString folder() const { return m_filter.folder; }
     void setFolder(const QString &folder);
     QVariantList jumpMarks() const { return m_jumpMarks; }

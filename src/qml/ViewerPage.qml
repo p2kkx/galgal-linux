@@ -54,6 +54,12 @@ Kirigami.Page {
             onTriggered: viewer.source === 1 ? NextcloudController.rotate(viewer.mediaId, true) : viewer.rotate(true)
         },
         Kirigami.Action {
+            text: i18n("Add to album")
+            icon.name: "bookmark-new"
+            enabled: viewer.mediaId !== 0
+            onTriggered: { addToAlbum.ids = [viewer.mediaId]; addToAlbum.open(); }
+        },
+        Kirigami.Action {
             text: i18n("Show in gallery")
             icon.name: "go-jump"
             shortcut: "Ctrl+G"
@@ -113,6 +119,10 @@ Kirigami.Page {
     Shortcut { sequences: ["Left", "PgUp"]; enabled: page.isCurrentPage; onActivated: viewer.previous() }
     Shortcut { sequences: ["Right", "PgDown", "Space"]; enabled: page.isCurrentPage; onActivated: viewer.next() }
     Shortcut { sequences: ["Escape"]; enabled: page.isCurrentPage; onActivated: page.closeRequested() }
+
+    AddToAlbumDialog {
+        id: addToAlbum
+    }
 
     CloudDeleteDialog {
         id: cloudDelete

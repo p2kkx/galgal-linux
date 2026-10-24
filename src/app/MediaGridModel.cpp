@@ -166,6 +166,15 @@ void MediaGridModel::revealMedia(qint64 id)
     }
 }
 
+void MediaGridModel::setAlbumId(qint64 id)
+{
+    if (id != m_filter.albumId) {
+        m_filter.albumId = id;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
 void MediaGridModel::setFolder(const QString &folder)
 {
     if (folder != m_filter.folder) {

@@ -38,6 +38,8 @@ public:
     // Restores a saved account (the password comes from the credential store unless given). Does not emit accountChanged.
     void setAccount(const NextcloudAccount &account, const QString &password = {});
     NextcloudAccount account() const;
+    // A client for the saved account, or nullptr without one. Safe to call from worker threads.
+    std::unique_ptr<WebDavClient> makeClient() const;
     CloudThumbnails *cloudThumbnails() { return &m_thumbs; }
 
     bool connected() const { return m_state != Disconnected; }
@@ -92,7 +94,6 @@ private:
         QString password;
     };
     Snapshot snapshot() const;
-    std::unique_ptr<WebDavClient> makeClient() const;
     void setState(State state);
     void beginBusy();
     void endBusy();

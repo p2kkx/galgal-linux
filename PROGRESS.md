@@ -96,3 +96,8 @@ Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Review-Befunde (2 kritisch
 - NICHT interaktiv geprüft: Login-Dialog im Browser (Login Flow v2 nur gegen Fake), Verbinden/Trennen per Klick, Häkchen im Online-Ordner-Baum, Cloud-Löschdialoge (1 = nur Cloud, 2 = lokal + Cloud), „Lokal speichern“, Drehen von Cloud-Bildern im Viewer, Download-Ordner-Dialog.
 - Bekannte Lücken (bewusst, in M3-Plan notiert): Bearbeiten reiner Cloud-Bilder, Papierkorb-Ansicht kennt kein Cloud-Löschen, Details-Panel zeigt für Cloud-Bilder keine EXIF-Werte, Video-Thumbnails nur aus `.thumb_<video>.jpg`-Sidecar.
 - Gefunden und behoben: der Wurzel-Aufräumschritt in `LibraryScanner::scan` hätte `nextcloud:`-Zeilen gelöscht.
+
+## Hinweise M3 Task 8–13 (Alben)
+- Format 4.2 ist in `CollectionFile`/`CollectionMerge`/`CollectionSync` umgesetzt und gegen den Fake-Server getestet (zwei Geräte = zwei Datenbankdateien, die per `Database::open` umgeschaltet werden). Entscheidung zum Gegenlesen (betrifft Handy/TV, M6/M7): `removed[].path` ist wie `items[].path` relativ zur Album-Datei (die Spec zeigt dort ein absolutes Beispiel); bei localOnly-Einträgen tragen Tombstones zusätzlich `name`/`size`/`device`. Zeitstempel in den Dateien mit Millisekunden.
+- Sichtprüfung per Screenshot (temporäre Debug-Variablen, nicht eingecheckt): Albenseite mit Kreis-Covern und Anzahl, Album-Galerie mit den Mitgliedern.
+- NICHT interaktiv geprüft: „Zu Album“-Dialog (Vorauswahl letztes Album, „Neu anlegen“ inline), Local-only-Dialog (Hochladen/Nur hier), Umbenennen/Löschen per Rechtsklick, „Aus Album entfernen“, Hinweisbalken „nicht verfügbar“, Sync-Status in den Einstellungen.

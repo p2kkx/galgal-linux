@@ -11,11 +11,13 @@ Kirigami.Page {
     property string tag: ""
     property real minConfidence: Settings.tagMinConfidence
     property string folder: ""
+    property double albumId: 0
+    property string albumName: ""
     readonly property alias gridModel: model
     // Flat grid row of the clicked medium; the main window opens the viewer.
     signal openMedia(var gridModel, int gridRow)
 
-    title: tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
+    title: albumId > 0 ? albumName : tag !== "" ? i18n("Tag: %1", tag) : folder !== "" ? folder.split("/").pop() : favoritesOnly ? i18n("Favorites") : i18n("Gallery")
     padding: 0
 
     MediaGridModel {
@@ -25,6 +27,7 @@ Kirigami.Page {
         tag: page.tag
         minConfidence: page.minConfidence
         folder: page.folder
+        albumId: page.albumId
         excludedFolders: Settings.excludedFolders
         Component.onCompleted: reload()
     }
@@ -67,6 +70,19 @@ Kirigami.Page {
     Connections {
         target: GalleryController
         function onLibraryChanged() { model.reload(); }
+    }
+    Connections {
+        target: AlbumController
+        function onAlbumsChanged() { if (page.albumId > 0) { model.reload(); } }
+    }
+    readonly property int unavailable: albumId > 0 ? AlbumController.unavailableCount(albumId) : 0
+    Connections {
+        target: model
+        function onReloaded() { page.refreshUnavailable(); }
+    }
+    property int unavailableEntries: 0
+    function refreshUnavailable(): void {
+        unavailableEntries = albumId > 0 ? AlbumController.unavailableCount(albumId) : 0;
     }
 
     // Shows the medium in the unfiltered gallery: clears filters, opens its section, scrolls to it and selects it.
@@ -119,6 +135,18 @@ Kirigami.Page {
                 GalleryController.setFavorite(model.selectedIds(), !page.favoritesOnly);
                 model.clearSelection();
             }
+        },
+        Kirigami.Action {
+            text: i18n("Add to album")
+            icon.name: "bookmark-new"
+            visible: model.selectedCount > 0
+            onTriggered: { addToAlbum.ids = model.selectedIds(); addToAlbum.open(); }
+        },
+        Kirigami.Action {
+            text: i18n("Remove from album")
+            icon.name: "list-remove"
+            visible: page.albumId > 0 && model.selectedCount > 0
+            onTriggered: { AlbumController.removeFromAlbum(page.albumId, model.selectedIds()); model.clearSelection(); model.reload(); }
         },
         Kirigami.Action {
             text: i18n("Tags…")
@@ -213,6 +241,10 @@ Kirigami.Page {
         }
     }
 
+    AddToAlbumDialog {
+        id: addToAlbum
+    }
+
     CloudDeleteDialog {
         id: cloudDeleteDialog
         onChosen: scope => { NextcloudController.remove(ids, scope); model.clearSelection(); }
@@ -240,6 +272,18 @@ Kirigami.Page {
             Layout.preferredWidth: implicitWidth
             view: grid
             marks: model.jumpMarks
+        }
+    }
+
+    Kirigami.InlineMessage {
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+        z: 2
+        visible: page.albumId > 0 && page.unavailableEntries > 0
+        type: Kirigami.MessageType.Information
+        text: i18np("%1 entry of this album is not available on this device.", "%1 entries of this album are not available on this device.", page.unavailableEntries)
+        actions: Kirigami.Action {
+            text: i18n("Show names")
+            onTriggered: applicationWindow().showPassiveNotification(AlbumController.unavailableNames(page.albumId).join(", "), "long")
         }
     }
 

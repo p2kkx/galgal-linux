@@ -23,6 +23,8 @@
     <entry name="ncLoginName" type="String"><default></default></entry>
     <entry name="ncDownloadFolder" type="String"><default></default></entry>
     <entry name="ncStoreThumbnails" type="Bool"><default>false</default></entry>
+    <entry name="collectionsFolder" type="String"><default>galgal-collections</default></entry>
+    <entry name="uploadsFolder" type="String"><default>galgal-uploads</default></entry>
     <entry name="writeTagsToFiles" type="Bool"><default>true</default></entry>
     <entry name="detailsExifExpanded" type="Bool"><default>true</default></entry>
   </group>
