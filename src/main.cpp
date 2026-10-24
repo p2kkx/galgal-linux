@@ -138,7 +138,9 @@ int main(int argc, char *argv[])
     QObject::connect(nextcloud, &NextcloudController::accountChanged, &gallery, [&](const NextcloudAccount &) { configureGallery(); gallery.rescan(); });
     QObject::connect(nextcloud, &NextcloudController::loginUrlReady, &app, [](const QUrl &url) { QDesktopServices::openUrl(url); });
     QObject::connect(nextcloud, &NextcloudController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
-    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "VideoController", new VideoController(nextcloud, &app));
+    auto *videos = new VideoController(nextcloud, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "VideoController", videos);
+    QObject::connect(videos, &VideoController::newFileCreated, &gallery, [&gallery] { gallery.rescan(); });
     auto *albums = new AlbumController(nextcloud, &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "AlbumController", albums);
     albums->setCollectionsFolder(Settings::collectionsFolder());

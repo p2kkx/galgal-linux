@@ -91,7 +91,12 @@ VideoExportResult exportVideo(const QString &input, const VideoEdit &edit, SaveM
         return result;
     }
     // crop: clip to the picture, then even numbers (the encoder needs them)
-    QRect crop = edit.crop.isNull() ? QRect() : edit.crop.intersected(QRect(QPoint(0, 0), pr.size));
+    QRect wanted = edit.crop;
+    if (wanted.isNull() && !edit.cropFraction.isNull()) {
+        wanted = QRect(qRound(edit.cropFraction.x() * pr.size.width()), qRound(edit.cropFraction.y() * pr.size.height()),
+                       qRound(edit.cropFraction.width() * pr.size.width()), qRound(edit.cropFraction.height() * pr.size.height()));
+    }
+    QRect crop = wanted.isNull() ? QRect() : wanted.intersected(QRect(QPoint(0, 0), pr.size));
     if (!crop.isNull()) {
         crop = QRect(crop.x() & ~1, crop.y() & ~1, crop.width() & ~1, crop.height() & ~1);
         if (crop.width() < 2 || crop.height() < 2) {

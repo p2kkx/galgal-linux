@@ -115,10 +115,10 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `VideoController::startExport(mediaId, startMs, endMs, QRectF cropFraction, bool replace)`, Signale `exportProgress(double)`, `exportFinished(bool ok, QString messageOrPath)`; nur lokale Videos (Cloud-Videos: Aktion deaktiviert, Hinweis „erst lokal speichern").
 
-- [ ] **Step 1: Tests** – `exportRunsInBackgroundAndScansTheResult` (Kopie wird nach dem Export im Index sichtbar), `cloudVideosAreRefused`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** UI: Vorschau mit Start-/Ende-Griffen auf einer Zeitleiste, Zuschneide-Rahmen (CropOverlay wiederverwenden), Presets, Speichern-Dialog wie beim Foto-Editor. Sichtprüfung per Screenshot, Interaktionen in `PROGRESS.md`.
-- [ ] **Step 6:** Commit `Video: editor page`.
+- [x] **Step 1: Tests** – `exportRunsInBackgroundAndScansTheResult` (Kopie wird nach dem Export im Index sichtbar), `cloudVideosAreRefused`.
+- [x] **Step 2–4:** (Abweichungen: `VideoEdit.cropFraction` (Anteile des Bildes) ergänzt, damit die Oberfläche das Videoformat nicht kennen muss; der Index erfährt von der Kopie über das Signal `newFileCreated` → `GalleryController::rescan()` in `main.cpp`; ein zweiter Export während eines laufenden wird mit Meldung abgelehnt) FAIL → implementieren → PASS.
+- [x] **Step 5:** UI: Vorschau mit Start-/Ende-Griffen auf einer Zeitleiste, Zuschneide-Rahmen (CropOverlay wiederverwenden), Presets, Speichern-Dialog wie beim Foto-Editor. Sichtprüfung per Screenshot, Interaktionen in `PROGRESS.md`.
+- [x] **Step 6:** Commit `Video: editor page`.
 
 ### Task 6: Schema v6 – Gesichter, Personen, Protokoll, OCR
 

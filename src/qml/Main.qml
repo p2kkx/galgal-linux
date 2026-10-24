@@ -131,6 +131,13 @@ Kirigami.ApplicationWindow {
     }
 
     Component {
+        id: videoEditorPage
+        VideoEditorPage {
+            onCloseRequested: root.pageStack.pop()
+        }
+    }
+
+    Component {
         id: editorPage
         EditorPage {
             onCloseRequested: root.pageStack.pop()
@@ -141,6 +148,7 @@ Kirigami.ApplicationWindow {
         id: viewerPage
         ViewerPage {
             onEditRequested: mediaId => root.openEditor(mediaId)
+            onEditVideoRequested: mediaId => root.pageStack.push(videoEditorPage, {mediaId: mediaId})
             onShowInGalleryRequested: mediaId => root.showInGallery(mediaId)
             onCloseRequested: {
                 if (root.visibility === Window.FullScreen) {

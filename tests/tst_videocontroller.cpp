@@ -1,4 +1,6 @@
 #include <KLocalizedString>
+#include <QDir>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -76,6 +78,51 @@ private Q_SLOTS:
         QVERIFY(!message[0][0].toString().isEmpty());
         VideoController without(nullptr);
         QVERIFY(without.sourceFor(cloud).isEmpty());
+    }
+    void exportRunsInBackgroundAndAnnouncesTheNewFile()
+    {
+        if (QProcess::execute("sh", {"-c", "command -v ffmpeg >/dev/null"}) != 0) {
+            QSKIP("ffmpeg is not installed");
+        }
+        const QString dir = work.filePath("lib");
+        QDir().mkpath(dir);
+        const QString path = dir + "/clip.mp4";
+        QCOMPARE(QProcess::execute("ffmpeg", {"-v", "quiet", "-y", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=10", "-pix_fmt", "yuv420p", path}), 0);
+        const qint64 id = row(path, MediaType::Video);
+        VideoController c(nullptr);
+        QSignalSpy done(&c, &VideoController::exportFinished);
+        QSignalSpy progress(&c, &VideoController::exportProgress);
+        QVERIFY(!c.exporting());
+        c.startExport(id, 500, 2500, QRectF(0, 0, 0.5, 0.5), false);
+        QVERIFY(c.exporting());
+        c.startExport(id, 0, 1000, QRectF(), false); // a second export while one runs is refused
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 2, 20000);
+        QVERIFY(done[0][0].toBool() != done[1][0].toBool() || done[0][1] != done[1][1]);
+        QVERIFY(!c.exporting());
+        bool anyOk = false;
+        for (const auto &d : done) {
+            if (d[0].toBool()) {
+                anyOk = true;
+                QCOMPARE(d[1].toString(), dir + "/clip_edit.mp4");
+                QVERIFY(QFile::exists(d[1].toString()));
+            }
+        }
+        QVERIFY(anyOk);
+        QVERIFY(progress.size() >= 1);
+    }
+    void cloudVideosAreRefused()
+    {
+        VideoController c(nullptr);
+        QSignalSpy done(&c, &VideoController::exportFinished);
+        const qint64 cloud = row("nextcloud:/V/c.mp4", MediaType::Video, 1, "/V/c.mp4");
+        c.startExport(cloud, 0, 1000, QRectF(), false);
+        QCOMPARE(done.size(), 1);
+        QVERIFY(!done[0][0].toBool());
+        QVERIFY(!done[0][1].toString().isEmpty());
+        QVERIFY(!c.exporting());
+        c.startExport(424242, 0, 1000, QRectF(), false);
+        QCOMPARE(done.size(), 2);
+        QVERIFY(!done[1][0].toBool());
     }
     void disconnectClosesTheProxy()
     {

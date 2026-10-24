@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QRect>
+#include <QRectF>
 #include <QString>
 #include <functional>
 
@@ -10,6 +11,7 @@ struct VideoEdit {
     qint64 startMs = 0;
     qint64 endMs = 0; // 0 = until the end; beyond the end = clipped
     QRect crop;       // video pixels, empty = whole picture; clipped to the picture, rounded down to even numbers
+    QRectF cropFraction; // alternative to `crop`: 0…1 of the picture (used when `crop` is empty)
 };
 
 struct VideoExportResult {

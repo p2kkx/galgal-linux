@@ -106,6 +106,15 @@ private Q_SLOTS:
         QCOMPARE(sizeOf(r3.path), QSize(160, 120));
         QVERIFY(qAbs(durationOf(r3.path) - 2.0) < 0.3);
     }
+    void cropFractionIsResolvedAgainstTheVideoSize()
+    {
+        const QString v = makeVideo();
+        VideoEdit e;
+        e.cropFraction = QRectF(0.25, 0.25, 0.5, 0.5); // the editor works with fractions of the picture
+        const auto r = exportVideo(v, e, SaveMode::SaveCopy);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(sizeOf(r.path), QSize(160, 120));
+    }
     void copyNamingAndOriginalUntouched()
     {
         const QString v = makeVideo();

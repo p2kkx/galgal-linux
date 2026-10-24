@@ -18,6 +18,7 @@ Kirigami.Page {
 
     signal closeRequested
     signal editRequested(double mediaId)
+    signal editVideoRequested(double mediaId)
     signal showInGalleryRequested(double mediaId)
 
     ViewerController {
@@ -70,8 +71,8 @@ Kirigami.Page {
             text: i18n("Edit")
             icon.name: "document-edit"
             shortcut: "Ctrl+E"
-            enabled: viewer.mediaId !== 0 && !viewer.isVideo && viewer.source !== 1 // editing pure cloud pictures comes later
-            onTriggered: page.editRequested(viewer.mediaId)
+            enabled: viewer.mediaId !== 0 && viewer.source !== 1 // editing pure cloud pictures and videos: save locally first
+            onTriggered: viewer.isVideo ? page.editVideoRequested(viewer.mediaId) : page.editRequested(viewer.mediaId)
         },
         Kirigami.Action {
             text: i18n("Delete")
