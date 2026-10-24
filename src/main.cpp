@@ -1,3 +1,6 @@
+#include <cstdio>
+#include <cstdlib>
+
 #include <QApplication>
 #include <QGuiApplication>
 #include <QIcon>
@@ -16,6 +19,7 @@
 #include <QTimer>
 
 #include "AlbumController.h"
+#include "HeadlessAnalysis.h"
 #include "AlbumModel.h"
 #include "Database.h"
 #include "VideoController.h"
@@ -40,6 +44,17 @@
 
 int main(int argc, char *argv[])
 {
+    for (int i = 1; i < argc; ++i) {
+        if (QByteArrayView(argv[i]) == "--analyze") {
+            new QCoreApplication(argc, argv); // never deleted: the thread-local database connection outlives main()
+            QCoreApplication::setOrganizationName(QStringLiteral("galgal"));
+            QCoreApplication::setApplicationName(QStringLiteral("galgal-linux"));
+            KLocalizedString::setApplicationDomain("galgal-linux");
+            const int code = HeadlessAnalysis::run(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/galgal-linux"));
+            fflush(stdout);
+            std::_Exit(code); // skips static destruction, where the thread-local database connections would complain
+        }
+    }
     QApplication app(argc, argv);
     KLocalizedString::setApplicationDomain("galgal-linux");
     QApplication::setOrganizationName(QStringLiteral("galgal"));

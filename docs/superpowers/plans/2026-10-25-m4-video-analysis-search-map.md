@@ -166,9 +166,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Produces:** `class AnalysisLock { static std::unique_ptr<AnalysisLock> tryAcquire(const QString &dataDir); }` (`flock` auf `analysis.lock` plus PID; veraltete Sperre eines toten Prozesses wird übernommen); `namespace ServiceUnits { struct Spec { QString exePath; int intervalMinutes; }; QString analyzeService(const Spec&); QString analyzeTimer(const Spec&); /* CPUQuota=100%, Nice=19, IOSchedulingClass=idle */ bool install(const QString &unitDir, const Spec&); bool remove(const QString &unitDir); struct Status { bool installed, enabled; QDateTime lastRun; QString lastResult; }; Status status(...); }` – `enable/disable` rufen `systemctl --user` über eine austauschbare `Runner`-Funktion auf (Tests prüfen nur die Argumente, starten kein systemd).
 
-- [ ] **Step 1: Tests** – `secondProcessCannotAcquire` (zwei Instanzen, zweite scheitert), `staleLockOfADeadProcessIsTaken` (Sperrdatei mit nicht existierender PID, ohne flock), `lockIsReleasedOnDestruction`, `unitsContainTheLimits`, `installWritesIntoTheGivenDirectoryOnly` (nie ins echte `~/.config`), `removeDeletesBoth`, `enableCallsSystemctlUserWithTheRightArguments`, `exeWithSpacesIsQuoted`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Analysis: lock file, systemd user units, headless mode`.
+- [x] **Step 1: Tests** – `secondProcessCannotAcquire` (zwei Instanzen, zweite scheitert), `staleLockOfADeadProcessIsTaken` (Sperrdatei mit nicht existierender PID, ohne flock), `lockIsReleasedOnDestruction`, `unitsContainTheLimits`, `installWritesIntoTheGivenDirectoryOnly` (nie ins echte `~/.config`), `removeDeletesBoth`, `enableCallsSystemctlUserWithTheRightArguments`, `exeWithSpacesIsQuoted`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Analysis: lock file, systemd user units, headless mode`. (Zusätze: `PowerState`, `src/app/HeadlessAnalysis.*` mit Exit-Codes 0/1/2/75/78, Settings-Einträge ml*/analysis*/backgroundAnalysis. Headless analysiert keine Cloud-Bilder (kein Login ohne Fenster); `Status` hat `lastRunText` statt `lastRun`.)
 
 ### Task 11: Analyse-Oberfläche und „Jetzt schreiben"
 

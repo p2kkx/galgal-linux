@@ -26,6 +26,15 @@
     <entry name="collectionsFolder" type="String"><default>galgal-collections</default></entry>
     <entry name="uploadsFolder" type="String"><default>galgal-uploads</default></entry>
     <entry name="writeTagsToFiles" type="Bool"><default>true</default></entry>
+    <entry name="mlFaces" type="Bool"><default>true</default></entry>
+    <entry name="mlTags" type="Bool"><default>true</default></entry>
+    <entry name="mlOcr" type="Bool"><default>false</default></entry>
+    <entry name="mlCloudGps" type="Bool"><default>false</default></entry>
+    <entry name="mlLargeModel" type="Bool"><default>false</default></entry>
+    <entry name="analysisOnlyOnAc" type="Bool"><default>true</default></entry>
+    <entry name="analysisOnlyUnmetered" type="Bool"><default>true</default></entry>
+    <entry name="backgroundAnalysis" type="Bool"><default>false</default></entry>
+    <entry name="analysisIntervalMinutes" type="Int"><default>60</default><min>15</min><max>1440</max></entry>
     <entry name="detailsExifExpanded" type="Bool"><default>true</default></entry>
   </group>
 </kcfg>
