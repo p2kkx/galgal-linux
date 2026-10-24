@@ -47,6 +47,8 @@ add_library(galgalcore STATIC
     core/ImageMetaEdit.cpp
     core/GpsWriter.cpp
     core/MapClustering.cpp
+    core/PerceptualHash.cpp
+    core/DuplicateFinder.cpp
     core/PowerState.cpp
     core/ServiceUnits.cpp
     core/ModelLocator.cpp

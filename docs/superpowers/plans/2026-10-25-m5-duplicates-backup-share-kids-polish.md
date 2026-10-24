@@ -57,9 +57,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Interfaces – Produces:** `std::optional<quint64> PerceptualHash::dHash(const QImage&)` (9×8, nullopt für flache/leere Bilder), `int PerceptualHash::hamming(quint64,quint64)`; `struct DuplicateGroup { QList<qint64> mediaIds; qint64 bestId; }`; `class DuplicateFinder { explicit DuplicateFinder(std::function<std::optional<QImage>(const MediaRecord&)> imageFor /* Cloud: 128-px-Vorschau */); struct Progress; int hashMissing(std::atomic_bool *cancel, std::function<void(int,int)> progress); QList<DuplicateGroup> groups(const QStringList &excludedFolders) const; };` Hash hängt an `analysisStamp` (`phash_stamp`).
 
-- [ ] **Step 1: Tests** – `dHashIsStableAcrossScaleAndSmallNoise`, `rotatedCopyWithOrientationTagMatches`, `flatImageHasNoHash`, `groupsUseHammingAndAspectRatio` (5 Bit gehört dazu, 6 nicht; anderes Seitenverhältnis nie), `bestCopyIsHighestResolutionThenSize`, `linkedLocalAndCloudRowCountsOnce`, `excludedAndHiddenFoldersAreSkipped`, `unreadableAndZeroByteFilesAreSkippedNotFatal`, `changedFileIsRehashed`, `fiftyThousandHashesGroupFast` (< 2 s Gruppierung, BK-Baum oder Sortierung nach Hash-Präfix, kein O(n²)).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS (Migration v8 mit Tests anpassen: `schemaVersion()` = 8).
-- [ ] **Step 5:** Commit `Duplicates: perceptual hash and finder`.
+- [x] **Step 1: Tests** – `dHashIsStableAcrossScaleAndSmallNoise`, `rotatedCopyWithOrientationTagMatches`, `flatImageHasNoHash`, `groupsUseHammingAndAspectRatio` (5 Bit gehört dazu, 6 nicht; anderes Seitenverhältnis nie), `bestCopyIsHighestResolutionThenSize`, `linkedLocalAndCloudRowCountsOnce`, `excludedAndHiddenFoldersAreSkipped`, `unreadableAndZeroByteFilesAreSkippedNotFatal`, `changedFileIsRehashed`, `fiftyThousandHashesGroupFast` (< 2 s Gruppierung, BK-Baum oder Sortierung nach Hash-Präfix, kein O(n²)).
+- [x] **Step 2–4:** FAIL → implementieren → PASS (Migration v8 mit Tests anpassen: `schemaVersion()` = 8).
+- [x] **Step 5:** Commit `Duplicates: perceptual hash and finder`.
 
 ### Task 2: Duplikat-Oberfläche
 

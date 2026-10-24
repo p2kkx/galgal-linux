@@ -164,9 +164,15 @@ bool migrateToV7(QSqlDatabase &db)
                                " tokenize='unicode61 remove_diacritics 2')"));
 }
 
+// Perceptual hash of photos for the duplicate finder; phash_stamp = analysisStamp of the file the hash was made from
+bool migrateToV8(QSqlDatabase &db)
+{
+    return exec(db, QStringLiteral("ALTER TABLE media ADD COLUMN phash INTEGER")) && exec(db, QStringLiteral("ALTER TABLE media ADD COLUMN phash_stamp INTEGER"));
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7, migrateToV8};
     return list;
 }
 
