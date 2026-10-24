@@ -121,11 +121,11 @@ tests/  tst_mediadates tst_database tst_scanner tst_thumbnails tst_sections
 - Produces: `struct ScanOptions { QStringList roots; bool hideHidden=true; QStringList excludedFolders; };` `struct ScanResult { int added=0, updated=0, removed=0, failed=0; };` `class LibraryScanner { ScanResult scan(const ScanOptions&, std::atomic_bool* cancel=nullptr); ScanResult scanFolder(const QString& folder, const ScanOptions&); };` – Datei gilt als geändert, wenn `size`, `mtime` oder `ctime` abweicht; nur dann wird `MetadataReader` aufgerufen; Schreiben in Transaktionen à 500 Zeilen.
 - Produces: `class LibraryWatcher : QObject { void start(const ScanOptions&); signals: void libraryChanged(); };` – KDirWatch rekursiv auf die Wurzeln, Änderungen 1,5 s entprellt → `scanFolder` des betroffenen Ordners.
 
-- [ ] **Step 1: Tests schreiben** – `fullScanIndexesAllSupportedFiles` (3 Testdateien + `notes.txt` → 3 Zeilen; JPEG hat exifTaken, lat/lon, orientation 6; MP4 `type==Video`, `durationMs≈2000`); `deltaScanOnlyTouchesChanged` (zweiter Scan → `added=0, updated=0`; `touch` einer Datei mit neuer Zeit → `updated=1`); `removedFilesAreDeleted`; `hiddenFoldersSkipped` (`.privat/a.jpg` nicht indexiert, mit `hideHidden=false` schon); `unreadableAndVanishingFiles` (chmod 000 → `failed=1`, kein Absturz, andere Dateien indexiert); `overlappingRootsAndSymlinkLoop` (Wurzeln `d` und `d/sub`, Symlink `d/sub/loop -> d` → jede Datei genau einmal, Scan endet).
-- [ ] **Step 2:** FAIL prüfen.
-- [ ] **Step 3:** Implementieren (Symlinks auf Verzeichnisse nicht verfolgen; Wurzeln vorher kanonisieren und verschachtelte Wurzeln entfernen).
-- [ ] **Step 4:** PASS.
-- [ ] **Step 5:** Commit `Core: exiv2 metadata reader, library scanner and watcher`.
+- [x] **Step 1: Tests schreiben** – `fullScanIndexesAllSupportedFiles` (3 Testdateien + `notes.txt` → 3 Zeilen; JPEG hat exifTaken, lat/lon, orientation 6; MP4 `type==Video`, `durationMs≈2000`); `deltaScanOnlyTouchesChanged` (zweiter Scan → `added=0, updated=0`; `touch` einer Datei mit neuer Zeit → `updated=1`); `removedFilesAreDeleted`; `hiddenFoldersSkipped` (`.privat/a.jpg` nicht indexiert, mit `hideHidden=false` schon); `unreadableAndVanishingFiles` (chmod 000 → `failed=1`, kein Absturz, andere Dateien indexiert); `overlappingRootsAndSymlinkLoop` (Wurzeln `d` und `d/sub`, Symlink `d/sub/loop -> d` → jede Datei genau einmal, Scan endet).
+- [x] **Step 2:** FAIL prüfen.
+- [x] **Step 3:** Implementieren (Symlinks auf Verzeichnisse nicht verfolgen; Wurzeln vorher kanonisieren und verschachtelte Wurzeln entfernen).
+- [x] **Step 4:** PASS.
+- [x] **Step 5:** Commit `Core: exiv2 metadata reader, library scanner and watcher`.
 
 ### Task 4: Thumbnails
 

@@ -2,9 +2,13 @@ add_library(galgalcore STATIC
     core/MediaDates.cpp
     core/Database.cpp
     core/MediaRepository.cpp
+    core/MetadataReader.cpp
+    core/LibraryScanner.cpp
+    core/LibraryWatcher.cpp
 )
+target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
-target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2)
+target_link_libraries(galgalcore PUBLIC Qt6::Core Qt6::Gui Qt6::Sql Qt6::Concurrent PkgConfig::EXIV2 KF6::CoreAddons)
 
 add_executable(galgal-linux main.cpp)
 kconfig_add_kcfg_files(GALGAL_SETTINGS GENERATE_MOC app/Settings.kcfgc)
