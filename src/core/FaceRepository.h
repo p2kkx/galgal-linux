@@ -42,6 +42,8 @@ public:
     void assignFace(qint64 faceId, qint64 personId);
     void setPersonEmbedding(qint64 personId, const QByteArray &embedding, const QString &version);
     QList<FaceRecord> facesOfPerson(qint64 personId) const;
+    QList<FaceRecord> allFaces(const QString &version) const; // with an embedding of exactly this version, by id
+    QStringList embeddingVersions() const;
 
     QList<PersonInfo> persons() const; // named ones first (ignoring case), then unknown ones by id
     std::optional<PersonInfo> person(qint64 personId) const;

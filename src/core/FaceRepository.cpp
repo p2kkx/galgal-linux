@@ -82,6 +82,30 @@ QList<FaceRecord> FaceRepository::facesOfPerson(qint64 personId) const
     return out;
 }
 
+QList<FaceRecord> FaceRepository::allFaces(const QString &version) const
+{
+    QList<FaceRecord> out;
+    QSqlQuery q = prepared(QStringLiteral("SELECT %1 FROM faces WHERE embedding_version = ? AND embedding IS NOT NULL ORDER BY id").arg(kFaceColumns), {version});
+    if (q.exec()) {
+        while (q.next()) {
+            out.append(fromQuery(q));
+        }
+    }
+    return out;
+}
+
+QStringList FaceRepository::embeddingVersions() const
+{
+    QStringList out;
+    QSqlQuery q = prepared(QStringLiteral("SELECT DISTINCT embedding_version FROM faces WHERE embedding_version IS NOT NULL ORDER BY 1"));
+    if (q.exec()) {
+        while (q.next()) {
+            out << q.value(0).toString();
+        }
+    }
+    return out;
+}
+
 void FaceRepository::clearFacesOf(qint64 mediaId)
 {
     run(QStringLiteral("DELETE FROM faces WHERE media_id = ?"), {mediaId});

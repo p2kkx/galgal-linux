@@ -146,9 +146,9 @@ tests/                                 tst_cloudvideoproxy tst_videothumbs tst_v
 
 **Interfaces – Consumes:** `FaceRepository`. **Produces:** `class FaceClustering { explicit FaceClustering(FaceRepository&, double threshold = 0.363); qint64 assign(qint64 faceId, const QVector<float> &embedding, const QString &version); /* nächste Person mit Cosine ≥ Schwelle, sonst neue Person; aktualisiert den Repräsentanten als Mittelwert der Mitglieder (normalisiert) */ void recluster(); /* alle Gesichter mit gleicher Version neu verteilen, Namen bleiben (größte Überlappung) */ };` Gesichter verschiedener Embedding-Versionen werden nie gemeinsam geclustert.
 
-- [ ] **Step 1: Tests** (synthetische Vektoren in 128 Dimensionen) – `similarFacesJoinOnePerson`, `dissimilarFacesMakeNewPeople`, `thresholdBoundary` (genau 0.363 gehört dazu, knapp darunter nicht), `representativeIsTheNormalisedMean`, `versionsNeverMix`, `namedPersonKeepsNameAfterRecluster`, `emptyAndZeroVectorsAreIgnored`, `orderDoesNotChangeTheClusterCountForWellSeparatedData`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Analysis: cosine clustering of faces`.
+- [x] **Step 1: Tests** (synthetische Vektoren in 128 Dimensionen) – `similarFacesJoinOnePerson`, `dissimilarFacesMakeNewPeople`, `thresholdBoundary` (genau 0.363 gehört dazu, knapp darunter nicht), `representativeIsTheNormalisedMean`, `versionsNeverMix`, `namedPersonKeepsNameAfterRecluster`, `emptyAndZeroVectorsAreIgnored`, `orderDoesNotChangeTheClusterCountForWellSeparatedData`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Analysis: cosine clustering of faces`.
 
 ### Task 9: AnalysisPipeline
 
