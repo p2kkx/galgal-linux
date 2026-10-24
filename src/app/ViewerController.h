@@ -44,7 +44,7 @@ public:
     bool isAnimated() const;
     bool favorite() const { return m_record && m_record->favorite; }
     int version() const { return m_record ? m_record->orientation : 1; }
-    qint64 stamp() const { return m_record ? m_record->mtimeMs : 0; }
+    qint64 stamp() const { return m_record ? mediaStamp(*m_record) : 0; }
     bool hasNext() const { return m_model && m_model->nextMediaRow(m_row, 1) >= 0; }
     bool hasPrevious() const { return m_model && m_model->nextMediaRow(m_row, -1) >= 0; }
     qint64 nextId() const { return m_model ? m_model->mediaIdAt(m_model->nextMediaRow(m_row, 1)) : 0; }

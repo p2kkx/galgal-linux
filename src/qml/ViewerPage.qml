@@ -17,6 +17,7 @@ Kirigami.Page {
     globalToolBarStyle: Kirigami.ApplicationHeaderStyle.ToolBar
 
     signal closeRequested
+    signal editRequested(double mediaId)
 
     ViewerController {
         id: viewer
@@ -50,6 +51,13 @@ Kirigami.Page {
             shortcut: "Ctrl+R"
             enabled: !viewer.isVideo
             onTriggered: viewer.rotate(true)
+        },
+        Kirigami.Action {
+            text: i18n("Edit")
+            icon.name: "document-edit"
+            shortcut: "Ctrl+E"
+            enabled: viewer.mediaId !== 0 && !viewer.isVideo
+            onTriggered: page.editRequested(viewer.mediaId)
         },
         Kirigami.Action {
             text: i18n("Delete")
@@ -87,9 +95,10 @@ Kirigami.Page {
         }
     ]
 
-    Shortcut { sequences: ["Left", "PgUp"]; onActivated: viewer.previous() }
-    Shortcut { sequences: ["Right", "PgDown", "Space"]; onActivated: viewer.next() }
-    Shortcut { sequences: ["Escape"]; onActivated: page.closeRequested() }
+    // the editor lies on top of the viewer and uses Escape itself
+    Shortcut { sequences: ["Left", "PgUp"]; enabled: page.isCurrentPage; onActivated: viewer.previous() }
+    Shortcut { sequences: ["Right", "PgDown", "Space"]; enabled: page.isCurrentPage; onActivated: viewer.next() }
+    Shortcut { sequences: ["Escape"]; enabled: page.isCurrentPage; onActivated: page.closeRequested() }
 
     DeleteDialog {
         id: deleteDialog

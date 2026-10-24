@@ -14,6 +14,8 @@
 #include <QStandardPaths>
 
 #include "Database.h"
+#include "EditorController.h"
+#include "EditorImageProvider.h"
 #include "GalleryController.h"
 #include "GridRowsModel.h"
 #include "MediaGridModel.h"
@@ -57,6 +59,8 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("viewer"), new ViewerImageProvider);
+    engine.addImageProvider(QStringLiteral("editor"), new EditorImageProvider);
+    qmlRegisterType<EditorController>("org.galgal.linux", 1, 0, "EditorController");
     engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailImageProvider(cacheDir));
     qmlRegisterType<MediaGridModel>("org.galgal.linux", 1, 0, "MediaGridModel");
     qmlRegisterType<GridRowsModel>("org.galgal.linux", 1, 0, "GridRowsModel");

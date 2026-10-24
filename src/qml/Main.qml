@@ -72,6 +72,10 @@ Kirigami.ApplicationWindow {
         }
     }
 
+    function openEditor(mediaId: double): void {
+        pageStack.push(editorPage, {mediaId: mediaId});
+    }
+
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
     }
@@ -91,8 +95,16 @@ Kirigami.ApplicationWindow {
     }
 
     Component {
+        id: editorPage
+        EditorPage {
+            onCloseRequested: root.pageStack.pop()
+        }
+    }
+
+    Component {
         id: viewerPage
         ViewerPage {
+            onEditRequested: mediaId => root.openEditor(mediaId)
             onCloseRequested: {
                 if (root.visibility === Window.FullScreen) {
                     root.visibility = Window.AutomaticVisibility;

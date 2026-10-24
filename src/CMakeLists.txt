@@ -29,13 +29,14 @@ add_library(galgalapp STATIC
     app/ViewerController.cpp
     app/TrashModel.cpp
     app/TagController.cpp
+    app/EditorController.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
 
 add_executable(galgal-linux main.cpp)
 kconfig_add_kcfg_files(GALGAL_SETTINGS GENERATE_MOC app/Settings.kcfgc)
-target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp app/TrashImageProvider.cpp)
+target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp app/TrashImageProvider.cpp app/EditorImageProvider.cpp)
 target_include_directories(galgal-linux PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(galgal-linux PRIVATE galgalapp galgalcore Qt6::Quick Qt6::QuickControls2 Qt6::Widgets
     KF6::Kirigami KF6::I18n KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::KIOCore)
@@ -55,6 +56,9 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/ZoomableImage.qml
     qml/TagChips.qml
     qml/TagsPage.qml
+    qml/EditorPage.qml
+    qml/EditorCanvas.qml
+    qml/CropOverlay.qml
     qml/DetailsPanel.qml
     qml/ExpandableSection.qml
 )

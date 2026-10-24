@@ -217,7 +217,7 @@ std::optional<QImage> ImageEditor::loadUpright(const QString &path, QString *err
     return img;
 }
 
-void ImageEditor::commit(const EditState &requested)
+EditState ImageEditor::normalised(const EditState &requested) const
 {
     EditState s = requested;
     if (!s.crop.isNull()) {
@@ -230,10 +230,26 @@ void ImageEditor::commit(const EditState &requested)
     s.brightness = std::clamp(s.brightness, -1.0, 1.0);
     s.contrast = std::clamp(s.contrast, -1.0, 1.0);
     s.saturation = std::clamp(s.saturation, -1.0, 1.0);
+    return s;
+}
+
+void ImageEditor::commit(const EditState &requested)
+{
+    const EditState s = normalised(requested);
     if (s == m_undo.last()) {
         return;
     }
     m_undo.append(s);
+    m_redo.clear();
+}
+
+void ImageEditor::amend(const EditState &requested)
+{
+    if (!canUndo()) {
+        commit(requested);
+        return;
+    }
+    m_undo.last() = normalised(requested);
     m_redo.clear();
 }
 
@@ -251,9 +267,9 @@ void ImageEditor::redo()
     }
 }
 
-QImage ImageEditor::render(int maxEdge) const
+QImage ImageEditor::renderState(const EditState &requested, int maxEdge) const
 {
-    const EditState &s = state();
+    const EditState s = normalised(requested);
     const QRect crop = s.crop.isNull() ? m_source.rect() : s.crop;
     // pixel operations commute with cropping, so the crop comes first and everything else works on the smaller image
     QImage work = toWorkingFormat(m_source.copy(crop));

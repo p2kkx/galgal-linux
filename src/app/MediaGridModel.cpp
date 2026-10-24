@@ -78,7 +78,7 @@ QVariant MediaGridModel::data(const QModelIndex &index, int role) const
     case OrientationRole:
         return r.orientation;
     case StampRole:
-        return r.mtimeMs;
+        return mediaStamp(r);
     case SectionIndexRole: {
         int lo = 0, hi = m_sections.size() - 1;
         while (lo < hi) {

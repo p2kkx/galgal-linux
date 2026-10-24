@@ -20,6 +20,12 @@ struct MediaRecord {
     std::optional<double> lat, lon;
 };
 
+// Changes whenever the file content may have changed, even if the modification time was restored (editor "replace").
+inline qint64 mediaStamp(const MediaRecord &r)
+{
+    return r.mtimeMs * 31 + r.size;
+}
+
 struct MediaFilter {
     bool favoritesOnly = false;
     QString tag;               // manual, or automatic with confidence >= minConfidence

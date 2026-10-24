@@ -65,3 +65,8 @@ Meilenstein 1 fertig, Review-Befunde behoben (siehe unten). Plan für Meilenstei
 - Symlinks auf Dateien werden zusätzlich zum Ziel indexiert.
 - Papierkorb vorschau ignoriert XMP-Orientierung; `details()` blockiert den UI-Thread; Viewer-Vorladen nutzt abweichende URL; `MediaRangeModel::setFirst` ohne Zeilen-Signale.
 - Tests: `unreadableAndVanishingFiles` lässt keine Datei mitten im Scan verschwinden.
+
+## Hinweise M2 Task 8 (Editor-Oberfläche)
+- Sichtprüfung per Screenshot (temporäres Startargument, nicht eingecheckt): Editor lädt, Vorschau, Leisten für Anpassen, Zuschneiden (Overlay mit Ecken, Drittel-Gitter) und Stift sichtbar korrekt. Layout-Fehler gefunden und behoben (Zuschneiden-Leiste war breiter als die Seite → jetzt `Flow`).
+- NICHT interaktiv geprüft (kein Eingabewerkzeug): Ziehen der Zuschneide-Ecken, Stift-Strich, Verpixeln-Ziehen mit Live-Vorschau, Schieberegler (eine Undo-Stufe je Ziehen, per Test `sliderDragCommitsOneUndoStep` abgedeckt), Speichern-Dialog, Verwerfen-Rückfrage, Strg+Z, Strg+E im Viewer.
+- Beim Ziehen im Verpixeln-Werkzeug wird pro Mausbewegung synchron neu gerendert; bei sehr großen Bildern evtl. ruckelig (Vorschau ist auf Fenstergröße begrenzt, aber der Zuschnitt wird je Aufruf aus dem Volllast-Bild kopiert).

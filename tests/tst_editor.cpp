@@ -202,6 +202,33 @@ private Q_SLOTS:
         ed.undo(); // harmless
         QCOMPARE(ed.state().rotation, 0);
     }
+    void amendReplacesTheLastStepAndRenderStateDoesNotCommit()
+    {
+        ImageEditor ed(gradient(40, 40));
+        EditState a;
+        a.brightness = 0.1;
+        ed.commit(a);
+        EditState b = a;
+        b.brightness = 0.2;
+        ed.commit(b); // first tick of a gesture is a step ...
+        b.brightness = 0.5;
+        ed.amend(b);  // ... the following ticks only change it
+        b.brightness = 0.7;
+        ed.amend(b);
+        QCOMPARE(ed.state().brightness, 0.7);
+        ed.undo();
+        QCOMPARE(ed.state().brightness, 0.1);
+        ed.undo();
+        QCOMPARE(ed.state().brightness, 0.0);
+        QVERIFY(!ed.canUndo());
+        ed.amend(a); // nothing to amend on the initial state: becomes a normal step
+        QVERIFY(ed.canUndo());
+        // preview of a state that is not committed
+        EditState tmp;
+        tmp.crop = QRect(0, 0, 10, 10);
+        QCOMPARE(ed.renderState(tmp, 0).size(), QSize(10, 10));
+        QCOMPARE(ed.state().crop, QRect());
+    }
     void renderDownscalesWithMaxEdge()
     {
         ImageEditor ed(gradient(800, 400));
