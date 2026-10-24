@@ -22,6 +22,7 @@ add_library(galgalcore STATIC
     core/LoginFlowV2.cpp
     core/WebDavClient.cpp
     core/OnlineFolderRepository.cpp
+    core/CloudThumbnails.cpp
 )
 target_compile_options(galgalcore PRIVATE -fexceptions)
 target_include_directories(galgalcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)

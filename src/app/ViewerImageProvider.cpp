@@ -12,8 +12,9 @@ namespace {
 class Response : public QQuickImageResponse, public QRunnable
 {
 public:
-    Response(qint64 id, QSize size)
-        : m_id(id)
+    Response(CloudThumbnails *cloud, qint64 id, QSize size)
+        : m_cloud(cloud)
+        , m_id(id)
         , m_size(size)
     {
         setAutoDelete(false);
@@ -24,7 +25,16 @@ public:
     void run() override
     {
         if (const auto r = MediaRepository().get(m_id)) {
-            QImageReader reader(r->path);
+            QString path = r->path;
+            if (r->source == 1) {
+                const auto local = m_cloud ? m_cloud->fullFile(*r) : std::nullopt;
+                if (!local) {
+                    Q_EMIT finished();
+                    return;
+                }
+                path = *local;
+            }
+            QImageReader reader(path);
             reader.setAutoTransform(false);
             const QSize full = reader.size();
             const bool swap = r->orientation >= 5; // requested size is in displayed orientation
@@ -40,6 +50,7 @@ public:
     }
 
 private:
+    CloudThumbnails *m_cloud;
     qint64 m_id;
     QSize m_size;
     QImage m_image;
@@ -54,7 +65,7 @@ ViewerImageProvider::ViewerImageProvider()
 
 QQuickImageResponse *ViewerImageProvider::requestImageResponse(const QString &id, const QSize &requestedSize)
 {
-    auto *response = new Response(id.section(QLatin1Char('?'), 0, 0).toLongLong(), requestedSize);
+    auto *response = new Response(m_cloud, id.section(QLatin1Char('?'), 0, 0).toLongLong(), requestedSize);
     m_pool.start(response);
     return response;
 }

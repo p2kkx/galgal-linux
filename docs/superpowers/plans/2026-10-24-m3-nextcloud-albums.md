@@ -109,9 +109,9 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Consumes:** `WebDavClient::get/getRange`, `ImageTransform::applyOrientation`, `MetadataReader`. **Produces:** `class CloudThumbnails { CloudThumbnails(const QString &cacheDir, std::function<std::unique_ptr<WebDavClient>()> clientFactory); QImage thumbnail(const MediaRecord &cloudRow); /* 400 px lange Kante, JPEG q75, EXIF-Rotation selbst angewendet, im Cache unter Hash(remote_path+etag+size) */ std::optional<QString> fullFile(const MediaRecord &cloudRow); /* lädt frisch (nie aus dem Thumbnail-Cache) in ein Temp-/Cache-Verzeichnis, gibt lokalen Pfad zurück */ void clear(); qint64 sizeBytes() const; void setKeepPermanently(bool); };` Ohne Verbindung: `thumbnail` gibt ein Platzhalter-/Null-Bild zurück, kein Absturz, nichts Kaputtes im Cache. `image://thumb/<id>` und `image://viewer/<id>` erkennen `source!=0` und nutzen `CloudThumbnails`.
 
-- [ ] **Step 1: Tests** – `thumbnailIs400pxAndRotated` (Fake liefert JPEG mit Orientation 6 → hochkant, lange Kante 400); `cachedByEtag` (zweiter Aufruf ohne Request, neuer ETag → neuer Request); `offlineGivesNullAndCachesNothing`; `fullFileIsFreshEveryTime`; `clearEmptiesCache`; `videoSidecarIsReadWhenPresent` (`.thumb_<video>.jpg` im Fake → wird als Video-Thumbnail genutzt; nur lesen, Erzeugen folgt mit Video in M4).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Nextcloud: cloud thumbnails and full images`.
+- [x] **Step 1: Tests** – `thumbnailIs400pxAndRotated` (Fake liefert JPEG mit Orientation 6 → hochkant, lange Kante 400); `cachedByEtag` (zweiter Aufruf ohne Request, neuer ETag → neuer Request); `offlineGivesNullAndCachesNothing`; `fullFileIsFreshEveryTime`; `clearEmptiesCache`; `videoSidecarIsReadWhenPresent` (`.thumb_<video>.jpg` im Fake → wird als Video-Thumbnail genutzt; nur lesen, Erzeugen folgt mit Video in M4).
+- [x] **Step 2–4:** (Abweichung: Konstruktor `(cacheDir, permanentDir, clientFactory)` – „dauerhaft speichern" schreibt in das Datenverzeichnis; die Provider bekommen `setCloud(CloudThumbnails*)`, verdrahtet wird in Task 7; Provider-Zweig nicht per Test, nur Kernklasse) FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Nextcloud: cloud thumbnails and full images`.
 
 ### Task 5: Nextcloud-Desktop-Client erkennen
 
