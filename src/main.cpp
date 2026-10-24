@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
         options.hideHidden = Settings::hideHiddenFolders();
         options.excludedFolders = Settings::excludedFolders();
         options.writeTagsToFiles = Settings::writeTagsToFiles();
-        options.syncFolders = NextcloudClientConfig::read();
+        options.syncFolders = NextcloudClientConfig::forAccount(NextcloudClientConfig::read(), Settings::ncServer(), Settings::ncLoginName());
         gallery.configure(options);
     };
     auto *tagController = new TagController(&app);
@@ -134,6 +134,7 @@ int main(int argc, char *argv[])
         Settings::setNcLoginName(a.loginName);
         Settings::self()->save();
     });
+    QObject::connect(nextcloud, &NextcloudController::accountChanged, &gallery, [&](const NextcloudAccount &) { configureGallery(); gallery.rescan(); });
     QObject::connect(nextcloud, &NextcloudController::loginUrlReady, &app, [](const QUrl &url) { QDesktopServices::openUrl(url); });
     QObject::connect(nextcloud, &NextcloudController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
     auto *albums = new AlbumController(nextcloud, &app);

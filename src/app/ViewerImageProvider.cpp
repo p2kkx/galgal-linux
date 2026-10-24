@@ -4,7 +4,10 @@
 #include <QQuickImageResponse>
 #include <QRunnable>
 
+#include <QFile>
+
 #include "ImageTransform.h"
+#include "MetadataReader.h"
 #include "MediaRepository.h"
 
 namespace {
@@ -26,6 +29,8 @@ public:
     {
         if (const auto r = MediaRepository().get(m_id)) {
             QString path = r->path;
+            int orientation = r->orientation;
+            bool temporary = false;
             if (r->source == 1) {
                 const auto local = m_cloud ? m_cloud->fullFile(*r) : std::nullopt;
                 if (!local) {
@@ -33,18 +38,27 @@ public:
                     return;
                 }
                 path = *local;
+                temporary = true;
+                // the index has no orientation for pure cloud pictures: it comes from the downloaded file
+                orientation = MetadataReader::read(path).orientation;
+                if (orientation != r->orientation) {
+                    MediaRepository().updateOrientation(r->id, orientation);
+                }
             }
             QImageReader reader(path);
             reader.setAutoTransform(false);
             const QSize full = reader.size();
-            const bool swap = r->orientation >= 5; // requested size is in displayed orientation
+            const bool swap = orientation >= 5; // requested size is in displayed orientation
             if (m_size.isValid() && full.isValid()) {
                 const QSize target = swap ? m_size.transposed() : m_size;
                 if (full.width() > target.width() || full.height() > target.height()) {
                     reader.setScaledSize(full.scaled(target, Qt::KeepAspectRatio));
                 }
             }
-            m_image = applyOrientation(reader.read(), r->orientation);
+            m_image = applyOrientation(reader.read(), orientation);
+            if (temporary) {
+                QFile::remove(path); // a fresh download for every view must not pile up in the cache
+            }
         }
         Q_EMIT finished();
     }

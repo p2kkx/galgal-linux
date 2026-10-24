@@ -24,6 +24,7 @@ void mergeInto(qint64 keepId, qint64 dropId)
     exec(QStringLiteral("UPDATE media SET favorite = 1 WHERE id = ? AND (SELECT favorite FROM media WHERE id = ?) = 1"), {keepId, dropId});
     exec(QStringLiteral("UPDATE OR IGNORE media_tags SET media_id = ? WHERE media_id = ?"), {keepId, dropId});
     exec(QStringLiteral("UPDATE OR IGNORE media_people SET media_id = ? WHERE media_id = ?"), {keepId, dropId});
+    exec(QStringLiteral("UPDATE OR IGNORE album_items SET media_id = ? WHERE media_id = ?"), {keepId, dropId}); // albums follow the picture
     exec(QStringLiteral("DELETE FROM media WHERE id = ?"), {dropId});
 }
 

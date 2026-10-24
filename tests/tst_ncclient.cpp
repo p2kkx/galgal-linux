@@ -8,6 +8,7 @@
 #include "FakeNextcloud.h"
 #include "LibraryScanner.h"
 #include "MediaRepository.h"
+#include "AlbumRepository.h"
 #include "NextcloudClientConfig.h"
 #include "OnlineFolderRepository.h"
 #include "TagRepository.h"
@@ -75,6 +76,36 @@ private Q_SLOTS:
         QCOMPARE(c.remotePath, QString("/Ärger & 100%"));
         QCOMPARE(c.server, QString("https://h/nextcloud"));
         QCOMPARE(c.loginName, QString("bob"));
+    }
+    void syncFoldersAreFilteredByTheConnectedAccount()
+    {
+        const QList<SyncFolder> all = NextcloudClientConfig::read(QStringLiteral(SOURCE_DIR "/data/nextcloud.cfg"));
+        QCOMPARE(NextcloudClientConfig::forAccount(all, "https://cloud.example.org", "alice").size(), 2);
+        QCOMPARE(NextcloudClientConfig::forAccount(all, "https://cloud.example.org/", "alice").size(), 2); // slash does not matter
+        QCOMPARE(NextcloudClientConfig::forAccount(all, "HTTPS://Cloud.Example.org", "alice").size(), 2);  // nor the case of the host
+        QCOMPARE(NextcloudClientConfig::forAccount(all, "https://h/nextcloud", "bob").size(), 1);
+        QVERIFY(NextcloudClientConfig::forAccount(all, "https://cloud.example.org", "bob").isEmpty());   // other user
+        QVERIFY(NextcloudClientConfig::forAccount(all, "https://other.example.org", "alice").isEmpty()); // other server
+        QVERIFY(NextcloudClientConfig::forAccount(all, "", "").isEmpty());                              // not connected
+    }
+    void mergedCloudRowTakesTheAlbumEntriesAlong()
+    {
+        setup();
+        MediaRecord cloud;
+        cloud.path = "nextcloud:/Photos/a.jpg";
+        cloud.folder = "nextcloud:/Photos";
+        cloud.name = "a.jpg";
+        cloud.type = MediaType::Photo;
+        const qint64 cloudId = MediaRepository().upsert(cloud);
+        MediaRepository().updateCloud(cloudId, 1, "/Photos/a.jpg", "e1", 0);
+        AlbumRepository albums("pc");
+        const qint64 album = albums.create("A");
+        albums.addMedia(album, {cloudId});
+        LibraryScanner().scan(options); // the desktop client downloaded the picture: the rows merge
+        const MediaRecord a = byName("a.jpg");
+        QCOMPARE(a.source, 2);
+        QCOMPARE(albums.mediaIds(album), QList<qint64>{a.id}); // still a member
+        QVERIFY(albums.items(album)[0].available());
     }
     void missingOrBrokenConfigIsEmpty()
     {

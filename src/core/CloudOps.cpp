@@ -84,9 +84,11 @@ CloudOps::OpResult CloudOps::rotate(const MediaRecord &row, bool clockwise)
         return fail(up, i18n("The picture could not be uploaded."));
     }
     m_repo.updateCloud(row.id, 1, row.remotePath, up.etag, 0);
-    MediaRecord updated = *m_repo.get(row.id);
-    updated.size = bytes.size();
-    m_repo.upsert(updated);
+    if (auto updated = m_repo.get(row.id)) {
+        updated->size = bytes.size();
+        m_repo.upsert(*updated);
+    }
+    m_repo.updateOrientation(row.id, orientation); // the viewer shows the turn at once
     return {true, {}, {}};
 }
 
@@ -149,6 +151,15 @@ CloudOps::OpResult CloudOps::uploadCopy(const MediaRecord &row, const QString &e
 
 CloudOps::OpResult CloudOps::remove(const MediaRecord &row, DeleteScope scope)
 {
+    // The scope was chosen for a whole selection; every row gets what fits it: a plain local picture is deleted
+    // locally whatever was chosen, a local + cloud picture without a cloud path counts as local, a cloud-only picture has
+    // nothing local to do.
+    if (row.source == 0 || row.remotePath.isEmpty()) {
+        scope = DeleteScope::Both;
+    }
+    if (row.source == 1 && scope == DeleteScope::LocalOnly) {
+        return {true, {}, {}};
+    }
     const bool cloudPart = scope != DeleteScope::LocalOnly && row.source != 0;
     const bool localPart = scope != DeleteScope::CloudOnly && row.source != 1;
     if (cloudPart) {

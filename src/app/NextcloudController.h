@@ -95,6 +95,7 @@ private:
     };
     Snapshot snapshot() const;
     void setState(State state);
+    void cleanupAfterDisconnect();
     void beginBusy();
     void endBusy();
     template<typename Work> void runOperation(Work work);
@@ -108,7 +109,7 @@ private:
     State m_state = Disconnected;
     int m_busy = 0;
     int m_generation = 0; // bumped when the account changes: late results of the old account are dropped
-    bool m_refreshing = false, m_refreshQueued = false, m_queuedForce = false;
+    bool m_refreshing = false, m_refreshQueued = false, m_queuedForce = false, m_cleanupPending = false;
     QString m_downloadFolder;
     bool m_keepThumbnails = false;
 };

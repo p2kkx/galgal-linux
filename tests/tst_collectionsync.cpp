@@ -313,6 +313,145 @@ private Q_SLOTS:
         paths.sort();
         QCOMPARE(paths, (QStringList{"../New/place/m.jpg", "../Nowhere/u.jpg"}));
     }
+    void albumEntriesAreRelinkedWhenRowsAppearLater()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/F/1.jpg", "x");
+        useDevice(0);
+        const qint64 row = cloudRow("/F/1.jpg");
+        AlbumRepository pc("pc");
+        const qint64 album = pc.create("Reise");
+        pc.addMedia(album, {row});
+        sync(nc, 0);
+        useDevice(1); // a fresh device: the album comes before the online folder listing
+        sync(nc, 1);
+        AlbumRepository phone("phone");
+        const qint64 phoneAlbum = phone.albums()[0].id;
+        QVERIFY(phone.mediaIds(phoneAlbum).isEmpty()); // not known yet: "not available"
+        QCOMPARE(phone.items(phoneAlbum).size(), 1);
+        const qint64 phoneRow = cloudRow("/F/1.jpg"); // the listing arrives
+        sync(nc, 1);                                     // nothing changed on the server
+        QCOMPARE(phone.mediaIds(phoneAlbum), QList<qint64>{phoneRow});
+        // the picture disappears and comes back as a new row (two listings missed, then it is there again)
+        MediaRepository().removeByPaths({"nextcloud:/F/1.jpg"});
+        QVERIFY(phone.mediaIds(phoneAlbum).isEmpty());
+        const qint64 again = cloudRow("/F/1.jpg");
+        sync(nc, 1);
+        QCOMPARE(phone.mediaIds(phoneAlbum), QList<qint64>{again});
+    }
+    void healingWritesATombstoneAndDoesNotPingPong()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/Bilder/a.jpg", "x"); // the picture moved from /Fotos to /Bilder; /Fotos/a.jpg is gone
+        // an album that still names the old path
+        Collection c;
+        c.id = "22222222-2222-2222-2222-222222222222";
+        c.name = "Moved";
+        c.createdAt = c.modifiedAt = "2026-10-01T00:00:00.000Z";
+        c.modifiedBy = "phone";
+        CollectionItem it;
+        it.path = "../Fotos/a.jpg";
+        it.name = "a.jpg";
+        it.size = 1;
+        it.addedAt = "2026-10-01T00:00:00.000Z";
+        c.items << it;
+        nc.putFile(kDir + "/Moved.galgal.json", CollectionFile::toJson(c));
+        // pc knows /Bilder, the phone still has the old row and cannot heal
+        useDevice(0);
+        cloudRow("/Bilder/a.jpg", 1);
+        useDevice(1);
+        cloudRow("/Fotos/a.jpg", 1);
+        int puts = 0;
+        for (int round = 0; round < 4; ++round) {
+            for (int device : {0, 1}) {
+                useDevice(device);
+                nc.clearRequests();
+                sync(nc, device);
+                puts += nc.requestCount("PUT");
+            }
+        }
+        // after the first healing round trip nothing is written any more
+        QVERIFY2(puts <= 3, qPrintable(QString("PUT count: %1").arg(puts)));
+        nc.clearRequests();
+        for (int device : {0, 1}) {
+            useDevice(device);
+            sync(nc, device);
+        }
+        QCOMPARE(nc.requestCount("PUT"), 0);
+        // the file names the new path and carries a tombstone for the old one
+        const Collection written = readRemote(nc, "Moved.galgal.json");
+        QStringList paths;
+        for (const auto &i : written.items) {
+            paths << i.path;
+        }
+        QVERIFY(paths.contains("../Bilder/a.jpg"));
+        QVERIFY(!paths.contains("../Fotos/a.jpg"));
+    }
+    void healingOnlyWhenTheOldPathIsGoneOnTheServer()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/Alt/a.jpg", "x"); // the old path is still valid …
+        nc.putFile("/Neu/a.jpg", "x"); // … and the same name + size exists elsewhere
+        Collection c;
+        c.id = "33333333-3333-3333-3333-333333333333";
+        c.name = "Keep";
+        c.createdAt = c.modifiedAt = "2026-10-01T00:00:00.000Z";
+        c.modifiedBy = "phone";
+        CollectionItem it;
+        it.path = "../Alt/a.jpg";
+        it.name = "a.jpg";
+        it.size = 1;
+        it.addedAt = "2026-10-01T00:00:00.000Z";
+        c.items << it;
+        nc.putFile(kDir + "/Keep.galgal.json", CollectionFile::toJson(c));
+        useDevice(0);
+        cloudRow("/Neu/a.jpg", 1); // this device only knows the other copy
+        sync(nc, 0);
+        AlbumRepository pc("pc");
+        const auto items = pc.items(pc.albums()[0].id);
+        QCOMPARE(items.size(), 1);
+        QCOMPARE(items[0].key, QString("/Alt/a.jpg")); // not rewritten: it is valid for everybody else
+        QCOMPARE(readRemote(nc, "Keep.galgal.json").items[0].path, QString("../Alt/a.jpg"));
+    }
+    void lostDeleteAfterRenameDoesNotFlipFlop()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/F/1.jpg", "x");
+        useDevice(0);
+        AlbumRepository pc("pc");
+        const qint64 album = pc.create("Old name");
+        pc.addMedia(album, {cloudRow("/F/1.jpg")});
+        sync(nc, 0);
+        const QByteArray oldFile = nc.file(kDir + "/Old name.galgal.json");
+        pc.rename(album, "New name");
+        sync(nc, 0);
+        QCOMPARE(remoteFiles(nc), QStringList{"New name.galgal.json"});
+        // the removal of the old file got lost (e.g. the network dropped): it is back on the server
+        nc.putFile(kDir + "/Old name.galgal.json", oldFile);
+        QStringList names;
+        for (int i = 0; i < 4; ++i) {
+            sync(nc, 0);
+            names << pc.get(album)->remoteFile;
+        }
+        QCOMPARE(remoteFiles(nc), QStringList{"New name.galgal.json"}); // the stale copy is cleaned up
+        QCOMPARE(QSet<QString>(names.begin(), names.end()).size(), 1);  // and the album does not hop between file names
+        QCOMPARE(names[0], QString("New name.galgal.json"));
+    }
+    void timestampsInTheFileEndWithZ()
+    {
+        FakeNextcloud nc;
+        useDevice(0);
+        AlbumRepository pc("pc");
+        pc.addMedia(pc.create("Z"), {});
+        sync(nc, 0);
+        const QByteArray json = nc.file(kDir + "/Z.galgal.json");
+        const QJsonObject o = QJsonDocument::fromJson(json).object();
+        for (const char *key : {"createdAt", "modifiedAt"}) {
+            const QString v = o[key].toString();
+            QVERIFY2(v.endsWith("Z") && v.contains('T'), qPrintable(v));
+            QVERIFY2(!v.contains("+00:00"), qPrintable(v));
+        }
+    }
     void sameIdTwoFilesNewestWins()
     {
         FakeNextcloud nc;

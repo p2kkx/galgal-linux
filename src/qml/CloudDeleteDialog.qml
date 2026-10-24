@@ -15,14 +15,14 @@ Kirigami.PromptDialog {
     subtitle: kind === 1
         ? i18np("Delete %1 item from Nextcloud? It stays in the server's own trash for a while, but galgal cannot restore it.",
                 "Delete %1 items from Nextcloud? They stay in the server's own trash for a while, but galgal cannot restore them.", ids.length)
-        : i18n("These pictures exist on this computer and in Nextcloud.")
+        : i18n("These pictures exist on this computer and in Nextcloud. If the Nextcloud desktop client syncs them, it carries a deletion over to the other side.")
     standardButtons: Kirigami.Dialog.Cancel
     customFooterActions: [
         Kirigami.Action {
             text: i18n("Delete from Nextcloud")
             icon.name: "edit-delete"
             visible: dialog.kind === 1
-            onTriggered: { dialog.chosen(1); dialog.close(); }
+            onTriggered: { dialog.chosen(2); dialog.close(); } // every row gets what fits it (cloud-only: the cloud copy)
         },
         Kirigami.Action {
             text: i18n("This computer only")

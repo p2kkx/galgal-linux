@@ -144,6 +144,20 @@ void NextcloudController::disconnectAccount()
         m_password.clear();
     }
     ++m_generation;
+    setState(Disconnected);
+    Q_EMIT loginRunningChanged();
+    Q_EMIT accountChanged(NextcloudAccount{});
+    // A refresh that is still running would put rows back after the cleanup: wait for it (its client is useless now).
+    if (m_refreshing) {
+        m_cleanupPending = true;
+    } else {
+        cleanupAfterDisconnect();
+    }
+}
+
+void NextcloudController::cleanupAfterDisconnect()
+{
+    m_cleanupPending = false;
     QSqlDatabase db = Database::connection();
     db.transaction();
     QSqlQuery q(db);
@@ -152,10 +166,7 @@ void NextcloudController::disconnectAccount()
     q.exec(QStringLiteral("DELETE FROM online_folders"));
     db.commit();
     m_thumbs.clear();
-    setState(Disconnected);
     Q_EMIT thumbnailBytesChanged();
-    Q_EMIT loginRunningChanged();
-    Q_EMIT accountChanged(NextcloudAccount{});
     Q_EMIT cloudDataChanged();
 }
 
@@ -215,6 +226,11 @@ void NextcloudController::refreshNow(bool force)
         watcher->deleteLater();
         m_refreshing = false;
         endBusy();
+        if (m_cleanupPending) {
+            cleanupAfterDisconnect(); // the account went away while this ran
+            Q_EMIT refreshFinished();
+            return;
+        }
         if (generation == m_generation) {
             if (!r.failed) {
                 setState(Connected);

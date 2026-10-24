@@ -18,7 +18,7 @@ constexpr int kMaxRounds = 5;
 
 QString iso(qint64 ms)
 {
-    return QDateTime::fromMSecsSinceEpoch(ms, QTimeZone::utc()).toString(Qt::ISODateWithMs);
+    return QDateTime::fromMSecsSinceEpoch(ms).toUTC().toString(Qt::ISODateWithMs); // "…Z", as the format wants
 }
 
 qint64 msOf(const QString &isoString)
@@ -157,6 +157,7 @@ void CollectionSync::applyToDb(qint64 albumId, const Collection &merged)
 {
     const DbIndex index;
     QList<AlbumItemInfo> items;
+    QList<AlbumRemovedInfo> healedTombstones;
     for (const CollectionItem &ci : merged.items) {
         AlbumItemInfo info;
         info.name = ci.name;
@@ -170,16 +171,49 @@ void CollectionSync::applyToDb(qint64 albumId, const Collection &merged)
         if (!ci.localOnlyDevice.isEmpty()) {
             info.key = localKey(ci.localOnlyDevice, ci.name, ci.size);
         } else {
-            const QString healed = CollectionFile::healedPath(ci, m, m_dir, index);
-            info.key = CollectionFile::resolvePath(m_dir, healed.isEmpty() ? ci.path : healed);
+            QString healed = CollectionFile::healedPath(ci, m, m_dir, index);
+            const QString oldKey = CollectionFile::resolvePath(m_dir, ci.path);
+            // Correct the path only if the old one is really gone on the server; otherwise it is valid for every other
+            // device and this one merely has not indexed it. The old key gets a tombstone so devices cannot revive it.
+            if (!healed.isEmpty() && m_dav.stat(oldKey).status != 404) {
+                healed.clear();
+            }
+            info.key = healed.isEmpty() ? oldKey : CollectionFile::resolvePath(m_dir, healed);
+            if (!healed.isEmpty() && info.key != oldKey) {
+                healedTombstones.append({oldKey, QDateTime::currentMSecsSinceEpoch()});
+            }
         }
         items.append(info);
     }
-    QList<AlbumRemovedInfo> removed;
+    QList<AlbumRemovedInfo> removed = healedTombstones;
     for (const CollectionRemoved &r : merged.removed) {
         removed.append({r.path.isEmpty() ? localKey(r.device, r.name, r.size) : CollectionFile::resolvePath(m_dir, r.path), msOf(r.removedAt)});
     }
     m_albums.replaceContents(albumId, merged.name, msOf(merged.modifiedAt), items, removed);
+}
+
+// Entries whose picture was not known when the album arrived (or whose row was replaced since) get linked as soon as
+// the picture is in the index. Needs no network and does not wait for a change on the server.
+void CollectionSync::relinkUnmatched()
+{
+    const DbIndex index;
+    for (const Album &album : m_albums.albums()) {
+        for (const AlbumItemInfo &info : m_albums.items(album.id)) {
+            if (info.available()) {
+                continue;
+            }
+            CollectionItem ci;
+            ci.name = info.name;
+            ci.size = info.size;
+            ci.takenAt = info.takenAt;
+            ci.localOnlyDevice = info.localOnlyDevice;
+            ci.path = info.localOnlyDevice.isEmpty() ? CollectionFile::relativePath(m_dir, info.key) : QString();
+            const CollectionFile::Match m = CollectionFile::match(ci, m_dir, index, m_device);
+            if (m.mediaId > 0) {
+                m_albums.setItemMedia(album.id, info.key, m.mediaId);
+            }
+        }
+    }
 }
 
 bool CollectionSync::sameContent(const Collection &a, const Collection &b)
@@ -353,6 +387,7 @@ CollectionSync::Result CollectionSync::syncAll()
 {
     Result res;
     m_existingNames.clear();
+    relinkUnmatched();
     if (failed(m_dav.mkcolRecursive(m_dir), res)) {
         return res;
     }
@@ -385,6 +420,31 @@ CollectionSync::Result CollectionSync::syncAll()
         if (const auto parsed = CollectionFile::fromJson(get.body, nullptr)) {
             remotes.append({name, e.etag, *parsed});
         } // not ours / broken: left alone, never overwritten
+    }
+    // A file with the id of a known album under another name means a duplicate (a lost removal after a rename, two devices
+    // renaming at once): the album's own file takes part in the choice even though it did not change.
+    QSet<QString> fetched;
+    for (const RemoteFile &r : std::as_const(remotes)) {
+        fetched.insert(r.name);
+    }
+    const QList<RemoteFile> firstRound = remotes;
+    for (const RemoteFile &r : firstRound) {
+        const auto album = m_albums.findByUuid(r.collection.id);
+        if (!album || album->remoteFile.isEmpty() || album->remoteFile == r.name || fetched.contains(album->remoteFile)) {
+            continue;
+        }
+        for (const DavEntry &e : entries) {
+            if (e.path.endsWith(QLatin1Char('/') + album->remoteFile)) {
+                const DavResult get = m_dav.get(e.path);
+                if (failed(get, res)) {
+                    return res;
+                }
+                if (const auto parsed = CollectionFile::fromJson(get.body, nullptr)) {
+                    remotes.append({album->remoteFile, e.etag, *parsed});
+                    fetched.insert(album->remoteFile);
+                }
+            }
+        }
     }
     // several files with one id: the newest wins, the others are removed afterwards
     QHash<QString, QList<int>> byId;

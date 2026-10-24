@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 committet, 34/34 Tests grün. Als Nächstes: frischer Reviewer über M3, Befunde beheben, dann Plan für Meilenstein 4 (Video, Analyse-Pipeline, Suche, Karte) schreiben und dem Nutzer geben. Plan M3: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md`.
+Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 committet, 34/34 Tests grün. Review M3 abgearbeitet (siehe unten). Als Nächstes: Plan für Meilenstein 4 (Video, Analyse-Pipeline, Suche, Karte) schreiben und dem Nutzer geben. Plan M3: `docs/superpowers/plans/2026-10-24-m3-nextcloud-albums.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -110,3 +110,9 @@ Meilenstein 3 (Nextcloud, Alben + Collections-Format) umgesetzt, Tasks 0–15 co
 - Voll-Build `-j1`: nur Qt-Paketrauschen (`-Wmissing-include-dirs`) und das alte `-Wmissing-field-initializers` in `tst_scanner.cpp`; Deprecation-Warnungen (`Qt::UTC`, `fromUcs4`) behoben. `po/` neu extrahiert (281 Meldungen), `msgfmt -c` ok.
 - Zum Nutzertest: gegen das **echte** Nextcloud nur mit ausdrücklichem Okay (Login Flow v2 im Browser, Listing, Album-Sync, Cloud-Löschen!). Wichtig vorab: Backup des `galgal-collections`-Ordners, falls der Server schon Album-Dateien enthält.
 - Bekannte Lücken M3: Bearbeiten reiner Cloud-Bilder, Cloud-Details (EXIF) im Details-Panel, Papierkorb-Ansicht für Cloud-Löschen, Browsen ungewählter Online-Ordner, Upload großer Videos liest die Datei komplett in den Speicher.
+
+## Review M3 (frischer Reviewer, Opus) – behoben
+- Kritisch: (C1) Sync-Ordner fremder Desktop-Client-Konten wurden mit dem verbundenen Konto verknüpft → `NextcloudClientConfig::forAccount`, bei Kontowechsel neu konfiguriert.
+- Wichtig: (I1) Album-Einträge wurden nie neu zugeordnet, wenn Bildzeilen später entstanden/ersetzt wurden → `relinkUnmatched()` bei jedem Sync, `CloudLinker::mergeInto` zieht Albumeinträge mit. (I2) Selbstheilung erzeugte Ping-Pong → heilt nur, wenn der alte Pfad auf dem Server fehlt (404), schreibt einen Tombstone für den alten Schlüssel. (I3) doppelte IDs bei unveränderter Datei (verlorenes Löschen nach Umbenennen) → die unveränderte Eigendatei nimmt an der Auswahl teil. (I4) Zeitstempel enden wieder auf `Z`. (I5) Löschen bei gemischter Auswahl: der Umfang wird je Zeile abgebildet (lokal → lokal, nur-Cloud → Cloud, beides → beides). (I7) Trennen während Refresh räumt erst nach Ende des Refreshs auf. (I8) Viewer liest die Orientierung reiner Cloud-Bilder aus der geladenen Datei, Drehen speichert sie. (I9) Vollbild-Downloads werden nach dem Dekodieren gelöscht.
+- Nutzerentscheidung offen (I6): Bei Dateien im Desktop-Sync-Ordner übertragen „Nur dieser Computer“ / „Nur Nextcloud“ die Löschung über den Sync-Client ohnehin auf die andere Seite. Annahme: drei Optionen bleiben, der Dialog erklärt es. Alternative: bei Sync-Ordner-Dateien nur „Überall löschen“.
+- Zurückgestellt (Minor M1–M18, Liste im Ledger/oben): u.a. F5 aktualisiert Online-Ordner nicht, kaputte Vorgabe-URL im ZIP-Speichern-Dialog, nicht verfügbare Album-Einträge lassen sich nicht entfernen, ein fehlschlagendes GET bricht den Album-Sync ab, leerer ETag → Schreiben ohne If-Match.

@@ -78,6 +78,7 @@ private Q_SLOTS:
         const MediaRecord after = *repo.get(row.id);
         QCOMPARE(after.remoteEtag, nc.etagOf("/P/a.jpg"));
         QCOMPARE(after.size, nc.file("/P/a.jpg").size());
+        QCOMPARE(after.orientation, 6); // the viewer shows the turn at once
         // somebody else changed the file meanwhile: refuse, leave the server alone
         row = after;
         nc.putFile("/P/a.jpg", jpegBytes(30, 30), QDateTime::fromSecsSinceEpoch(kMtime, QTimeZone::utc()));
@@ -201,6 +202,71 @@ private Q_SLOTS:
                 QVERIFY(!after.has_value());
             }
         }
+    }
+    void mixedSelectionScopesPerRow()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/P/cloud.jpg", jpegBytes());
+        nc.putFile("/P/both.jpg", jpegBytes());
+        auto dav = client(nc);
+        MediaRepository repo;
+        QStringList trashed;
+        CloudOps ops(dav, repo, [&](const QString &path) {
+            trashed << path;
+            return QFile::remove(path);
+        });
+        auto localFile = [&](const QString &name) {
+            const QString path = work.filePath(name);
+            QFile f(path);
+            f.open(QIODevice::WriteOnly);
+            f.write(jpegBytes());
+            return path;
+        };
+        MediaRecord plain;
+        plain.path = localFile("plain.jpg");
+        plain.folder = work.path();
+        plain.name = "plain.jpg";
+        plain.id = addRow(plain);
+        MediaRecord both;
+        both.path = localFile("both.jpg");
+        both.folder = work.path();
+        both.name = "both.jpg";
+        both.source = 2;
+        both.remotePath = "/P/both.jpg";
+        both.id = addRow(both);
+        repo.updateCloud(both.id, 2, "/P/both.jpg", nc.etagOf("/P/both.jpg"), 0);
+        const MediaRecord cloud = cloudRow(nc, "/P/cloud.jpg");
+        // the dialog's "delete everywhere" applies to every row in the way that fits it
+        for (const auto &row : {plain, *repo.get(both.id), cloud}) {
+            QVERIFY(ops.remove(row, CloudOps::DeleteScope::Both).ok);
+        }
+        QCOMPARE(trashed.size(), 2); // plain + both, in the local trash
+        QVERIFY(!nc.exists("/P/cloud.jpg"));
+        QVERIFY(!nc.exists("/P/both.jpg"));
+        QCOMPARE(repo.list(SortMode::Name, false).size(), 0);
+        // a plain local picture is never turned into a phantom cloud row, whatever scope was chosen
+        MediaRecord again;
+        again.path = localFile("again.jpg");
+        again.folder = work.path();
+        again.name = "again.jpg";
+        again.id = addRow(again);
+        QVERIFY(ops.remove(again, CloudOps::DeleteScope::LocalOnly).ok);
+        QCOMPARE(repo.list(SortMode::Name, false).size(), 0);
+        // "cloud only" on a plain local picture still deletes the picture the user selected
+        MediaRecord third;
+        third.path = localFile("third.jpg");
+        third.folder = work.path();
+        third.name = "third.jpg";
+        third.id = addRow(third);
+        QVERIFY(ops.remove(third, CloudOps::DeleteScope::CloudOnly).ok);
+        QVERIFY(!QFile::exists(third.path));
+        QCOMPARE(repo.list(SortMode::Name, false).size(), 0);
+        // a cloud-only picture with "this computer only" has nothing to do locally and is left alone
+        nc.putFile("/P/keep.jpg", jpegBytes());
+        const MediaRecord keep = cloudRow(nc, "/P/keep.jpg");
+        QVERIFY(ops.remove(keep, CloudOps::DeleteScope::LocalOnly).ok);
+        QVERIFY(nc.exists("/P/keep.jpg"));
+        QVERIFY(repo.get(keep.id).has_value());
     }
     void saveLocallyHandlesCollisionAndMtime()
     {

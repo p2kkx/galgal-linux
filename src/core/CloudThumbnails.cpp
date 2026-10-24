@@ -117,6 +117,7 @@ std::optional<QString> CloudThumbnails::fullFile(const MediaRecord &row)
     QTemporaryFile file(m_cacheDir + QStringLiteral("/full/XXXXXX.") + QFileInfo(row.name).suffix());
     file.setAutoRemove(false); // the caller (viewer, editor) uses the file; clear() removes them later
     if (!file.open() || file.write(res.body) != res.body.size()) {
+        file.remove(); // no partial file stays behind
         return std::nullopt;
     }
     return file.fileName();

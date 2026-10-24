@@ -4,6 +4,7 @@
 #include <QMap>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QUrl>
 
 namespace {
 
@@ -55,6 +56,29 @@ QList<SyncFolder> NextcloudClientConfig::read(const QString &cfgPath)
         }
         cfg.endGroup();
         cfg.endGroup();
+    }
+    return out;
+}
+
+QList<SyncFolder> NextcloudClientConfig::forAccount(const QList<SyncFolder> &folders, const QString &server, const QString &loginName)
+{
+    const auto normal = [](const QString &s) {
+        QUrl u(s.trimmed());
+        QString path = u.path();
+        while (path.endsWith(QLatin1Char('/'))) {
+            path.chop(1);
+        }
+        return u.scheme().toLower() + QStringLiteral("://") + u.host().toLower() + (u.port() > 0 ? QStringLiteral(":%1").arg(u.port()) : QString()) + path;
+    };
+    QList<SyncFolder> out;
+    if (server.trimmed().isEmpty() || loginName.isEmpty()) {
+        return out;
+    }
+    const QString wanted = normal(server);
+    for (const SyncFolder &f : folders) {
+        if (f.loginName == loginName && normal(f.server) == wanted) {
+            out.append(f);
+        }
     }
     return out;
 }

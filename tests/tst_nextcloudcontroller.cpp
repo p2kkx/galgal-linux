@@ -143,6 +143,23 @@ private Q_SLOTS:
         QVERIFY(!env.c->status().isEmpty());
         QCOMPARE(cloudRows(), 1);
     }
+    void disconnectDuringARefreshLeavesNothingBehind()
+    {
+        FakeNextcloud nc;
+        for (int i = 0; i < 40; ++i) {
+            nc.putFile(QString("/A/img%1.jpg").arg(i), jpeg());
+        }
+        auto env = make();
+        env.c->setAccount(NextcloudAccount{nc.url(), "alice"}, "secret");
+        env.c->setSelectedFolders({"/A"}); // a refresh is on its way
+        QSignalSpy done(env.c.get(), &NextcloudController::refreshFinished);
+        env.c->disconnectAccount();         // … and the user disconnects at once
+        QTRY_VERIFY_WITH_TIMEOUT(done.size() >= 1, 8000);
+        QTest::qWait(100);
+        QCOMPARE(cloudRows(), 0);
+        QVERIFY(env.c->selectedFolders().isEmpty());
+        QVERIFY(!env.c->connected());
+    }
     void listFolderAnswersAsynchronously()
     {
         FakeNextcloud nc;

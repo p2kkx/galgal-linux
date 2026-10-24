@@ -34,6 +34,7 @@ private:
     bool failed(const DavResult &r, Result &res) const;
     Collection toCollection(const Album &album) const;
     void applyToDb(qint64 albumId, const Collection &merged);
+    void relinkUnmatched();
     void reconcile(const RemoteFile &remote, Result &res);
     void push(qint64 albumId, Result &res);
     QString uniqueFileName(const QString &desired);
