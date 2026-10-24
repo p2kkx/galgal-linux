@@ -164,6 +164,9 @@ void FakeNextcloud::handle(QTcpSocket *socket, const Request &requestIn, const Q
 FakeNextcloud::Reply FakeNextcloud::route(const Request &request, const QString &rawPath)
 {
     if (rawPath == QLatin1String("/index.php/login/v2") && request.method == QLatin1String("POST")) {
+        if (m_loginStartStatus != 0) {
+            return {m_loginStartStatus, {}, m_loginStartBody};
+        }
         QJsonObject poll{{"token", "tok123"}, {"endpoint", QString(url() + QStringLiteral("/index.php/login/v2/poll"))}};
         QJsonObject json{{"poll", poll}, {"login", QString(url() + QStringLiteral("/index.php/login/v2/flow/tok123"))}};
         return {200, {{QStringLiteral("Content-Type"), QStringLiteral("application/json")}}, QJsonDocument(json).toJson()};

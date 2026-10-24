@@ -77,9 +77,9 @@ tests/                                FakeNextcloud, tst_credentials tst_loginfl
 
 **Interfaces – Consumes:** `FakeNextcloud`, `NextcloudAccount`, `CredentialStore`. **Produces:** `class LoginFlowV2 : QObject { explicit LoginFlowV2(QObject* = nullptr); void start(const QString &serverUrl); void cancel(); Q_SIGNALS: void loginUrlReady(const QUrl &browserUrl); void succeeded(const NextcloudAccount &account, const QString &appPassword); void failed(const QString &message); static constexpr int kPollIntervalMs = 2000, kTimeoutMs = 20 * 60 * 1000; void setPollIntervalMs(int); /* Tests */ };` Ablauf wie Handy: POST `{server}/index.php/login/v2` → `poll.token`, `poll.endpoint`, `login`; POST `endpoint` mit `token` pollen (404 = noch nicht); Antwort `server`, `loginName`, `appPassword`. Server-URL wird normalisiert (Schema ergänzen: `https://`, Slash am Ende weg; `http://127.0.0.1` für Tests erlaubt).
 
-- [ ] **Step 1: Tests** – `loginSucceedsAfterBrowser` (Fake: `completeLogin` nach 2 Polls → `succeeded` mit richtigem Konto/Passwort, `loginUrlReady` kam vorher); `cancelStopsPolling` (nach `cancel()` keine weiteren Requests, kein Signal); `unreachableServerFails` (Fake `setOffline` → `failed` mit lesbarer Meldung); `notANextcloudFails` (Antwort ohne `poll` → `failed`); `timeoutFails` (`setTimeoutMs` per Test, ohne Warten); `urlNormalisation` (`cloud.example.org/` → `https://cloud.example.org`); `passwordNeverLogged` (Test installiert `qInstallMessageHandler`, sammelt Ausgaben, App-Passwort darf in keiner vorkommen).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Nextcloud: login flow v2`.
+- [x] **Step 1: Tests** – `loginSucceedsAfterBrowser` (Fake: `completeLogin` nach 2 Polls → `succeeded` mit richtigem Konto/Passwort, `loginUrlReady` kam vorher); `cancelStopsPolling` (nach `cancel()` keine weiteren Requests, kein Signal); `unreachableServerFails` (Fake `setOffline` → `failed` mit lesbarer Meldung); `notANextcloudFails` (Antwort ohne `poll` → `failed`); `timeoutFails` (`setTimeoutMs` per Test, ohne Warten); `urlNormalisation` (`cloud.example.org/` → `https://cloud.example.org`); `passwordNeverLogged` (Test installiert `qInstallMessageHandler`, sammelt Ausgaben, App-Passwort darf in keiner vorkommen).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Nextcloud: login flow v2`.
 
 ### Task 2: WebDavClient
 

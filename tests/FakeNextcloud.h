@@ -35,6 +35,8 @@ public:
     QString etagOf(const QString &path) const { return m_files.value(path).etag; }
     QStringList files() const { return m_files.keys(); }
 
+    // Answer of the very first Login Flow request (e.g. a server that is not a Nextcloud); status 0 = default behaviour
+    void setLoginStartResponse(int status, const QByteArray &body) { m_loginStartStatus = status; m_loginStartBody = body; }
     void setOffline(bool offline) { m_offline = offline; } // connections are closed at once
     void setStatusOverride(int status) { m_status = status; } // every WebDAV request answers with this status, 0 = off
     void setSilent(bool silent) { m_silent = silent; }      // accept but never answer (timeouts)
@@ -74,5 +76,7 @@ private:
     bool m_loginDone = false;
     bool m_offline = false, m_silent = false;
     int m_status = 0;
+    int m_loginStartStatus = 0;
+    QByteArray m_loginStartBody;
     int m_etagCounter = 0;
 };

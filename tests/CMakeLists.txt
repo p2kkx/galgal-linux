@@ -38,3 +38,4 @@ target_compile_options(tst_xmptags PRIVATE -fexceptions)
 target_compile_definitions(tst_xmptags PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 galgal_test(tst_credentials fakenextcloud)
+galgal_test(tst_loginflow fakenextcloud)

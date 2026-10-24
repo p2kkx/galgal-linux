@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QMetaType>
 #include <QString>
 #include <QUrl>
 
@@ -16,3 +17,5 @@ struct NextcloudAccount {
     // Inverse for hrefs of a multistatus answer (absolute URL or just a path): decoded, leading "/", no trailing "/".
     QString remoteFromDav(const QUrl &href) const;
 };
+
+Q_DECLARE_METATYPE(NextcloudAccount)
