@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 4 (Video, Analyse, Suche, Karte) umgesetzt, Tasks 0–14 committet, 49/49 Tests grün, Voll-Build `-j1` ohne eigene Warnungen. Als Nächstes: Review M4 (frischer Opus-Reviewer), Befunde beheben, M5-Plan schreiben; danach (Nutzerwunsch, zuletzt): Settings-Seite neu anordnen, auswählbares modernes Design, größere Menü-Icons. Plan M4: `docs/superpowers/plans/2026-10-25-m4-video-analysis-search-map.md`.
+Meilenstein 4 fertig und reviewt (Befunde behoben, Minor im Ledger). Meilenstein 5 (Duplikate, Backup, Teilen, Kindermodus, Standard-Viewer, Easter Eggs, 100k, UI-Politur) ist geplant (`docs/superpowers/plans/2026-10-25-m5-duplicates-backup-share-kids-polish.md`) und wird ohne Wartezeit auf Durchsicht umgesetzt (Nutzer afk). Die UI-Politur (Task 10: Einstellungen aufräumen, auswählbares modernes Design, größere Menü-Icons) kommt zuletzt.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.

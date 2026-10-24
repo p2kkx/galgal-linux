@@ -48,8 +48,8 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 ### Task 0: Plan-Abnahme und Vorbereitung
 
-- [ ] **Step 1:** Ledger anlegen (`.superpowers/sdd/2026-10-25-m5-duplicates-backup-share-kids-polish/progress.md`), Pre-Flight-Zeilen für gemeinsame Schnittstellen (`ServiceUnits` Analyse ↔ Backup, `FakeNextcloud` Upload ↔ `BackupRunner`).
-- [ ] **Step 2:** `PROGRESS.md` „Stand" auf M5 umstellen. Commit `Plan M5: ledger and progress`.
+- [x] **Step 1:** Ledger anlegen (`.superpowers/sdd/2026-10-25-m5-duplicates-backup-share-kids-polish/progress.md`), Pre-Flight-Zeilen für gemeinsame Schnittstellen (`ServiceUnits` Analyse ↔ Backup, `FakeNextcloud` Upload ↔ `BackupRunner`).
+- [x] **Step 2:** `PROGRESS.md` „Stand" auf M5 umstellen. Commit `Plan M5: ledger and progress`.
 
 ### Task 1: Perceptual Hash und Duplikatsuche (Kern)
 
