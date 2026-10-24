@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: galgal-linux\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 18:57+0200\n"
+"POT-Creation-Date: 2026-10-24 20:07+0200\n"
 "PO-Revision-Date: 2026-10-24 19:00+0200\n"
 "Last-Translator: Alex <alex.lange@posteo.de>\n"
 "Language-Team: German\n"
@@ -15,59 +15,79 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/main.cpp:40 src/qml/Main.qml:9 src/qml/Main.qml:61
-msgid "galgal"
-msgstr "galgal"
+#: src/app/EditorController.cpp:78
+msgid "The photo is no longer in the library."
+msgstr "Das Foto ist nicht mehr in der Bibliothek."
 
-#: src/main.cpp:41
-msgid "Photo and video gallery"
-msgstr "Foto- und Videogalerie"
+#: src/app/EditorController.cpp:95
+msgid "The photo cannot be edited: %1"
+msgstr "Das Foto kann nicht bearbeitet werden: %1"
 
-#: src/app/ViewerController.cpp:115
+#: src/app/EditorController.cpp:233
+msgid "There is no photo to save."
+msgstr "Es gibt kein Foto zum Speichern."
+
+#: src/app/EditorController.cpp:264
+msgid "The file is write-protected. Save a copy instead."
+msgstr "Die Datei ist schreibgeschützt. Speichern Sie stattdessen eine Kopie."
+
+#: src/app/EditorController.cpp:267
+msgid "This format cannot be replaced. Save a copy instead."
+msgstr "Dieses Format kann nicht ersetzt werden. Speichern Sie stattdessen eine Kopie."
+
+#: src/app/EditorController.cpp:270
+msgid "Saving failed: %1"
+msgstr "Speichern fehlgeschlagen: %1"
+
+#: src/app/ViewerController.cpp:118
 msgid "This file is write-protected and cannot be rotated."
 msgstr "Diese Datei ist schreibgeschützt und kann nicht gedreht werden."
 
-#: src/app/ViewerController.cpp:118
-msgid "This file type cannot be rotated losslessly (HEIC, AVIF, GIF and videos are not supported)."
-msgstr "Dieser Dateityp lässt sich nicht verlustfrei drehen (HEIC, AVIF, GIF und Videos werden nicht unterstützt)."
-
 #: src/app/ViewerController.cpp:121
+msgid ""
+"This file type cannot be rotated losslessly (HEIC, AVIF, GIF and videos are "
+"not supported)."
+msgstr ""
+"Dieser Dateityp lässt sich nicht verlustfrei drehen (HEIC, AVIF, GIF und "
+"Videos werden nicht unterstützt)."
+
+#: src/app/ViewerController.cpp:124
 msgid "Rotating failed; the file was left unchanged."
 msgstr "Drehen fehlgeschlagen; die Datei blieb unverändert."
 
-#: src/app/ViewerController.cpp:193
+#: src/app/ViewerController.cpp:196
 msgid "Date taken"
 msgstr "Aufnahmedatum"
 
-#: src/app/ViewerController.cpp:194
+#: src/app/ViewerController.cpp:197
 msgid "Modified"
 msgstr "Geändert"
 
-#: src/app/ViewerController.cpp:196
+#: src/app/ViewerController.cpp:199
 msgid "Resolution"
 msgstr "Auflösung"
 
-#: src/app/ViewerController.cpp:196
+#: src/app/ViewerController.cpp:199
 msgid "%1 × %2 (%3 MP)"
 msgstr "%1 × %2 (%3 MP)"
 
-#: src/app/ViewerController.cpp:198
+#: src/app/ViewerController.cpp:201
 msgid "Camera"
 msgstr "Kamera"
 
-#: src/app/ViewerController.cpp:199
+#: src/app/ViewerController.cpp:202
 msgid "Exposure"
 msgstr "Belichtung"
 
-#: src/app/ViewerController.cpp:200
+#: src/app/ViewerController.cpp:203
 msgid "Aperture"
 msgstr "Blende"
 
-#: src/app/ViewerController.cpp:201
+#: src/app/ViewerController.cpp:204
 msgid "ISO"
 msgstr "ISO"
 
-#: src/app/ViewerController.cpp:202
+#: src/app/ViewerController.cpp:205
 msgid "Focal length"
 msgstr "Brennweite"
 
@@ -79,169 +99,35 @@ msgstr "Heute"
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: src/qml/ViewerPage.qml:35 src/qml/GalleryPage.qml:42
-msgid "Favorite"
-msgstr "Favorit"
+#: src/main.cpp:46 src/qml/Main.qml:9 src/qml/Main.qml:85
+msgid "galgal"
+msgstr "galgal"
 
-#: src/qml/ViewerPage.qml:41
-msgid "Rotate left"
-msgstr "Nach links drehen"
+#: src/main.cpp:47
+msgid "Photo and video gallery"
+msgstr "Foto- und Videogalerie"
 
-#: src/qml/ViewerPage.qml:48
-msgid "Rotate right"
-msgstr "Nach rechts drehen"
-
-#: src/qml/ViewerPage.qml:55 src/qml/GalleryPage.qml:51
-msgid "Delete"
-msgstr "Löschen"
-
-#: src/qml/ViewerPage.qml:62
-msgid "Details"
-msgstr "Details"
-
-#: src/qml/ViewerPage.qml:70
-msgid "Fullscreen"
-msgstr "Vollbild"
-
-#: src/qml/ViewerPage.qml:129
-msgid "Playback is coming in a later version"
-msgstr "Wiedergabe folgt in einer späteren Version"
-
-#: src/qml/DetailsPanel.qml:23
-msgid "Location"
-msgstr "Speicherort"
-
-#: src/qml/DetailsPanel.qml:27
-msgid "Path"
-msgstr "Pfad"
-
-#: src/qml/DetailsPanel.qml:38
-msgid "Copy path"
-msgstr "Pfad kopieren"
-
-#: src/qml/DetailsPanel.qml:43
-msgid "Size"
-msgstr "Größe"
-
-#: src/qml/DetailsPanel.qml:49
-msgid "Photo details"
-msgstr "Foto-Details"
-
-#: src/qml/DetailsPanel.qml:64
-msgid "Show fewer"
-msgstr "Weniger anzeigen"
-
-#: src/qml/DetailsPanel.qml:64
-msgid "Show all"
-msgstr "Alle anzeigen"
-
-#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:38
-msgid "Favorites"
-msgstr "Favoriten"
-
-#: src/qml/GalleryPage.qml:15 src/qml/Main.qml:32
-msgid "Gallery"
-msgstr "Galerie"
-
-#: src/qml/GalleryPage.qml:42
-msgid "Remove from favorites"
-msgstr "Aus Favoriten entfernen"
-
-#: src/qml/GalleryPage.qml:58
-msgid "Sort"
-msgstr "Sortieren"
-
-#: src/qml/GalleryPage.qml:61
-msgid "Smart date"
-msgstr "Smart-Datum"
-
-#: src/qml/GalleryPage.qml:66
-msgid "Date taken (EXIF)"
-msgstr "Aufnahmedatum (EXIF)"
-
-#: src/qml/GalleryPage.qml:71
-msgid "File created"
-msgstr "Datei erstellt"
-
-#: src/qml/GalleryPage.qml:76
-msgid "File modified"
-msgstr "Datei geändert"
-
-#: src/qml/GalleryPage.qml:81
-msgid "Name"
-msgstr "Name"
-
-#: src/qml/GalleryPage.qml:87
-msgid "Rescan"
-msgstr "Neu einlesen"
-
-#: src/qml/GalleryPage.qml:133
-msgid "No favorites yet"
-msgstr "Noch keine Favoriten"
-
-#: src/qml/GalleryPage.qml:133
-msgid "No photos or videos found"
-msgstr "Keine Fotos oder Videos gefunden"
-
-#: src/qml/GalleryPage.qml:134
-msgid "Add library folders in the settings."
-msgstr "Füge in den Einstellungen Bibliotheksordner hinzu."
-
-#: src/qml/TrashPage.qml:10 src/qml/Main.qml:44
-msgid "Trash"
-msgstr "Papierkorb"
-
-#: src/qml/TrashPage.qml:22 src/qml/TrashPage.qml:141
-msgid "Restore"
-msgstr "Wiederherstellen"
-
-#: src/qml/TrashPage.qml:28 src/qml/TrashPage.qml:146
-msgid "Delete permanently"
-msgstr "Endgültig löschen"
-
-#: src/qml/TrashPage.qml:34
-msgid "Select all"
-msgstr "Alle auswählen"
-
-#: src/qml/TrashPage.qml:40
-msgid "Empty trash now"
-msgstr "Papierkorb jetzt leeren"
-
-#: src/qml/TrashPage.qml:53 src/qml/DeleteDialog.qml:12
+#: src/qml/DeleteDialog.qml:12 src/qml/TrashPage.qml:53
 msgid "Delete permanently?"
 msgstr "Endgültig löschen?"
-
-#: src/qml/TrashPage.qml:54
-msgid "Delete %1 item permanently? This cannot be undone."
-msgid_plural "Delete %1 items permanently? This cannot be undone."
-msgstr[0] "%1 Element endgültig löschen? Das lässt sich nicht rückgängig machen."
-msgstr[1] "%1 Elemente endgültig löschen? Das lässt sich nicht rückgängig machen."
-
-#: src/qml/TrashPage.qml:61
-msgid "Empty trash?"
-msgstr "Papierkorb leeren?"
-
-#: src/qml/TrashPage.qml:62
-msgid "All items that galgal moved to the trash will be deleted permanently. This cannot be undone."
-msgstr "Alle Elemente, die galgal in den Papierkorb verschoben hat, werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
-
-#: src/qml/TrashPage.qml:150
-msgid "Close"
-msgstr "Schließen"
-
-#: src/qml/TrashPage.qml:158
-msgid "The trash is empty"
-msgstr "Der Papierkorb ist leer"
 
 #: src/qml/DeleteDialog.qml:12
 msgid "Move to trash?"
 msgstr "In den Papierkorb verschieben?"
 
 #: src/qml/DeleteDialog.qml:14
-msgid "The trash is not available for this file. Delete %1 item permanently? This cannot be undone."
-msgid_plural "The trash is not available for these files. Delete %1 items permanently? This cannot be undone."
-msgstr[0] "Für diese Datei ist kein Papierkorb verfügbar. %1 Element endgültig löschen? Das lässt sich nicht rückgängig machen."
-msgstr[1] "Für diese Dateien ist kein Papierkorb verfügbar. %1 Elemente endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgid ""
+"The trash is not available for this file. Delete %1 item permanently? This "
+"cannot be undone."
+msgid_plural ""
+"The trash is not available for these files. Delete %1 items permanently? "
+"This cannot be undone."
+msgstr[0] ""
+"Für diese Datei ist kein Papierkorb verfügbar. %1 Element endgültig löschen? "
+"Das lässt sich nicht rückgängig machen."
+msgstr[1] ""
+"Für diese Dateien ist kein Papierkorb verfügbar. %1 Elemente endgültig "
+"löschen? Das lässt sich nicht rückgängig machen."
 
 #: src/qml/DeleteDialog.qml:16
 msgid "Move %1 item to the trash?"
@@ -249,13 +135,344 @@ msgid_plural "Move %1 items to the trash?"
 msgstr[0] "%1 Element in den Papierkorb verschieben?"
 msgstr[1] "%1 Elemente in den Papierkorb verschieben?"
 
-#: src/qml/Main.qml:50 src/qml/SettingsPage.qml:10
+#: src/qml/DetailsPanel.qml:29
+msgid "Location"
+msgstr "Speicherort"
+
+#: src/qml/DetailsPanel.qml:33
+msgid "Path"
+msgstr "Pfad"
+
+#: src/qml/DetailsPanel.qml:44
+msgid "Copy path"
+msgstr "Pfad kopieren"
+
+#: src/qml/DetailsPanel.qml:49
+msgid "Size"
+msgstr "Größe"
+
+#: src/qml/DetailsPanel.qml:56 src/qml/Main.qml:62 src/qml/SettingsPage.qml:73
+#: src/qml/TagsPage.qml:16 src/qml/ViewerPage.qml:78
+msgid "Tags"
+msgstr "Tags"
+
+#: src/qml/DetailsPanel.qml:69
+msgid "Photo details"
+msgstr "Foto-Details"
+
+#: src/qml/DetailsPanel.qml:84
+msgid "Show fewer"
+msgstr "Weniger anzeigen"
+
+#: src/qml/DetailsPanel.qml:84
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+#: src/qml/EditorPage.qml:19
+msgid "Edit photo"
+msgstr "Foto bearbeiten"
+
+#: src/qml/EditorPage.qml:27
+msgid "Photo saved"
+msgstr "Foto gespeichert"
+
+#: src/qml/EditorPage.qml:27
+msgid "Saved as %1"
+msgstr "Gespeichert als %1"
+
+#: src/qml/EditorPage.qml:52
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/qml/EditorPage.qml:59
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: src/qml/EditorPage.qml:66
+msgid "Save…"
+msgstr "Speichern …"
+
+#: src/qml/EditorPage.qml:73 src/qml/TrashPage.qml:151
+msgid "Close"
+msgstr "Schließen"
+
+#: src/qml/EditorPage.qml:84
+msgid "Save photo"
+msgstr "Foto speichern"
+
+#: src/qml/EditorPage.qml:86
+msgid "Replace the original or keep it and save the result as a copy?"
+msgstr "Original ersetzen oder behalten und das Ergebnis als Kopie speichern?"
+
+#: src/qml/EditorPage.qml:87
+msgid "This format cannot be replaced. The result is saved as a JPEG copy."
+msgstr "Dieses Format kann nicht ersetzt werden. Das Ergebnis wird als JPEG-Kopie gespeichert."
+
+#: src/qml/EditorPage.qml:91
+msgid "Replace original"
+msgstr "Original ersetzen"
+
+#: src/qml/EditorPage.qml:97
+msgid "Save as copy"
+msgstr "Als Kopie speichern"
+
+#: src/qml/EditorPage.qml:106
+msgid "Discard changes?"
+msgstr "Änderungen verwerfen?"
+
+#: src/qml/EditorPage.qml:107
+msgid "The edits have not been saved."
+msgstr "Die Bearbeitungen wurden nicht gespeichert."
+
+#: src/qml/EditorPage.qml:147
+msgid "Free"
+msgstr "Frei"
+
+#: src/qml/EditorPage.qml:163
+msgid "Swap"
+msgstr "Tauschen"
+
+#: src/qml/EditorPage.qml:169
+msgid "Reset crop"
+msgstr "Zuschnitt zurücksetzen"
+
+#: src/qml/EditorPage.qml:173
+msgid "Apply crop"
+msgstr "Zuschnitt anwenden"
+
+#: src/qml/EditorPage.qml:185
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: src/qml/EditorPage.qml:186
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: src/qml/EditorPage.qml:187
+msgid "Saturation"
+msgstr "Sättigung"
+
+#: src/qml/EditorPage.qml:216
+msgid "Original"
+msgstr "Original"
+
+#: src/qml/EditorPage.qml:216
+msgid "Warm"
+msgstr "Warm"
+
+#: src/qml/EditorPage.qml:216
+msgid "Cool"
+msgstr "Kühl"
+
+#: src/qml/EditorPage.qml:216
+msgid "Vivid"
+msgstr "Lebendig"
+
+#: src/qml/EditorPage.qml:216
+msgid "Black & white"
+msgstr "Schwarzweiß"
+
+#: src/qml/EditorPage.qml:216
+msgid "Sepia"
+msgstr "Sepia"
+
+#: src/qml/EditorPage.qml:251
+msgid "Width"
+msgstr "Breite"
+
+#: src/qml/EditorPage.qml:262
+msgid "Drag a rectangle over the area to hide."
+msgstr "Ziehen Sie ein Rechteck über den Bereich, der unkenntlich werden soll."
+
+#: src/qml/EditorPage.qml:275
+msgid "Crop"
+msgstr "Zuschneiden"
+
+#: src/qml/EditorPage.qml:276
+msgid "Adjust"
+msgstr "Anpassen"
+
+#: src/qml/EditorPage.qml:277
+msgid "Pen"
+msgstr "Stift"
+
+#: src/qml/EditorPage.qml:278
+msgid "Pixelate"
+msgstr "Verpixeln"
+
+#: src/qml/EditorPage.qml:293 src/qml/ViewerPage.qml:43
+msgid "Rotate left"
+msgstr "Nach links drehen"
+
+#: src/qml/EditorPage.qml:299 src/qml/ViewerPage.qml:50
+msgid "Rotate right"
+msgstr "Nach rechts drehen"
+
+#: src/qml/FoldersPage.qml:13 src/qml/Main.qml:50 src/qml/SettingsPage.qml:55
+msgid "Folders"
+msgstr "Ordner"
+
+#: src/qml/FoldersPage.qml:29
+msgid "Show as list"
+msgstr "Als Liste anzeigen"
+
+#: src/qml/FoldersPage.qml:29
+msgid "Show as tiles"
+msgstr "Als Kacheln anzeigen"
+
+#: src/qml/FoldersPage.qml:122
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 Element"
+msgstr[1] "%1 Elemente"
+
+#: src/qml/FoldersPage.qml:131
+msgid "No folders with photos or videos"
+msgstr "Keine Ordner mit Fotos oder Videos"
+
+#: src/qml/FolderTreePage.qml:14 src/qml/Main.qml:56
+msgid "Folder tree"
+msgstr "Ordnerbaum"
+
+#: src/qml/FolderTreePage.qml:71
+msgid "Collapse"
+msgstr "Zuklappen"
+
+#: src/qml/FolderTreePage.qml:71
+msgid "Expand"
+msgstr "Aufklappen"
+
+#: src/qml/FolderTreePage.qml:104
+msgid "No library folders"
+msgstr "Keine Bibliotheksordner"
+
+#: src/qml/FolderTreePage.qml:105 src/qml/GalleryPage.qml:229
+msgid "Add library folders in the settings."
+msgstr "Füge in den Einstellungen Bibliotheksordner hinzu."
+
+#: src/qml/GalleryPage.qml:18 src/qml/GalleryPage.qml:38
+msgid "Tag: %1"
+msgstr "Tag: %1"
+
+#: src/qml/GalleryPage.qml:18 src/qml/Main.qml:44
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: src/qml/GalleryPage.qml:18 src/qml/Main.qml:32
+msgid "Gallery"
+msgstr "Galerie"
+
+#: src/qml/GalleryPage.qml:43
+msgid "Folder: %1"
+msgstr "Ordner: %1"
+
+#: src/qml/GalleryPage.qml:48
+msgid "Minimum confidence of automatic tags"
+msgstr "Mindest-Konfidenz automatischer Tags"
+
+#: src/qml/GalleryPage.qml:115
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+#: src/qml/GalleryPage.qml:115 src/qml/ViewerPage.qml:37
+msgid "Favorite"
+msgstr "Favorit"
+
+#: src/qml/GalleryPage.qml:124
+msgid "Tags…"
+msgstr "Tags …"
+
+#: src/qml/GalleryPage.qml:131 src/qml/ViewerPage.qml:71
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/qml/GalleryPage.qml:138
+msgid "Sort"
+msgstr "Sortieren"
+
+#: src/qml/GalleryPage.qml:141
+msgid "Smart date"
+msgstr "Smart-Datum"
+
+#: src/qml/GalleryPage.qml:146
+msgid "Date taken (EXIF)"
+msgstr "Aufnahmedatum (EXIF)"
+
+#: src/qml/GalleryPage.qml:151
+msgid "File created"
+msgstr "Datei erstellt"
+
+#: src/qml/GalleryPage.qml:156
+msgid "File modified"
+msgstr "Datei geändert"
+
+#: src/qml/GalleryPage.qml:161
+msgid "Name"
+msgstr "Name"
+
+#: src/qml/GalleryPage.qml:167
+msgid "Rescan"
+msgstr "Neu einlesen"
+
+#: src/qml/GalleryPage.qml:186
+msgid "Add tags"
+msgstr "Tags hinzufügen"
+
+#: src/qml/GalleryPage.qml:187
+msgid "Separate several tags with “;”."
+msgstr "Mehrere Tags mit „;“ trennen."
+
+#: src/qml/GalleryPage.qml:194
+msgid "e.g. Holiday; Grandma"
+msgstr "z. B. Urlaub; Oma"
+
+#: src/qml/GalleryPage.qml:228
+msgid "No favorites yet"
+msgstr "Noch keine Favoriten"
+
+#: src/qml/GalleryPage.qml:228
+msgid "No photos or videos found"
+msgstr "Keine Fotos oder Videos gefunden"
+
+#: src/qml/Main.qml:38 src/qml/Main.qml:147 src/qml/SettingsPage.qml:59
+msgid "Camera folder"
+msgstr "Kamera-Ordner"
+
+#: src/qml/Main.qml:68 src/qml/TrashPage.qml:10
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: src/qml/Main.qml:74 src/qml/SettingsPage.qml:10
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/qml/Main.qml:64
+#: src/qml/Main.qml:88
 msgid "Nothing here yet"
 msgstr "Hier ist noch nichts"
+
+#: src/qml/Main.qml:151
+msgid "No camera folder chosen"
+msgstr "Kein Kamera-Ordner gewählt"
+
+#: src/qml/Main.qml:152
+msgid ""
+"galgal looks for a folder named DCIM or Camera. You can pick one in the "
+"settings."
+msgstr "galgal sucht nach einem Ordner namens DCIM oder Camera. Sie können in den Einstellungen einen auswählen."
+
+#: src/qml/Main.qml:154
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+#: src/qml/Main.qml:219
+msgid "Writing tags to files … %1 open"
+msgstr "Tags werden in Dateien geschrieben … %1 offen"
+
+#: src/qml/Main.qml:220
+msgid "%1 file is not writable, its tags are only stored in galgal"
+msgid_plural "%1 files are not writable, their tags are only stored in galgal"
+msgstr[0] "%1 Datei ist nicht beschreibbar, ihre Tags sind nur in galgal gespeichert"
+msgstr[1] "%1 Dateien sind nicht beschreibbar, ihre Tags sind nur in galgal gespeichert"
 
 #: src/qml/SettingsPage.qml:13
 msgid "Library folders"
@@ -273,30 +490,167 @@ msgstr "Ordner hinzufügen …"
 msgid "Hide hidden folders"
 msgstr "Versteckte Ordner ausblenden"
 
-#: src/qml/SettingsPage.qml:55
+#: src/qml/SettingsPage.qml:60
+msgid "Not chosen"
+msgstr "Nicht gewählt"
+
+#: src/qml/SettingsPage.qml:65
+msgid "Hidden folders"
+msgstr "Ausgeblendete Ordner"
+
+#: src/qml/SettingsPage.qml:67
+msgid "%1 folder is hidden from the gallery. Change this in the folder tree."
+msgid_plural ""
+"%1 folders are hidden from the gallery. Change this in the folder tree."
+msgstr[0] "%1 Ordner ist in der Galerie ausgeblendet. Änderbar im Ordnerbaum."
+msgstr[1] "%1 Ordner sind in der Galerie ausgeblendet. Änderbar im Ordnerbaum."
+
+#: src/qml/SettingsPage.qml:68
+msgid "Hide folders in the folder tree. Their favorites and tags are kept."
+msgstr "Ordner im Ordnerbaum ausblenden. Ihre Favoriten und Tags bleiben erhalten."
+
+#: src/qml/SettingsPage.qml:77
+msgid "Write tags into the image files"
+msgstr "Tags in die Bilddateien schreiben"
+
+#: src/qml/SettingsPage.qml:78
+msgid ""
+"Tags are stored as XMP (dc:subject) so other programs and the phone app see "
+"them."
+msgstr "Tags werden als XMP (dc:subject) gespeichert, damit andere Programme und die Handy-App sie sehen."
+
+#: src/qml/SettingsPage.qml:88
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: src/qml/SettingsPage.qml:59
+#: src/qml/SettingsPage.qml:92
 msgid "Theme"
 msgstr "Design"
 
-#: src/qml/SettingsPage.qml:60
+#: src/qml/SettingsPage.qml:93
 msgid "System"
 msgstr "System"
 
-#: src/qml/SettingsPage.qml:60
+#: src/qml/SettingsPage.qml:93
 msgid "Light"
 msgstr "Hell"
 
-#: src/qml/SettingsPage.qml:60
+#: src/qml/SettingsPage.qml:93
 msgid "Dark"
 msgstr "Dunkel"
 
-#: src/qml/SettingsPage.qml:68
+#: src/qml/SettingsPage.qml:101
 msgid "Logarithmic time-jump marks"
 msgstr "Logarithmische Sprungmarken"
 
-#: src/qml/SettingsPage.qml:79
+#: src/qml/SettingsPage.qml:112
+msgid "Choose camera folder"
+msgstr "Kamera-Ordner wählen"
+
+#: src/qml/SettingsPage.qml:121
 msgid "Add library folder"
 msgstr "Bibliotheksordner hinzufügen"
+
+#: src/qml/TagChips.qml:71
+msgid "Remove tag"
+msgstr "Tag entfernen"
+
+#: src/qml/TagChips.qml:77
+msgid "Automatic tag, confidence %1 %"
+msgstr "Automatischer Tag, Konfidenz %1 %"
+
+#: src/qml/TagChips.qml:85
+msgid "Add tag…"
+msgstr "Tag hinzufügen …"
+
+#: src/qml/TagChips.qml:112
+msgid "Tags only saved in galgal"
+msgstr "Tags nur in galgal gespeichert"
+
+#: src/qml/TagsPage.qml:33
+msgid "Rename or merge…"
+msgstr "Umbenennen oder zusammenführen …"
+
+#: src/qml/TagsPage.qml:38
+msgid "Color"
+msgstr "Farbe"
+
+#: src/qml/TagsPage.qml:50
+msgid "No color"
+msgstr "Keine Farbe"
+
+#: src/qml/TagsPage.qml:58
+msgid "Rename tag"
+msgstr "Tag umbenennen"
+
+#: src/qml/TagsPage.qml:59
+msgid "If the new name already exists, both tags are merged."
+msgstr "Existiert der neue Name schon, werden beide Tags zusammengeführt."
+
+#: src/qml/TagsPage.qml:131
+msgid "No tags yet"
+msgstr "Noch keine Tags"
+
+#: src/qml/TagsPage.qml:132
+msgid "Select photos in the gallery and press T to add tags."
+msgstr "Wählen Sie Fotos in der Galerie aus und drücken Sie T, um Tags hinzuzufügen."
+
+#: src/qml/TrashPage.qml:22 src/qml/TrashPage.qml:142
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/qml/TrashPage.qml:28 src/qml/TrashPage.qml:147
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+#: src/qml/TrashPage.qml:34
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: src/qml/TrashPage.qml:40
+msgid "Empty trash now"
+msgstr "Papierkorb jetzt leeren"
+
+#: src/qml/TrashPage.qml:54
+msgid "Delete %1 item permanently? This cannot be undone."
+msgid_plural "Delete %1 items permanently? This cannot be undone."
+msgstr[0] ""
+"%1 Element endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgstr[1] ""
+"%1 Elemente endgültig löschen? Das lässt sich nicht rückgängig machen."
+
+#: src/qml/TrashPage.qml:61
+msgid "Empty trash?"
+msgstr "Papierkorb leeren?"
+
+#: src/qml/TrashPage.qml:62
+msgid ""
+"All items that galgal moved to the trash will be deleted permanently. This "
+"cannot be undone."
+msgstr ""
+"Alle Elemente, die galgal in den Papierkorb verschoben hat, werden endgültig "
+"gelöscht. Das lässt sich nicht rückgängig machen."
+
+#: src/qml/TrashPage.qml:159
+msgid "The trash is empty"
+msgstr "Der Papierkorb ist leer"
+
+#: src/qml/ViewerPage.qml:57
+msgid "Show in gallery"
+msgstr "In Galerie zeigen"
+
+#: src/qml/ViewerPage.qml:64
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: src/qml/ViewerPage.qml:88
+msgid "Details"
+msgstr "Details"
+
+#: src/qml/ViewerPage.qml:96
+msgid "Fullscreen"
+msgstr "Vollbild"
+
+#: src/qml/ViewerPage.qml:156
+msgid "Playback is coming in a later version"
+msgstr "Wiedergabe folgt in einer späteren Version"

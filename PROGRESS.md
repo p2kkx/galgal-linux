@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 1 fertig, Review-Befunde behoben (siehe unten). Plan für Meilenstein 2 liegt vor: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md` – wartet auf Durchsicht durch den Nutzer, danach Task 0 beginnen.
+Meilenstein 2 (Tags + XMP, Editor, Ordner) umgesetzt, Tasks 0–11 committet, 19/19 Tests grün. Als Nächstes: Review-Befunde M2 abarbeiten, dann Plan für Meilenstein 3 (Nextcloud, Alben) schreiben und dem Nutzer geben. Plan M2: `docs/superpowers/plans/2026-10-24-m2-tags-editor-folders.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -76,3 +76,11 @@ Meilenstein 1 fertig, Review-Befunde behoben (siehe unten). Plan für Meilenstei
 - Kamera-Ordner: Setting `cameraFolder`; leer → `main.cpp` setzt nach jedem Index-Update den DCIM-/Camera-Ordner mit den meisten Medien.
 - Sichtprüfung per Screenshot (temporäres Startargument, nicht eingecheckt): Ordnerkacheln mit Cover, Ordnerbaum mit Häkchen/Zahlen. Dabei Fehler gefunden und behoben: Platzhalter wurde trotz Inhalt angezeigt (nicht-reaktiver `rowCount()`).
 - NICHT interaktiv geprüft: Häkchen im Baum klicken (Ausschließen/Einschließen, Teilzustand), Listenansicht-Umschalter, Klick auf Ordner → gefilterte Galerie + Chip, Kamera-Ordner-Seite, „In Galerie zeigen“ (Strg+G; Scrollen/Auswählen), Ordnerdialog in den Einstellungen.
+
+## Zeiten M2 (synthetisch, 2500 winzige JPEGs, `-O1`)
+- Erst-Scan mit XMP-Lesen: ≈ 1,2 s (M1 ohne XMP: 1,6 s – anderes Setup, gleiche Größenordnung).
+- 500 Tag-Schreibvorgänge über die Queue (`processDue`): ≈ 0,13 s; Neu-Scan der 500 geänderten Dateien ≈ 0,4 s; unveränderter Neu-Scan ≈ 0,06 s. Echte Fotos (MBs, Maker Notes) sind langsamer.
+
+## Hinweise M2 Abschluss
+- Voll-Build `-j1` ohne Warnungen aus eigenem Code (nur `-Wmissing-field-initializers` in `tst_scanner.cpp` aus M1 und Qt-Paketrauschen). `po/` neu extrahiert (C++ als C++, QML als JavaScript), 158 Meldungen, `msgfmt -c` ok.
+- Gesamt nicht interaktiv geprüft (kein Eingabewerkzeug): siehe die Hinweise zu Task 4, 5, 8, 9/10. Beim Nutzertest besonders: Tag-Eingabe/Chips, Tags-Seite (Rechtsklick-Menü), Editor (Ziehen, Stift, Verpixeln, Speichern-Dialog), Ordnerbaum-Häkchen.

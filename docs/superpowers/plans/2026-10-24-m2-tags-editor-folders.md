@@ -181,10 +181,10 @@ tests/                         tst_tags tst_xmptags tst_writequeue tst_editor ts
 
 ### Task 11: Abschluss Meilenstein 2
 
-- [ ] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
-- [ ] **Step 2:** Neue Strings extrahieren (`xgettext`-Aufruf aus `PROGRESS.md`), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
-- [ ] **Step 3:** Mit synthetischer Bibliothek (2500 Bilder): Zeit für Erst-Scan **mit** XMP-Lesen und für 500 Tag-Schreibvorgänge über die Queue messen, in `PROGRESS.md` notieren; `PROGRESS.md` aktualisieren.
-- [ ] **Step 4:** Commit `M2 done: progress notes and German translation`. Danach frischen Reviewer über M2 schicken, Befunde beheben, Plan für Meilenstein 3 (Pakete 7–8: Nextcloud, Alben) schreiben.
+- [x] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün, keine Warnungen aus eigenem Code.
+- [x] **Step 2:** Neue Strings extrahieren (`xgettext`-Aufruf aus `PROGRESS.md`), `po/de/galgal-linux.po` ergänzen, `msgfmt -c` ohne Fehler.
+- [x] **Step 3:** Mit synthetischer Bibliothek (2500 Bilder): Zeit für Erst-Scan **mit** XMP-Lesen und für 500 Tag-Schreibvorgänge über die Queue messen, in `PROGRESS.md` notieren; `PROGRESS.md` aktualisieren.
+- [x] **Step 4:** Commit `M2 done: progress notes and German translation`. Danach frischen Reviewer über M2 schicken, Befunde beheben, Plan für Meilenstein 3 (Pakete 7–8: Nextcloud, Alben) schreiben.
 
 ---
 
