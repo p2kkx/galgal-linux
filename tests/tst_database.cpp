@@ -1,3 +1,4 @@
+#include <QSqlQuery>
 #include <QTest>
 #include <QTemporaryDir>
 #include <atomic>
@@ -23,10 +24,24 @@ class tst_Database : public QObject
     Q_OBJECT
     QTemporaryDir dir;
 private Q_SLOTS:
-    void freshDbIsVersion1()
+    void freshDbIsVersion2()
     {
         QVERIFY(Database::open(dir.filePath("a.db")));
+        QCOMPARE(Database::schemaVersion(), 2);
+    }
+    void v1DbIsUpgradedAndKeepsData()
+    {
+        const QString p = dir.filePath("v1.db");
+        QVERIFY(Database::open(p, 1));
         QCOMPARE(Database::schemaVersion(), 1);
+        MediaRepository repo;
+        const qint64 id = repo.upsert(rec("/x/a.jpg", 1));
+        QVERIFY(Database::open(p));
+        QCOMPARE(Database::schemaVersion(), 2);
+        QVERIFY(repo.get(id).has_value());
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec("SELECT COUNT(*) FROM tags"));
+        QVERIFY(q.exec("SELECT COUNT(*) FROM write_queue"));
     }
     void reopenDoesNotMigrateAgain()
     {
@@ -35,7 +50,7 @@ private Q_SLOTS:
         MediaRepository repo;
         repo.upsert(rec("/x/a.jpg", 1));
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 1);
+        QCOMPARE(Database::schemaVersion(), 2);
         QCOMPARE(repo.list(SortMode::Smart, false).size(), 1);
     }
     void upsertSamePathUpdates()

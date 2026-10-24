@@ -7,6 +7,7 @@ endfunction()
 
 galgal_test(tst_mediadates)
 galgal_test(tst_database)
+galgal_test(tst_tags)
 galgal_test(tst_scanner)
 target_compile_definitions(tst_scanner PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 galgal_test(tst_thumbnails)

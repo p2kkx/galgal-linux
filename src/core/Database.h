@@ -7,7 +7,7 @@
 class Database
 {
 public:
-    static bool open(const QString &path);
+    static bool open(const QString &path, int maxVersion = -1); // maxVersion only for migration tests
     static int schemaVersion();
     static QSqlDatabase connection();
 };

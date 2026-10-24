@@ -8,6 +8,7 @@
 #include <QSqlQuery>
 #include <QThread>
 #include <atomic>
+#include <algorithm>
 #include <functional>
 
 namespace {
@@ -52,9 +53,34 @@ bool migrateToV1(QSqlDatabase &db)
     return true;
 }
 
+bool migrateToV2(QSqlDatabase &db)
+{
+    const QStringList statements{
+        QStringLiteral("CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, color TEXT)"),
+        QStringLiteral("CREATE TABLE media_tags ("
+                       "media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,"
+                       "tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,"
+                       "source INTEGER NOT NULL, confidence REAL, app_version TEXT,"
+                       "PRIMARY KEY(media_id, tag_id))"),
+        QStringLiteral("CREATE INDEX idx_media_tags_tag ON media_tags(tag_id)"),
+        QStringLiteral("CREATE TABLE media_people ("
+                       "media_id INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,"
+                       "name TEXT NOT NULL, PRIMARY KEY(media_id, name))"),
+        QStringLiteral("CREATE TABLE write_queue ("
+                       "id INTEGER PRIMARY KEY, media_path TEXT NOT NULL UNIQUE, attempts INTEGER NOT NULL DEFAULT 0,"
+                       "last_error TEXT, created_ms INTEGER NOT NULL, next_try_ms INTEGER NOT NULL DEFAULT 0)"),
+    };
+    for (const auto &s : statements) {
+        if (!exec(db, s)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1};
+    static const QList<Migration> list{migrateToV1, migrateToV2};
     return list;
 }
 
@@ -98,7 +124,7 @@ int currentVersion(QSqlDatabase &db)
 
 }
 
-bool Database::open(const QString &path)
+bool Database::open(const QString &path, int maxVersion)
 {
     {
         QMutexLocker lock(&s_mutex);
@@ -117,7 +143,8 @@ bool Database::open(const QString &path)
     if (version == 0 && !exec(db, QStringLiteral("INSERT INTO schema_version(version) VALUES (0)"))) {
         return false;
     }
-    for (; version < migrations().size(); ++version) {
+    const int target = maxVersion < 0 ? int(migrations().size()) : std::min(maxVersion, int(migrations().size()));
+    for (; version < target; ++version) {
         if (!db.transaction()) {
             return false;
         }
