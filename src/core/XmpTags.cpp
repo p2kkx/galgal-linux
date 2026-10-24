@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cstdio>
 #include <exiv2/exiv2.hpp>
+#include <functional>
 #include <mutex>
 
 #include "FileTimes.h"
@@ -174,10 +175,12 @@ QStringList XmpTags::manualTags(const XmpTagData &data)
     return out;
 }
 
-XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manual, const QString &appVersion,
-                                    const std::optional<QStringList> &keepAuto)
+namespace {
+
+// Copy, let `edit` change the XMP of the copy, replace the original atomically, restore the file times.
+XmpWriteResult modifyXmp(const QString &path, const std::function<void(Exiv2::Image &)> &edit)
 {
-    if (!supportsWriting(path)) {
+    if (!XmpTags::supportsWriting(path)) {
         return XmpWriteResult::Unsupported;
     }
     const QFileInfo info(path);
@@ -203,8 +206,83 @@ XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manu
     try {
         auto image = Exiv2::ImageFactory::open(tmp.toStdString());
         image->readMetadata();
-        Exiv2::XmpData &xmp = image->xmpData();
+        edit(*image);
+        image->writeMetadata();
+    } catch (const std::exception &) {
+        QFile::remove(tmp);
+        return XmpWriteResult::Failed;
+    }
+    QFile::setPermissions(tmp, QFile::permissions(target));
+    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(target).constData()) != 0) {
+        QFile::remove(tmp);
+        return XmpWriteResult::Failed;
+    }
+    FileTimes::restore(target, *times);
+    return XmpWriteResult::Ok;
+}
 
+void writeTagEntries(Exiv2::XmpData &xmp, const QList<XmpGalgalTag> &entries)
+{
+    eraseKeysWithPrefix(xmp, "Xmp.galgal.Tags");
+    if (entries.isEmpty()) {
+        return;
+    }
+    addBag(xmp, "Xmp.galgal.Tags", {});
+    int n = 0;
+    for (const XmpGalgalTag &t : entries) {
+        const std::string base = "Xmp.galgal.Tags[" + std::to_string(++n) + "]/galgal:";
+        xmp[base + "Label"] = t.label.toStdString();
+        if (t.confidence) {
+            xmp[base + "Confidence"] = QByteArray::number(*t.confidence, 'g', 10).toStdString();
+        }
+        if (!t.appVersion.isEmpty()) {
+            xmp[base + "AppVersion"] = t.appVersion.toStdString();
+        }
+    }
+}
+
+struct RawRegion {
+    int index = 0;
+    QString type;
+    QRectF area; // stArea x/y are the centre
+    bool hasArea = false;
+};
+
+QMap<int, RawRegion> rawRegions(const Exiv2::XmpData &xmp)
+{
+    static const QRegularExpression re(
+        QStringLiteral("^Xmp\\.mwg-rs\\.Regions/mwg-rs:RegionList\\[(\\d+)\\]/mwg-rs:(Type|Area/stArea:(x|y|w|h))$"));
+    QMap<int, RawRegion> out;
+    QMap<int, QMap<QString, double>> area;
+    for (const auto &d : xmp) {
+        const auto m = re.match(str(d.key()));
+        if (!m.hasMatch()) {
+            continue;
+        }
+        const int i = m.captured(1).toInt();
+        out[i].index = i;
+        if (m.captured(2) == QLatin1String("Type")) {
+            out[i].type = str(d.toString());
+        } else {
+            area[i][m.captured(3)] = str(d.toString()).toDouble();
+        }
+    }
+    for (auto it = area.cbegin(); it != area.cend(); ++it) {
+        if (it->size() == 4) {
+            out[it.key()].hasArea = true;
+            out[it.key()].area = QRectF(it->value(QStringLiteral("x")), it->value(QStringLiteral("y")), it->value(QStringLiteral("w")), it->value(QStringLiteral("h")));
+        }
+    }
+    return out;
+}
+
+}
+
+XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manual, const QString &appVersion,
+                                    const std::optional<QStringList> &keepAuto)
+{
+    return modifyXmp(path, [&](Exiv2::Image &image) {
+        Exiv2::XmpData &xmp = image.xmpData();
         QList<XmpGalgalTag> entries;
         for (const XmpGalgalTag &t : galgalTags(xmp)) {
             if (t.confidence && (!keepAuto || keepAuto->contains(t.label, Qt::CaseInsensitive))) {
@@ -218,34 +296,77 @@ XmpWriteResult XmpTags::writeManual(const QString &path, const QStringList &manu
         std::reverse(entries.begin(), entries.begin() + manual.size());
 
         eraseKeysWithPrefix(xmp, "Xmp.dc.subject");
-        eraseKeysWithPrefix(xmp, "Xmp.galgal.Tags");
         if (!manual.isEmpty()) {
             addBag(xmp, "Xmp.dc.subject", manual);
         }
-        if (!entries.isEmpty()) {
-            addBag(xmp, "Xmp.galgal.Tags", {});
-            int n = 0;
-            for (const XmpGalgalTag &t : entries) {
-                const std::string base = "Xmp.galgal.Tags[" + std::to_string(++n) + "]/galgal:";
-                xmp[base + "Label"] = t.label.toStdString();
-                if (t.confidence) {
-                    xmp[base + "Confidence"] = QByteArray::number(*t.confidence, 'g', 10).toStdString();
-                }
-                if (!t.appVersion.isEmpty()) {
-                    xmp[base + "AppVersion"] = t.appVersion.toStdString();
-                }
+        writeTagEntries(xmp, entries);
+    });
+}
+
+XmpWriteResult XmpTags::writeAuto(const QString &path, const QList<XmpGalgalTag> &autos, const QString &appVersion)
+{
+    return modifyXmp(path, [&](Exiv2::Image &image) {
+        Exiv2::XmpData &xmp = image.xmpData();
+        QList<XmpGalgalTag> entries;
+        for (const XmpGalgalTag &t : galgalTags(xmp)) {
+            if (!t.confidence) {
+                entries << t; // manual entries stay as they are
             }
         }
-        image->writeMetadata();
-    } catch (const std::exception &) {
-        QFile::remove(tmp);
-        return XmpWriteResult::Failed;
-    }
-    QFile::setPermissions(tmp, QFile::permissions(target));
-    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(target).constData()) != 0) {
-        QFile::remove(tmp);
-        return XmpWriteResult::Failed;
-    }
-    FileTimes::restore(target, *times);
-    return XmpWriteResult::Ok;
+        for (XmpGalgalTag t : autos) {
+            if (t.confidence) {
+                if (t.appVersion.isEmpty()) {
+                    t.appVersion = appVersion;
+                }
+                entries << t;
+            }
+        }
+        writeTagEntries(xmp, entries);
+    });
+}
+
+XmpWriteResult XmpTags::writeFaceNames(const QString &path, const QList<FaceRegion> &faces)
+{
+    return modifyXmp(path, [&](Exiv2::Image &image) {
+        Exiv2::XmpData &xmp = image.xmpData();
+        QMap<int, RawRegion> regions = rawRegions(xmp);
+        int next = regions.isEmpty() ? 1 : regions.lastKey() + 1;
+        const bool hadList = xmp.findKey(Exiv2::XmpKey("Xmp.mwg-rs.Regions/mwg-rs:RegionList")) != xmp.end();
+        const std::string prefix = "Xmp.mwg-rs.Regions/mwg-rs:RegionList[";
+        QSet<int> claimed;
+        for (const FaceRegion &f : faces) {
+            if (f.name.trimmed().isEmpty() || !f.box.isValid()) {
+                continue;
+            }
+            const QPointF centre = f.box.center();
+            int match = 0;
+            for (const RawRegion &r : std::as_const(regions)) {
+                if (r.type == QLatin1String("Face") && r.hasArea && !claimed.contains(r.index) && qAbs(r.area.x() - centre.x()) <= 0.05
+                    && qAbs(r.area.y() - centre.y()) <= 0.05) {
+                    match = r.index;
+                    break;
+                }
+            }
+            if (match > 0) {
+                claimed.insert(match);
+                xmp[prefix + std::to_string(match) + "]/mwg-rs:Name"] = f.name.trimmed().toStdString();
+                continue;
+            }
+            if (!hadList && next == 1) {
+                addBag(xmp, "Xmp.mwg-rs.Regions/mwg-rs:RegionList", {});
+                xmp["Xmp.mwg-rs.Regions/mwg-rs:AppliedToDimensions/stDim:w"] = std::to_string(image.pixelWidth());
+                xmp["Xmp.mwg-rs.Regions/mwg-rs:AppliedToDimensions/stDim:h"] = std::to_string(image.pixelHeight());
+                xmp["Xmp.mwg-rs.Regions/mwg-rs:AppliedToDimensions/stDim:unit"] = "pixel";
+            }
+            const std::string base = prefix + std::to_string(next) + "]/mwg-rs:";
+            xmp[base + "Name"] = f.name.trimmed().toStdString();
+            xmp[base + "Type"] = "Face";
+            xmp[base + "Area/stArea:x"] = QByteArray::number(centre.x(), 'f', 6).toStdString();
+            xmp[base + "Area/stArea:y"] = QByteArray::number(centre.y(), 'f', 6).toStdString();
+            xmp[base + "Area/stArea:w"] = QByteArray::number(f.box.width(), 'f', 6).toStdString();
+            xmp[base + "Area/stArea:h"] = QByteArray::number(f.box.height(), 'f', 6).toStdString();
+            xmp[base + "Area/stArea:unit"] = "normalized";
+            ++next;
+        }
+    });
 }
