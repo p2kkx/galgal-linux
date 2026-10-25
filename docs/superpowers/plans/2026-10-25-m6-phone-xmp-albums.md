@@ -43,10 +43,10 @@
 **Interfaces:**
 - Produces: Gradle-Modul `:core-format`, Paket `com.galgal.format` (Unterpakete `xmp`, `collection`).
 
-- [ ] **Step 1:** Skill `android-dev` laden; `git branch --show-current` muss `feature/m6-xmp-tags-albums` zeigen.
-- [ ] **Step 2:** Modul als Android-Library nach dem Muster von `core-model` anlegen (ohne Compose), `testImplementation(libs.junit)` und `testImplementation("org.json:json:20240303")` über den Katalog, `implementation(libs.xmpcore)` (`com.adobe.xmp:xmpcore:6.1.11`).
-- [ ] **Step 3:** `SmokeTest` mit `XMPMetaFactory.create()` + Namespace-Registrierung `https://galgal.app/xmp/1.0/`/`galgal`; `$GRADLE :core-format:testDebugUnitTest` → PASS (lädt die neue Abhängigkeit aus Maven Central).
-- [ ] **Step 4:** Commit `Add core-format module`.
+- [x] **Step 1:** Skill `android-dev` laden; `git branch --show-current` muss `feature/m6-xmp-tags-albums` zeigen.
+- [x] **Step 2:** Modul als Android-Library nach dem Muster von `core-model` anlegen (ohne Compose), `testImplementation(libs.junit)` und `testImplementation("org.json:json:20240303")` über den Katalog, `implementation(libs.xmpcore)` (`com.adobe.xmp:xmpcore:6.1.11`).
+- [x] **Step 3:** `SmokeTest` mit `XMPMetaFactory.create()` + Namespace-Registrierung `https://galgal.app/xmp/1.0/`/`galgal`; `$GRADLE :core-format:testDebugUnitTest` → PASS (lädt die neue Abhängigkeit aus Maven Central).
+- [x] **Step 4:** Commit `Add core-format module`.
 
 ### Task 1: XMP-Lesen (`XmpDoc.parse/read`) mit Linux-Fixtures
 
@@ -62,10 +62,10 @@
   - `class XmpDoc private constructor(...)` mit `companion fun parse(xml: String?): XmpDoc` (null/leer → leeres Dokument mit `ok=true`; nicht parsebar → `ok=false`), `fun read(): XmpTagData`, `val ok: Boolean`
   - `fun XmpTagData.manualTags(): List<String>` = `dc:subject` ∪ galgal-Einträge ohne Confidence, case-insensitiv dedupliziert, Reihenfolge des ersten Auftretens.
 
-- [ ] **Step 1:** Fixtures mit dem CLI `exiv2` aus einem winzigen JPEG erzeugen (`exiv2 -pX file.jpg > fixture.xmp`): (a) von galgal-linux geschrieben: dazu `galgal-linux`s `XmpTags::writeManual/writeAuto/writeFaceNames` über ein kleines Testprogramm oder per `exiv2 -M"set Xmp.dc.subject XmpBag Strand" …` nachbauen und mit `exiv2 -pX` prüfen, dass `Xmp.galgal.Tags[1]/galgal:Label` etc. erscheinen; (b) Paket im alten Handy-Format (Struktur siehe `MetadataWriteUseCase.buildXmpPacket`, `rdf:parseType="Resource"`); (c) digiKam/Lightroom-artig mit `xmp:Rating`, `lr:hierarchicalSubject`, `dc:subject`; (d) kaputtes XML; (e) MWG-Regionen mit Name `Anna`, `Type=Face`, `stArea:x/y/w/h`.
-- [ ] **Step 2:** Tests `readsLinuxWrittenTags`, `readsOldPhoneFormat`, `manualTagsUnionDeduplicatesCaseInsensitive` (`["Strand","strand"]` + galgal-Label `Meer` ohne Confidence → `["Strand","Meer"]`), `autoTagsStayOutOfManual` (Eintrag mit `Confidence=0.8` nicht in `manualTags`), `readsFaceRegionsWithNames`, `brokenXmlIsNotOkAndNotEmpty` (`ok=false`), `nullPacketIsEmptyButOk`. FAIL sehen.
-- [ ] **Step 3:** Implementieren; xmpcore-Pfade: `dc:subject` über `getArrayItem`, `galgal:Tags[i]/galgal:Label` über Strukturpfade, MWG über `mwg-rs:Regions/mwg-rs:RegionList[i]/mwg-rs:Name` und `…/mwg-rs:Area/stArea:cx`-Felder (`stArea:x`, `stArea:y`, `stArea:w`, `stArea:h`; Namespace `http://ns.adobe.com/xmp/sType/Area#`, `mwg-rs` = `http://www.metadataworkinggroup.com/schemas/regions/`). Alle Namespaces einmalig registrieren.
-- [ ] **Step 4:** Tests PASS; Commit `XMP: read tags and face regions (compatible with galgal-linux)`.
+- [x] **Step 1:** Fixtures mit dem CLI `exiv2` aus einem winzigen JPEG erzeugen (`exiv2 -pX file.jpg > fixture.xmp`): (a) von galgal-linux geschrieben: dazu `galgal-linux`s `XmpTags::writeManual/writeAuto/writeFaceNames` über ein kleines Testprogramm oder per `exiv2 -M"set Xmp.dc.subject XmpBag Strand" …` nachbauen und mit `exiv2 -pX` prüfen, dass `Xmp.galgal.Tags[1]/galgal:Label` etc. erscheinen; (b) Paket im alten Handy-Format (Struktur siehe `MetadataWriteUseCase.buildXmpPacket`, `rdf:parseType="Resource"`); (c) digiKam/Lightroom-artig mit `xmp:Rating`, `lr:hierarchicalSubject`, `dc:subject`; (d) kaputtes XML; (e) MWG-Regionen mit Name `Anna`, `Type=Face`, `stArea:x/y/w/h`.
+- [x] **Step 2:** Tests `readsLinuxWrittenTags`, `readsOldPhoneFormat`, `manualTagsUnionDeduplicatesCaseInsensitive` (`["Strand","strand"]` + galgal-Label `Meer` ohne Confidence → `["Strand","Meer"]`), `autoTagsStayOutOfManual` (Eintrag mit `Confidence=0.8` nicht in `manualTags`), `readsFaceRegionsWithNames`, `brokenXmlIsNotOkAndNotEmpty` (`ok=false`), `nullPacketIsEmptyButOk`. FAIL sehen.
+- [x] **Step 3:** Implementieren; xmpcore-Pfade: `dc:subject` über `getArrayItem`, `galgal:Tags[i]/galgal:Label` über Strukturpfade, MWG über `mwg-rs:Regions/mwg-rs:RegionList[i]/mwg-rs:Name` und `…/mwg-rs:Area/stArea:cx`-Felder (`stArea:x`, `stArea:y`, `stArea:w`, `stArea:h`; Namespace `http://ns.adobe.com/xmp/sType/Area#`, `mwg-rs` = `http://www.metadataworkinggroup.com/schemas/regions/`). Alle Namespaces einmalig registrieren.
+- [x] **Step 4:** Tests PASS; Commit `XMP: read tags and face regions (compatible with galgal-linux)`.
 
 ### Task 2: XMP-Merge-Schreiben
 
@@ -82,10 +82,10 @@
   - `fun withGalgalExtras(faces: List<GalgalFace>, ocrText: String?, appVersion: String): XmpDoc` mit `data class GalgalFace(val personName: String?, val confidence: Double, val x: Double, val y: Double, val w: Double, val h: Double)` – schreibt wie bisher `galgal:Faces`/`galgal:OcrText`/`galgal:AppVersion` (nur „Jetzt schreiben“).
   - `fun serialize(): String` – gültiges `xpacket`-Paket mit 2 KB Padding.
 
-- [ ] **Step 1:** Tests: `foreignXmpSurvivesEveryWriter` (Fixture (c): `xmp:Rating` und `lr:hierarchicalSubject` nach allen vier `with…` unverändert), `manualTagsReplaceSubjectAndKeepAuto`, `removingAllManualTagsRemovesSubject`, `keepAutoDropsRemovedAutoLabels`, `autoTagsNeverEnterDcSubject`, `faceNameRenamesRegionWithinFivePercent`, `faceNameAppendsNewRegion`, `existingRegionsAreNeverRemoved`, `roundTripThroughSerializeAndParse`, `linuxFixtureRoundTripKeepsAllLinuxFields`. FAIL sehen.
-- [ ] **Step 2:** Implementieren (xmpcore `XMPMeta` ändern, `XMPMetaFactory.serializeToString` mit `SerializeOptions().setPadding(2048)`). Neue Datei ohne XMP: leeres Dokument erzeugen.
-- [ ] **Step 3:** Tests PASS; Commit `XMP: read-modify-write merge for tags, faces and extras`.
-- [ ] **Step 4 (Interop-Gegenprobe):** Ein serialisiertes Ergebnis per `exiv2 -pX` auf einer Test-JPEG prüfen (`Xmp.dc.subject`, `Xmp.galgal.Tags[1]/galgal:Label`, `Xmp.mwg-rs.Regions/…`); Befund in der Commit-Nachricht oder als Test-Kommentar festhalten.
+- [x] **Step 1:** Tests: `foreignXmpSurvivesEveryWriter` (Fixture (c): `xmp:Rating` und `lr:hierarchicalSubject` nach allen vier `with…` unverändert), `manualTagsReplaceSubjectAndKeepAuto`, `removingAllManualTagsRemovesSubject`, `keepAutoDropsRemovedAutoLabels`, `autoTagsNeverEnterDcSubject`, `faceNameRenamesRegionWithinFivePercent`, `faceNameAppendsNewRegion`, `existingRegionsAreNeverRemoved`, `roundTripThroughSerializeAndParse`, `linuxFixtureRoundTripKeepsAllLinuxFields`. FAIL sehen.
+- [x] **Step 2:** Implementieren (xmpcore `XMPMeta` ändern, `XMPMetaFactory.serializeToString` mit `SerializeOptions().setPadding(2048)`). Neue Datei ohne XMP: leeres Dokument erzeugen.
+- [x] **Step 3:** Tests PASS; Commit `XMP: read-modify-write merge for tags, faces and extras`.
+- [x] **Step 4 (Interop-Gegenprobe):** Ein serialisiertes Ergebnis per `exiv2 -pX` auf einer Test-JPEG prüfen (`Xmp.dc.subject`, `Xmp.galgal.Tags[1]/galgal:Label`, `Xmp.mwg-rs.Regions/…`); Befund in der Commit-Nachricht oder als Test-Kommentar festhalten.
 
 ### Task 3: XMP-Datei-Zugriff auf dem Handy (lesen/schreiben, Formate, mtime)
 
@@ -103,9 +103,9 @@
     - `fun read(mediaStoreUri: String): XmpDoc` (`ExifInterface.getAttribute(TAG_XMP)`, bei Fehler `XmpDoc.parse` mit `ok=false` – nie leeres Dokument bei Lesefehler)
     - `fun write(mediaStoreUri: String, transform: (XmpDoc) -> XmpDoc): XmpWriteResult` mit `enum class XmpWriteResult { OK, UNSUPPORTED, READ_ONLY, FAILED, UNREADABLE }`; liest, wendet `transform` an, schreibt über `openFileDescriptor("rw")` + `ExifInterface.saveAttributes()`, stellt `DATE_MODIFIED` wieder her (Muster `restoreLastModified`); bei `ok=false` im Original **nicht** schreiben (`UNREADABLE`).
 
-- [ ] **Step 1:** `XmpExtractTest`: `findsPacketInJpegApp1Bytes`, `findsPacketAfterLargeExifPrefix` (Paket erst nach 200 KB, Kopf-Puffer 256 KB reicht), `returnsNullWithoutXmp`, `ignoresTruncatedPacket`. FAIL → implementieren → PASS.
-- [ ] **Step 2:** `XmpFileAccess` implementieren (Android, nicht unit-getestet; Kompilieren prüfen `$GRADLE :core-mediastore:compileDebugKotlin`). Gerätetest ist nicht möglich: im Commit-Text „nicht auf Gerät geprüft“ vermerken.
-- [ ] **Step 3:** Commit `XMP: byte extractor and file access with mtime preserved`.
+- [x] **Step 1:** `XmpExtractTest`: `findsPacketInJpegApp1Bytes`, `findsPacketAfterLargeExifPrefix` (Paket erst nach 200 KB, Kopf-Puffer 256 KB reicht), `returnsNullWithoutXmp`, `ignoresTruncatedPacket`. FAIL → implementieren → PASS.
+- [x] **Step 2:** `XmpFileAccess` implementieren (Android, nicht unit-getestet; Kompilieren prüfen `$GRADLE :core-mediastore:compileDebugKotlin`). Gerätetest ist nicht möglich: im Commit-Text „nicht auf Gerät geprüft“ vermerken.
+- [x] **Step 3:** Commit `XMP: byte extractor and file access with mtime preserved`.
 
 ### Task 4: Schema v20 (Teil 1: Tags/XMP), Schreibwarteschlange, `MetadataWriteUseCase` umbauen
 
@@ -123,11 +123,11 @@
   - Reine Funktion (`core-format`): `fun planManualWrite(dbManual: List<String>, fileManual: List<String>): Boolean` – nur schreiben, wenn die case-insensitiv verglichenen Mengen verschieden sind (vermeidet unnötige Dateiänderungen).
   - `MetadataWriteUseCase.writeAll()` benutzt `XmpFileAccess.write` + `withManualTags`/`withAutoTags`/`withFaceNames`/`withGalgalExtras` statt `buildXmpPacket` (Packet-Ersetzung entfällt); Schalter und Ergebnisklasse bleiben.
 
-- [ ] **Step 1:** Test `ManualTagsSyncPlanTest` (`equalSetsDifferentCaseNeedNoWrite`, `addedTagNeedsWrite`, `removedTagNeedsWrite`). FAIL → implementieren → PASS.
-- [ ] **Step 2:** Migration 19→20 (nur die hier nötigen Spalten/Tabelle; Albumteil kommt in Task 7 als **gleiche** Version 20: Version erst einmal auf 20 setzen und in Task 7 `MIGRATION_19_20` erweitern, solange nichts ausgeliefert ist). `$GRADLE :core-database:kspDebugKotlin` exportiert `20.json`; Schema-Datei mitcommitten.
-- [ ] **Step 3:** Queue-DAO, Worker, Scheduler; Einhängen nach manuellen Tag-Änderungen und Namens-Änderungen von Clustern (alle Bilder des Clusters mit `hasLocalCopy`). Nach Erfolg zusätzlich die Backup-Stempelzeile des Bildes in `folder_sync_files` löschen, damit der nächste Backup-Lauf die geänderte Datei neu hochlädt (Größe ändert sich meist, mtime bleibt).
-- [ ] **Step 4:** `MetadataWriteUseCase` umbauen, Einstellung `xmpWriteImmediately` samt Schalter in den Einstellungen (Strings EN+DE `settings_xmp_write_immediately_*`). `$GRADLE :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL.
-- [ ] **Step 5:** Commit `Tags: write manual tags and names to XMP immediately via queue; metadata write as merge`.
+- [x] **Step 1:** Test `ManualTagsSyncPlanTest` (`equalSetsDifferentCaseNeedNoWrite`, `addedTagNeedsWrite`, `removedTagNeedsWrite`). FAIL → implementieren → PASS.
+- [x] **Step 2:** Migration 19→20 (nur die hier nötigen Spalten/Tabelle; Albumteil kommt in Task 7 als **gleiche** Version 20: Version erst einmal auf 20 setzen und in Task 7 `MIGRATION_19_20` erweitern, solange nichts ausgeliefert ist). `$GRADLE :core-database:kspDebugKotlin` exportiert `20.json`; Schema-Datei mitcommitten.
+- [x] **Step 3:** Queue-DAO, Worker, Scheduler; Einhängen nach manuellen Tag-Änderungen und Namens-Änderungen von Clustern (alle Bilder des Clusters mit `hasLocalCopy`). Nach Erfolg zusätzlich die Backup-Stempelzeile des Bildes in `folder_sync_files` löschen, damit der nächste Backup-Lauf die geänderte Datei neu hochlädt (Größe ändert sich meist, mtime bleibt).
+- [x] **Step 4:** `MetadataWriteUseCase` umbauen, Einstellung `xmpWriteImmediately` samt Schalter in den Einstellungen (Strings EN+DE `settings_xmp_write_immediately_*`). `$GRADLE :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL.
+- [x] **Step 5:** Commit `Tags: write manual tags and names to XMP immediately via queue; metadata write as merge`.
 
 ### Task 5: Tags beim Indexieren lesen (`XmpIndexer`)
 
@@ -144,10 +144,10 @@
   - `fun TagReconcile.nameFaces(regions: List<FaceRegion>, faces: List<DetectedFace>): List<NameAction>` mit `sealed interface NameAction { data class Name(clusterId: Long, name: String); data class Conflict(clusterId: Long, local: String, file: String) }` – IoU ≥ 0,5 zwischen Region und eigener Gesichts-Box (beide Mittelpunkt-Koordinaten, Bruchteile); Cluster ohne Namen bekommt den Namen, abweichender Name → `Conflict` (lokal gewinnt, Eintrag ins Protokoll).
 - Android: `XmpIndexer.run()` nach jedem MediaStore-Sync (Listener) und nach Reconcile: für lokale, nicht verschobene Fotos mit `xmpStamp != dateModifiedSeconds*31 + fileSizeBytes` das XMP lesen; bei `ok=false` den Stempel **nicht** setzen und die Tags nicht anfassen; sonst DB-MANUAL-Tags (CrossRef mit `confidence IS NULL`) per `manualDelta` angleichen (Cross-Refs einfügen/löschen, fehlende Tags mit `source=MANUAL` anlegen, danach `rebuildFtsTagNames`), Namen anwenden, Stempel setzen. Gebatcht (z. B. 200 Bilder je Transaktion), im Hintergrund, bricht bei `KidsMode.active` nicht ab (nur Lesen), aber schreibt nur DB.
 
-- [ ] **Step 1:** `TagReconcileTest`: `fileAddsAndRemovesManualTags`, `caseOnlyDifferenceIsNoChange`, `emptyFileRemovesAllManualButNotAuto` (Delta nur über die übergebenen Manual-Listen), `regionNamesUnnamedCluster`, `differentNameIsConflictAndLocalWins`, `iouBelowHalfDoesNotMatch`, `twoRegionsOneFaceNamesOnce`. FAIL → implementieren → PASS.
-- [ ] **Step 2:** Face-Box-Konvention der Handy-App in `feature-facetag` (`FaceInstanceEntity.boundingBoxX/Y/Width/Height`) prüfen (Ecke vs. Mitte, Pixel vs. normiert, Orientierung) und in einem Kommentar am Konverter festhalten; Konverter `FaceInstanceEntity → DetectedFace` bzw. `GalgalFace → FaceRegion` mit Test (`topLeftBoxBecomesCentre`).
-- [ ] **Step 3:** `XmpIndexer` und DAO-Methoden implementieren, Listener registrieren; `$GRADLE :app:assembleDebug :app:testDebugUnitTest`.
-- [ ] **Step 4:** Commit `Index: read manual tags and face names from XMP`.
+- [x] **Step 1:** `TagReconcileTest`: `fileAddsAndRemovesManualTags`, `caseOnlyDifferenceIsNoChange`, `emptyFileRemovesAllManualButNotAuto` (Delta nur über die übergebenen Manual-Listen), `regionNamesUnnamedCluster`, `differentNameIsConflictAndLocalWins`, `iouBelowHalfDoesNotMatch`, `twoRegionsOneFaceNamesOnce`. FAIL → implementieren → PASS.
+- [x] **Step 2:** Face-Box-Konvention der Handy-App in `feature-facetag` (`FaceInstanceEntity.boundingBoxX/Y/Width/Height`) prüfen (Ecke vs. Mitte, Pixel vs. normiert, Orientierung) und in einem Kommentar am Konverter festhalten; Konverter `FaceInstanceEntity → DetectedFace` bzw. `GalgalFace → FaceRegion` mit Test (`topLeftBoxBecomesCentre`).
+- [x] **Step 3:** `XmpIndexer` und DAO-Methoden implementieren, Listener registrieren; `$GRADLE :app:assembleDebug :app:testDebugUnitTest`.
+- [x] **Step 4:** Commit `Index: read manual tags and face names from XMP`.
 
 ### Task 6: Alben-Dateiformat 4.2 (Kotlin-Portierung)
 
@@ -166,9 +166,9 @@
   - `enum class MatchKind { ByPath, ByLink, ByNameSize, ByNameSizeDate, Ambiguous, None }`, `data class Match(kind: MatchKind, mediaId: Long)`, `fun CollectionMatch.match(item, collectionsDir, index, thisDevice): Match`, `fun CollectionMatch.healedPath(item, m, collectionsDir, index): String`
   - `data class MergeContext(now: Instant, localChangedSinceLastSync: Boolean)`, `object CollectionMerge { const val TOMBSTONE_DAYS = 90; fun merge(local: Collection, remote: Collection, ctx: MergeContext): Collection; fun newestIndex(sameId: List<Collection>): Int }`
 
-- [ ] **Step 1:** Zu jeder der vier Testklassen die Fälle aus den entsprechenden C++-Tests (`tests/tst_collectionfile.cpp`, `tst_collectionmerge.cpp`, …) mit denselben Werten übernehmen, plus: `linuxWrittenFileRoundTripsUnchanged` (`toJson(fromJson(x))` ist bis auf Einrückung gleich, unbekannte Felder und Tombstones bleiben), `timestampsHaveMillisAndZ`, `fileNameSanitisesAndLimits120CodePoints`, `relativePathExamples` (`relativePath("/galgal-collections","/Fotos/a.jpg") == "../Fotos/a.jpg"`), `graveWinsOverOlderAlbum`, `ownChangesAfterGraveRevive`, `removedAfterAddedWins`, `tombstoneOlderThan90DaysDropped`, `mergeOrderIndependent`. FAIL sehen.
-- [ ] **Step 2:** Implementieren (`org.json`, `java.time.Instant`; Verhalten Zeile für Zeile an den C++-Dateien prüfen).
-- [ ] **Step 3:** Tests PASS; Commit `Collections: file format, paths, matching and merge (port of galgal-linux)`.
+- [x] **Step 1:** Zu jeder der vier Testklassen die Fälle aus den entsprechenden C++-Tests (`tests/tst_collectionfile.cpp`, `tst_collectionmerge.cpp`, …) mit denselben Werten übernehmen, plus: `linuxWrittenFileRoundTripsUnchanged` (`toJson(fromJson(x))` ist bis auf Einrückung gleich, unbekannte Felder und Tombstones bleiben), `timestampsHaveMillisAndZ`, `fileNameSanitisesAndLimits120CodePoints`, `relativePathExamples` (`relativePath("/galgal-collections","/Fotos/a.jpg") == "../Fotos/a.jpg"`), `graveWinsOverOlderAlbum`, `ownChangesAfterGraveRevive`, `removedAfterAddedWins`, `tombstoneOlderThan90DaysDropped`, `mergeOrderIndependent`. FAIL sehen.
+- [x] **Step 2:** Implementieren (`org.json`, `java.time.Instant`; Verhalten Zeile für Zeile an den C++-Dateien prüfen).
+- [x] **Step 3:** Tests PASS; Commit `Collections: file format, paths, matching and merge (port of galgal-linux)`.
 
 ### Task 7: Schema v20 (Teil 2: Alben), Repository
 
@@ -181,9 +181,9 @@
 - Produces: Version 20 vollständig (`20.json` neu exportieren, Task 4 hat die Version angehoben); `AlbumSyncDao`: `dirtyAlbums()`, `albumByUuid(uuid)`, `markClean(id, etag, remoteFile, syncedAt)`, `setRemote(id, etag, remoteFile)`, `foreignItems(albumId)`, `replaceForeignItems(albumId, items)`, `tombstones(albumId)`, `addTombstone(...)`, `replaceTombstones(albumId, list)`, `markDirty(albumId, modifiedAt)`.
 - Bestehende Album-Änderungen (hinzufügen, entfernen, umbenennen, löschen, Löschen mit Dateien) rufen `markDirty` und schreiben bei Entfernen/Löschen Tombstones bzw. `deletedAt` (Album bleibt als Grabstein-Zeile bis zum Sync) – Einhängen in `AlbumPickerViewModel`/`AlbumsViewModel`/`AlbumDao`-Nutzern.
 
-- [ ] **Step 1:** Entities/DAOs/Migration schreiben; `$GRADLE :core-database:kspDebugKotlin :app:assembleDebug`; Schema `20.json` committen.
-- [ ] **Step 2:** Mutationen markieren (`markDirty`, Tombstones); alle Album-Queries, die gelöschte Alben (`deletedAt IS NOT NULL`) sonst anzeigen würden, filtern (`observeAlbums` etc., mit `@Transaction`).
-- [ ] **Step 3:** Commit `Albums: schema v20 with uuid, sync state, tombstones and foreign items`.
+- [x] **Step 1:** Entities/DAOs/Migration schreiben; `$GRADLE :core-database:kspDebugKotlin :app:assembleDebug`; Schema `20.json` committen.
+- [x] **Step 2:** Mutationen markieren (`markDirty`, Tombstones); alle Album-Queries, die gelöschte Alben (`deletedAt IS NOT NULL`) sonst anzeigen würden, filtern (`observeAlbums` etc., mit `@Transaction`).
+- [x] **Step 3:** Commit `Albums: schema v20 with uuid, sync state, tombstones and foreign items`.
 
 ### Task 8: WebDAV-Erweiterungen (ETag, Bedingungen, MOVE, Text-GET/PUT)
 
@@ -200,8 +200,8 @@
   - `suspend fun move(account, fromPath, toPath, overwrite: Boolean = false): Int`
   - `suspend fun downloadHeadWithEtag(account, remotePath, maxBytes: Int): DavHead` (`data class DavHead(status, bytes: ByteArray, etag)`) für das XMP-Lesen.
 
-- [ ] **Step 1:** MockWebServer-Tests: `listFolderReadsEtags`, `putWithIfMatchSendsHeaderAndReturns412`, `putIfNoneMatchStar`, `statUsesDepthZeroAndNullOn404`, `moveSendsDestinationHeader` (Destination = absolute URL, URL-kodiert), `getTextReturnsEtag`, `headRequestSendsRange`. FAIL → implementieren → PASS.
-- [ ] **Step 2:** Commit `WebDAV: etags, conditional PUT, MOVE, depth-0 stat, text helpers`.
+- [x] **Step 1:** MockWebServer-Tests: `listFolderReadsEtags`, `putWithIfMatchSendsHeaderAndReturns412`, `putIfNoneMatchStar`, `statUsesDepthZeroAndNullOn404`, `moveSendsDestinationHeader` (Destination = absolute URL, URL-kodiert), `getTextReturnsEtag`, `headRequestSendsRange`. FAIL → implementieren → PASS.
+- [x] **Step 2:** Commit `WebDAV: etags, conditional PUT, MOVE, depth-0 stat, text helpers`.
 
 ### Task 9: `CollectionSync` (Pull, Merge, Push)
 
@@ -219,9 +219,9 @@
   - `CollectionSyncWorker`: eindeutiger periodischer Lauf (15 min, Netzwerk nötig) + einmaliger Lauf nach Albumänderungen (mit 5 s Verzögerung); beendet sofort mit Erfolg ohne Konto, ohne `unauthorized` zu wiederholen.
   - Kindermodus: Worker schreibt nicht, solange `KidsMode.active`; liest nie lokale Alben kaputt.
 
-- [ ] **Step 1:** `SyncPlanTest` (`unchangedEtagAndCleanSkips`, `dirtyLocalPushes`, `remoteNewerPulls`, `graveWithoutLocalChangesDeletesLocal`, `graveWithLocalChangesAfterDeletedAtRevives`, `newRemoteAlbumCreatesLocal`, `twoFilesSameIdNewestWins`) und `CollectionStoreTest` (Mapping `AlbumEntity+Items → Collection`: lokales Bild → `localOnly`, Cloud-Bild → relativer `path`, Foreign-Items und Tombstones erscheinen unverändert in der ausgehenden Collection, `takenAt` im EXIF-Format). FAIL → implementieren → PASS.
-- [ ] **Step 2:** Use Case, Store, Worker, Scheduler und Preferences; ETag-/Mismatch-Verhalten gegen `MockWebServer` testen (`CollectionSyncUseCaseTest` mit einem kleinen Fake-WebDAV-Server aus `MockWebServer`-Dispatcher: neues Album pushen, 412 → Merge → Push, fremde Datei mit `localOnly` anderen Geräts bleibt im Round-Trip identisch).
-- [ ] **Step 3:** `$GRADLE :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL; Commit `Albums: two-way sync with galgal-collections files`.
+- [x] **Step 1:** `SyncPlanTest` (`unchangedEtagAndCleanSkips`, `dirtyLocalPushes`, `remoteNewerPulls`, `graveWithoutLocalChangesDeletesLocal`, `graveWithLocalChangesAfterDeletedAtRevives`, `newRemoteAlbumCreatesLocal`, `twoFilesSameIdNewestWins`) und `CollectionStoreTest` (Mapping `AlbumEntity+Items → Collection`: lokales Bild → `localOnly`, Cloud-Bild → relativer `path`, Foreign-Items und Tombstones erscheinen unverändert in der ausgehenden Collection, `takenAt` im EXIF-Format). FAIL → implementieren → PASS.
+- [x] **Step 2:** Use Case, Store, Worker, Scheduler und Preferences; ETag-/Mismatch-Verhalten gegen `MockWebServer` testen (`CollectionSyncUseCaseTest` mit einem kleinen Fake-WebDAV-Server aus `MockWebServer`-Dispatcher: neues Album pushen, 412 → Merge → Push, fremde Datei mit `localOnly` anderen Geräts bleibt im Round-Trip identisch).
+- [x] **Step 3:** `$GRADLE :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL; Commit `Albums: two-way sync with galgal-collections files`.
 
 ### Task 10: Lokales Bild ins Album – Warn-/Upload-Dialog, Einstellungen
 
@@ -234,9 +234,9 @@
 - Produces: `fun UploadPaths.target(uploadsDir: String, albumName: String, fileName: String): String` (`/<uploadsDir>/<bereinigter Albumname>/<Datei>`; Kollision → ` (2)`-Zähler wird vom Use Case über `stat` gelöst); `AlbumUploadUseCase.upload(imageIds, album): UploadResult` lädt über `WebDavClient.uploadFile(..., lastModifiedSeconds)` hoch, setzt `markBackedUp`, ändert den Album-Eintrag auf `path`.
 - Ablauf: Hinzufügen eines Bildes ohne Cloud-Kopie zu einem Album, solange Nextcloud verbunden ist → Dialog „Dieses Bild liegt nur auf diesem Gerät, andere Geräte sehen es nicht“ mit **Hochladen** / **Nur hier**; ohne Verbindung kein Dialog (Eintrag `localOnly`, später beim Verbinden unverändert nutzbar). Kindermodus: Dialog/Hinzufügen bleibt gesperrt wie bisher.
 
-- [ ] **Step 1:** `UploadPathTest` (`sanitisesAlbumName`, `keepsExtension`, `nestsUnderUploadsDir`). FAIL → implementieren → PASS.
-- [ ] **Step 2:** Dialog, Use Case, Einstellungen, Strings; Build.
-- [ ] **Step 3:** Commit `Albums: local-only warning with upload offer and folder settings`.
+- [x] **Step 1:** `UploadPathTest` (`sanitisesAlbumName`, `keepsExtension`, `nestsUnderUploadsDir`). FAIL → implementieren → PASS.
+- [x] **Step 2:** Dialog, Use Case, Einstellungen, Strings; Build.
+- [x] **Step 3:** Commit `Albums: local-only warning with upload offer and folder settings`.
 
 ### Task 11: Original↔Backup-Kopie abgleichen (Spec 4.1b)
 
@@ -252,18 +252,18 @@
   - Pre-Upload in `syncFile`: bevor eine geänderte lokale Datei hochgeladen wird, XMP der Cloud-Kopie lesen und in die lokale Datei mergen (über `XmpFileAccess.write`), danach erst Bytes lesen/hashen/hochladen. Schlägt das Lesen fehl (offline), wird **nicht** hochgeladen (Datei bleibt für den nächsten Lauf offen), damit nie PC-Tags überschrieben werden.
   - `lastKnownManual` = die manuellen Tags nach dem letzten erfolgreichen Abgleich (neue Tabelle nicht nötig: `images.xmpStamp` plus DB-Stand gelten als „letzter bekannter Stand“; falls für Entfernen nötig, `xmp_last_tags TEXT` in der v20-Migration ergänzen).
 
-- [ ] **Step 1:** `CloudMergeTest` (`tagAddedOnPcArrivesOnPhone`, `tagRemovedOnPcIsRemovedOnPhone`, `tagAddedOnPhoneIsKept`, `bothAddSameTagOnce`, `removedOnBothStaysRemoved`). FAIL → implementieren → PASS.
-- [ ] **Step 2:** Use Case, Einhängen in `FolderSyncWorker` (`syncFile` und nach `SyncPairLinker.linkAll()`); Test mit `MockWebServer` für „Cloud-XMP hat zusätzlichen Tag → lokale Warteschlange bekommt das Bild“ und „offline → kein Upload“ (reine Entscheidungsfunktion, wenn der Worker sich nicht direkt testen lässt: `ReconcileDecision.decide(cloudRead: CloudRead, localChanged: Boolean)` in `core-format`).
-- [ ] **Step 3:** Build; Commit `Backup: reconcile tags between original and cloud copy`.
+- [x] **Step 1:** `CloudMergeTest` (`tagAddedOnPcArrivesOnPhone`, `tagRemovedOnPcIsRemovedOnPhone`, `tagAddedOnPhoneIsKept`, `bothAddSameTagOnce`, `removedOnBothStaysRemoved`). FAIL → implementieren → PASS.
+- [x] **Step 2:** Use Case, Einhängen in `FolderSyncWorker` (`syncFile` und nach `SyncPairLinker.linkAll()`); Test mit `MockWebServer` für „Cloud-XMP hat zusätzlichen Tag → lokale Warteschlange bekommt das Bild“ und „offline → kein Upload“ (reine Entscheidungsfunktion, wenn der Worker sich nicht direkt testen lässt: `ReconcileDecision.decide(cloudRead: CloudRead, localChanged: Boolean)` in `core-format`).
+- [x] **Step 3:** Build; Commit `Backup: reconcile tags between original and cloud copy`.
 
 ### Task 12: Abschluss M6
 
 **Files:**
 - Modify: `~/projects/galgal/PROGRESS.md` (Abschnitt zu den neuen Formaten, Room v20, Schreibregel-Änderung „manuelle Tags sofort“, offene Punkte), `~/projects/galgal/README.md` falls Formatbeschreibung dort steht, `~/projects/galgal-linux/PROGRESS.md` (M6-Stand, was gegengelesen werden muss), `docs/superpowers/plans/…m6…` (Checkboxen abhaken)
 
-- [ ] **Step 1:** `$GRADLE :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` → BUILD SUCCESSFUL; neue Lint-Warnungen aus eigenem Code beheben (Strings in beiden Sprachen, `locales_config`).
-- [ ] **Step 2:** Interop-Gegenprobe gegen galgal-linux: eine vom Handy-Code erzeugte XMP-Datei und eine Album-Datei (aus einem JVM-Test in den Scratchpad geschrieben) mit `exiv2 -pX` bzw. durch `tst_collectionfile`-ähnliches Einlesen in galgal-linux prüfen (z. B. kleines Testprogramm oder bestehende Binary `build/bin/…`); Ergebnis in `PROGRESS.md` notieren.
-- [ ] **Step 3:** `PROGRESS.md`-Updates in beiden Repos; Commit im Handy-Repo `M6 done: progress notes`; im Linux-Repo `M6: plan and progress notes`.
+- [x] **Step 1:** `$GRADLE :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` → BUILD SUCCESSFUL; neue Lint-Warnungen aus eigenem Code beheben (Strings in beiden Sprachen, `locales_config`).
+- [x] **Step 2:** Interop-Gegenprobe gegen galgal-linux: eine vom Handy-Code erzeugte XMP-Datei und eine Album-Datei (aus einem JVM-Test in den Scratchpad geschrieben) mit `exiv2 -pX` bzw. durch `tst_collectionfile`-ähnliches Einlesen in galgal-linux prüfen (z. B. kleines Testprogramm oder bestehende Binary `build/bin/…`); Ergebnis in `PROGRESS.md` notieren.
+- [x] **Step 3:** `PROGRESS.md`-Updates in beiden Repos; Commit im Handy-Repo `M6 done: progress notes`; im Linux-Repo `M6: plan and progress notes`.
 - [ ] **Step 4:** Frischen Reviewer-Agenten (Opus) über den ganzen Branch `feature/m6-xmp-tags-albums` schicken (Review Focus oben), Befunde beheben, in `PROGRESS.md` unter „Review M6“ eintragen.
 - [ ] **Step 5:** **Nicht** mergen und nicht pushen: der Nutzer entscheidet über den Merge von `feature/m6-xmp-tags-albums` nach `master`. Nicht auf Gerät/echtem Nextcloud getestet (kein Emulator, Login nur mit ausdrücklichem Okay): im Abschlussbericht ausweisen.
 
