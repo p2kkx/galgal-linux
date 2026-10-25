@@ -170,9 +170,30 @@ bool migrateToV8(QSqlDatabase &db)
     return exec(db, QStringLiteral("ALTER TABLE media ADD COLUMN phash INTEGER")) && exec(db, QStringLiteral("ALTER TABLE media ADD COLUMN phash_stamp INTEGER"));
 }
 
+// Backup: local folder -> Nextcloud folder pairs, what was uploaded, content hashes, log
+bool migrateToV9(QSqlDatabase &db)
+{
+    const QStringList statements{
+        QStringLiteral("CREATE TABLE backup_pairs (id INTEGER PRIMARY KEY, local_path TEXT NOT NULL, remote_path TEXT NOT NULL,"
+                       " include_sub INTEGER NOT NULL DEFAULT 1, unmetered_only INTEGER NOT NULL DEFAULT 1, skip_hidden INTEGER NOT NULL DEFAULT 1,"
+                       " excluded_ext TEXT NOT NULL DEFAULT '', last_sync_ms INTEGER NOT NULL DEFAULT 0)"),
+        QStringLiteral("CREATE TABLE backup_files (pair_id INTEGER NOT NULL REFERENCES backup_pairs(id) ON DELETE CASCADE, rel_path TEXT NOT NULL,"
+                       " mtime_ms INTEGER NOT NULL, size INTEGER NOT NULL, remote_path TEXT NOT NULL, PRIMARY KEY(pair_id, rel_path))"),
+        QStringLiteral("CREATE TABLE backup_uploads (hash TEXT PRIMARY KEY, remote_path TEXT NOT NULL, uploaded_ms INTEGER NOT NULL)"),
+        QStringLiteral("CREATE TABLE backup_log (id INTEGER PRIMARY KEY, ts_ms INTEGER NOT NULL, pair_id INTEGER, file TEXT NOT NULL,"
+                       " remote_path TEXT, ok INTEGER NOT NULL, message TEXT)"),
+    };
+    for (const auto &s : statements) {
+        if (!exec(db, s)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7, migrateToV8};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7, migrateToV8, migrateToV9};
     return list;
 }
 

@@ -49,6 +49,8 @@ add_library(galgalcore STATIC
     core/MapClustering.cpp
     core/PerceptualHash.cpp
     core/DuplicateFinder.cpp
+    core/BackupRepository.cpp
+    core/BackupRunner.cpp
     core/PowerState.cpp
     core/ServiceUnits.cpp
     core/ModelLocator.cpp

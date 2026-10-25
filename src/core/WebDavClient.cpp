@@ -40,7 +40,8 @@ WebDavClient::WebDavClient(const NextcloudAccount &account, const QString &appPa
 {
 }
 
-DavResult WebDavClient::request(const QByteArray &verb, const QUrl &url, const QByteArray &body, const QList<std::pair<QByteArray, QByteArray>> &headers)
+DavResult WebDavClient::request(const QByteArray &verb, const QUrl &url, const QByteArray &body, const QList<std::pair<QByteArray, QByteArray>> &headers,
+                                QIODevice *bodyDevice)
 {
     QNetworkAccessManager nam;
     QNetworkRequest req(url);
@@ -51,7 +52,7 @@ DavResult WebDavClient::request(const QByteArray &verb, const QUrl &url, const Q
     for (const auto &[name, value] : headers) {
         req.setRawHeader(name, value);
     }
-    QNetworkReply *reply = nam.sendCustomRequest(req, verb, body);
+    QNetworkReply *reply = bodyDevice ? nam.sendCustomRequest(req, verb, bodyDevice) : nam.sendCustomRequest(req, verb, body);
     QEventLoop loop;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     loop.exec();
@@ -173,6 +174,19 @@ DavResult WebDavClient::put(const QString &path, const QByteArray &data, std::op
         headers.push_back(std::pair<QByteArray, QByteArray>("If-None-Match", "*"));
     }
     return request("PUT", m_account.davUrl(path), data, headers);
+}
+
+DavResult WebDavClient::putFile(const QString &path, QIODevice *body, std::optional<QDateTime> mtime, bool onlyIfNew)
+{
+    QList<std::pair<QByteArray, QByteArray>> headers{{"Content-Type", "application/octet-stream"}};
+    if (mtime) {
+        headers.push_back(std::pair<QByteArray, QByteArray>("X-OC-MTime", QByteArray::number(mtime->toSecsSinceEpoch())));
+    }
+    if (onlyIfNew) {
+        headers.push_back(std::pair<QByteArray, QByteArray>("If-None-Match", "*"));
+    }
+    body->seek(0);
+    return request("PUT", m_account.davUrl(path), {}, headers, body);
 }
 
 DavResult WebDavClient::mkcolRecursive(const QString &dir)

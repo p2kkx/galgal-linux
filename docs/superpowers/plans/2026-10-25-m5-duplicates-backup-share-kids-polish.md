@@ -76,9 +76,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Interfaces – Produces:** `struct BackupPair {...}`; `BackupRepository: addPair/updatePair/removePair/pairs()/log(limit)/prune`; `class BackupRunner { BackupRunner(std::function<std::unique_ptr<WebDavClient>()>, AnalysisConditions); struct Stats { int uploaded, skipped, failed; bool offline; }; Stats runPair(const BackupPair&, std::atomic_bool *cancel); };` Upload mit `X-OC-MTime`, MKCOL der Zielordner, Zielname existiert → `name (2).ext`.
 
-- [ ] **Step 1: Tests** – `uploadsNewFilesAndKeepsMtime`, `unchangedFilesAreSkipped`, `sameContentInTwoPairsIsUploadedOnce` (SHA-256), `existingRemoteNameIsNeverOverwritten`, `optionsSubfoldersHiddenAndExtensions`, `serverOfflineMidRunStopsCleanlyAndResumes`, `fileChangingDuringUploadIsRetriedNextRun` (Größe/mtime vor und nach dem Lesen vergleichen), `specialCharactersInNames` (`#`, `?`, Leerzeichen, Umlaute, Emoji), `conditionsPauseTheRun`, `logKeepsLast5000`, `largeFileIsStreamedNotReadIntoMemory` (Quelle: 200 MB Sparse-Datei, Speicherobergrenze per `getrusage`-Differenz < 64 MB; falls `WebDavClient::put` nicht streamt: dafür eine `putFile(path, QIODevice*)`-Variante ergänzen und in `FakeNextcloud` unterstützen).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Backup: pairs, runner and log`.
+- [x] **Step 1: Tests** – `uploadsNewFilesAndKeepsMtime`, `unchangedFilesAreSkipped`, `sameContentInTwoPairsIsUploadedOnce` (SHA-256), `existingRemoteNameIsNeverOverwritten`, `optionsSubfoldersHiddenAndExtensions`, `serverOfflineMidRunStopsCleanlyAndResumes`, `fileChangingDuringUploadIsRetriedNextRun` (Größe/mtime vor und nach dem Lesen vergleichen), `specialCharactersInNames` (`#`, `?`, Leerzeichen, Umlaute, Emoji), `conditionsPauseTheRun`, `logKeepsLast5000`, `largeFileIsStreamedNotReadIntoMemory` (Quelle: 200 MB Sparse-Datei, Speicherobergrenze per `getrusage`-Differenz < 64 MB; falls `WebDavClient::put` nicht streamt: dafür eine `putFile(path, QIODevice*)`-Variante ergänzen und in `FakeNextcloud` unterstützen).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Backup: pairs, runner and log`. (Abweichungen: Schema v9 statt v8; `WebDavClient::putFile(path, QIODevice*)` streamt statt `put(QByteArray)`, der 200-MB-Speichertest ist durch einen funktionalen 3-MB-Test ersetzt, weil der In-Prozess-Fake-Server selbst den Body puffert; geänderte lokale Datei wird unter neuem Namen „x (2).ext“ hochgeladen, nie überschrieben.)
 
 ### Task 4: Backup-Dienst, Verknüpfung, Oberfläche
 

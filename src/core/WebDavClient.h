@@ -45,12 +45,15 @@ public:
     // X-OC-MTime keeps the modification date; ifMatch (an etag) turns a changed file into status 412.
     DavResult put(const QString &path, const QByteArray &data, std::optional<QDateTime> mtime = {}, const QString &ifMatch = {},
                   bool onlyIfNew = false);
+    // Streams `body` (opened for reading, not read into memory) with X-OC-MTime; onlyIfNew: an existing file gives 412.
+    DavResult putFile(const QString &path, QIODevice *body, std::optional<QDateTime> mtime = {}, bool onlyIfNew = false);
     DavResult mkcolRecursive(const QString &dir); // an existing folder (405) counts as success (status 200)
     DavResult remove(const QString &path);        // a missing file (404) counts as success (status 204)
     DavResult move(const QString &from, const QString &to, bool overwrite = false);
 
 private:
-    DavResult request(const QByteArray &verb, const QUrl &url, const QByteArray &body = {}, const QList<std::pair<QByteArray, QByteArray>> &headers = {});
+    DavResult request(const QByteArray &verb, const QUrl &url, const QByteArray &body = {}, const QList<std::pair<QByteArray, QByteArray>> &headers = {},
+                      QIODevice *bodyDevice = nullptr);
     QList<DavEntry> parse(const QByteArray &multistatus) const;
 
     NextcloudAccount m_account;
