@@ -191,9 +191,15 @@ bool migrateToV9(QSqlDatabase &db)
     return true;
 }
 
+// Pictures opened from outside the library ("Open with galgal"): temporary rows, never listed
+bool migrateToV10(QSqlDatabase &db)
+{
+    return exec(db, QStringLiteral("ALTER TABLE media ADD COLUMN external INTEGER NOT NULL DEFAULT 0"));
+}
+
 const QList<Migration> &migrations()
 {
-    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7, migrateToV8, migrateToV9};
+    static const QList<Migration> list{migrateToV1, migrateToV2, migrateToV3, migrateToV4, migrateToV5, migrateToV6, migrateToV7, migrateToV8, migrateToV9, migrateToV10};
     return list;
 }
 

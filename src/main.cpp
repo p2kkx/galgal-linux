@@ -15,6 +15,7 @@
 #include <KLocalizedString>
 
 #include <QDesktopServices>
+#include <QDir>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -26,6 +27,9 @@
 #include "AnalysisController.h"
 #include "DuplicatesController.h"
 #include "LogModel.h"
+#include "OpenFile.h"
+#include "OpenFileController.h"
+#include "SingleInstance.h"
 #include "ShareController.h"
 #include "MapController.h"
 #include "SearchController.h"
@@ -87,12 +91,22 @@ int main(int argc, char *argv[])
     applyTheme();
     QObject::connect(Settings::self(), &Settings::themeModeChanged, &app, applyTheme);
 
+    // "Open with galgal": files from the command line; a window that is open already takes them over
+    const QStringList startupFiles = OpenFile::resolveArguments(app.arguments().mid(1), QDir::currentPath());
+    SingleInstance singleInstance(SingleInstance::defaultName());
+    if (!singleInstance.listen()) {
+        SingleInstance::sendToRunning(SingleInstance::defaultName(), startupFiles);
+        return 0;
+    }
+
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/galgal-linux");
     const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/galgal-linux/thumbs");
     if (!Database::open(dataDir + QStringLiteral("/galgal.db"))) {
         return 1;
     }
 
+    OpenFile::clearExternal(); // temporary rows of an earlier session
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] { OpenFile::clearExternal(); });
     QQmlApplicationEngine engine;
     auto *viewerProvider = new ViewerImageProvider;
     engine.addImageProvider(QStringLiteral("viewer"), viewerProvider);
@@ -206,6 +220,10 @@ int main(int argc, char *argv[])
 
     auto *share = new ShareController([nextcloud](const MediaRecord &row) { return nextcloud->cloudThumbnails()->fullFile(row); }, &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "ShareController", share);
+
+    auto *openFiles = new OpenFileController(startupFiles, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "OpenFileController", openFiles);
+    QObject::connect(&singleInstance, &SingleInstance::filesReceived, openFiles, [openFiles](const QStringList &paths) { openFiles->deliver(OpenFile::resolveArguments(paths, QDir::currentPath())); });
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

@@ -219,6 +219,15 @@ void MediaGridModel::setSearch(const QString &text, bool name, bool tags, bool p
     reload();
 }
 
+void MediaGridModel::setOnlyId(qint64 id)
+{
+    if (id != m_filter.onlyId) {
+        m_filter.onlyId = id;
+        Q_EMIT filterChanged();
+        reload();
+    }
+}
+
 void MediaGridModel::setBounds(double south, double west, double north, double east)
 {
     m_filter.bounds = GeoBounds{south, west, north, east};

@@ -40,7 +40,7 @@ private Q_SLOTS:
     void freshDbIsVersion5()
     {
         QVERIFY(Database::open(dir.filePath("a.db")));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
     }
     void v1DbIsUpgradedAndKeepsData()
     {
@@ -51,7 +51,7 @@ private Q_SLOTS:
         const qint64 id = insertLegacy("/x/a.jpg", 7);
         QVERIFY(id > 0);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QVERIFY(repo.get(id).has_value());
         QCOMPARE(repo.get(id)->ctimeMs, 0); // forces one re-scan so existing XMP tags get imported
         QSqlQuery q(Database::connection());
@@ -65,7 +65,7 @@ private Q_SLOTS:
         MediaRepository repo;
         repo.upsert(rec("/x/a.jpg", 1));
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QCOMPARE(repo.list(SortMode::Smart, false).size(), 1);
     }
     void upsertSamePathUpdates()
@@ -109,7 +109,7 @@ private Q_SLOTS:
         const qint64 id = insertLegacy("/x/a.jpg");
         QVERIFY(id > 0);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         const auto r = repo.get(id);
         QVERIFY(r.has_value());
         QCOMPARE(r->source, 0);
@@ -118,13 +118,23 @@ private Q_SLOTS:
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT path, ml_enabled, last_listed_ms FROM online_folders"));
     }
+    void v9DbGetsExternalFlag()
+    {
+        const QString p = dir.filePath("v9.db");
+        QVERIFY(Database::open(p, 9));
+        QCOMPARE(Database::schemaVersion(), 9);
+        QVERIFY(Database::open(p));
+        QCOMPARE(Database::schemaVersion(), 10);
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec("SELECT external FROM media"));
+    }
     void v8DbGetsBackupTables()
     {
         const QString p = dir.filePath("v8.db");
         QVERIFY(Database::open(p, 8));
         QCOMPARE(Database::schemaVersion(), 8);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT id, local_path, remote_path, include_sub, unmetered_only, skip_hidden, excluded_ext, last_sync_ms FROM backup_pairs"));
         QVERIFY(q.exec("SELECT pair_id, rel_path, mtime_ms, size, remote_path FROM backup_files"));
@@ -137,7 +147,7 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 7));
         QCOMPARE(Database::schemaVersion(), 7);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT phash, phash_stamp FROM media"));
     }
@@ -147,7 +157,7 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 6));
         QCOMPARE(Database::schemaVersion(), 6);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT media_id, name, tags, people, ocr FROM search_fts WHERE search_fts MATCH 'x'"));
     }
@@ -157,7 +167,7 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 5));
         QCOMPARE(Database::schemaVersion(), 5);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT id, name, thumbnail_face_id, created_ms, embedding, embedding_version FROM persons"));
         QVERIFY(q.exec("SELECT id, media_id, person_id, x, y, w, h, confidence, embedding, embedding_version FROM faces"));
@@ -171,7 +181,7 @@ private Q_SLOTS:
         QVERIFY(Database::open(p, 4));
         QCOMPARE(Database::schemaVersion(), 4);
         QVERIFY(Database::open(p));
-        QCOMPARE(Database::schemaVersion(), 9);
+        QCOMPARE(Database::schemaVersion(), 10);
         QSqlQuery q(Database::connection());
         QVERIFY(q.exec("SELECT id, uuid, name, created_ms, modified_ms, etag, remote_file, deleted_ms, dirty FROM albums"));
         QVERIFY(q.exec("SELECT album_id, key, media_id, rel_path, name, size, taken_at, added_ms, local_only_device FROM album_items"));

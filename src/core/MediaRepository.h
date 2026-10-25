@@ -51,6 +51,7 @@ struct MediaFilter {
     std::optional<QString> fts; // FTS5 MATCH expression of SearchIndex; set but empty = nothing matches
     std::optional<qint64> smartFrom, smartTo; // smart_ms range, both inclusive
     std::optional<GeoBounds> bounds; // only pictures with a position inside
+    qint64 onlyId = 0; // exactly this picture, even a temporary one (see OpenFile)
     qint64 personId = 0; // pictures with a face of this person
     qint64 albumId = 0; // members of this album that are available on this device
 };
@@ -76,6 +77,8 @@ public:
     };
     // Positions only (light query for the map); `bounds` none = everywhere.
     QList<GeoRow> geoRows(const std::optional<GeoBounds> &bounds) const;
+    void markExternal(qint64 id);
+    int removeExternal(); // temporary rows of pictures opened from outside the library; returns how many
     void updateGps(qint64 id, std::optional<double> lat, std::optional<double> lon); // none clears the position
     // Cloud bookkeeping is only changed here, never by upsert (a local scan must not reset it).
     void updateCloud(qint64 id, int source, const QString &remotePath, const QString &remoteEtag, int missingListings);

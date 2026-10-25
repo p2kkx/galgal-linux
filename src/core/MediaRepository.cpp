@@ -203,6 +203,12 @@ QString MediaRepository::whereClause(const MediaFilter &filter, QVariantMap *bin
         where << QStringLiteral("media.smart_ms <= :smartTo");
         binds->insert(QStringLiteral(":smartTo"), *filter.smartTo);
     }
+    if (filter.onlyId > 0) {
+        where << QStringLiteral("media.id = :onlyId");
+        binds->insert(QStringLiteral(":onlyId"), filter.onlyId);
+    } else {
+        where << QStringLiteral("media.external = 0");
+    }
     if (filter.bounds) {
         where << boundsClause(*filter.bounds, binds);
     }
@@ -322,7 +328,7 @@ void MediaRepository::updateGps(qint64 id, std::optional<double> lat, std::optio
 QList<MediaRepository::GeoRow> MediaRepository::geoRows(const std::optional<GeoBounds> &bounds) const
 {
     QVariantMap binds;
-    const QString where = bounds ? boundsClause(*bounds, &binds) : QStringLiteral("(media.latitude IS NOT NULL AND media.longitude IS NOT NULL)");
+    const QString where = (bounds ? boundsClause(*bounds, &binds) : QStringLiteral("(media.latitude IS NOT NULL AND media.longitude IS NOT NULL)")) + QStringLiteral(" AND media.external = 0");
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral("SELECT id, latitude, longitude, smart_ms FROM media media WHERE %1").arg(where));
     for (auto it = binds.cbegin(); it != binds.cend(); ++it) {
@@ -335,4 +341,20 @@ QList<MediaRepository::GeoRow> MediaRepository::geoRows(const std::optional<GeoB
         }
     }
     return out;
+}
+
+void MediaRepository::markExternal(qint64 id)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("UPDATE media SET external = 1 WHERE id = ?"));
+    q.addBindValue(id);
+    q.exec();
+}
+
+int MediaRepository::removeExternal()
+{
+    QSqlQuery drop(Database::connection());
+    drop.exec(QStringLiteral("DELETE FROM search_fts WHERE rowid IN (SELECT id FROM media WHERE external = 1)"));
+    QSqlQuery q(Database::connection());
+    return q.exec(QStringLiteral("DELETE FROM media WHERE external = 1")) ? q.numRowsAffected() : 0;
 }

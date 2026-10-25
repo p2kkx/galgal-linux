@@ -6,5 +6,6 @@ Comment=Photo and video gallery
 Exec=galgal-linux %F
 Icon=org.galgal.linux
 Terminal=false
+MimeType=image/jpeg;image/png;image/gif;image/webp;image/heif;image/heic;image/avif;image/tiff;video/mp4;video/quicktime;video/x-matroska;video/webm;video/3gpp;
 Categories=Qt;KDE;Graphics;Viewer;
 StartupWMClass=galgal-linux

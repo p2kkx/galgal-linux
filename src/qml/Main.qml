@@ -138,6 +138,52 @@ Kirigami.ApplicationWindow {
         }
     }
 
+    // "Open with galgal": a known picture opens in its folder, an unknown one alone
+    MediaGridModel {
+        id: externalModel
+        sortMode: Settings.sortMode
+        excludedFolders: []
+    }
+    property double externalWanted: 0
+    function openExternal(path: string): void {
+        const r = OpenFileController.open(path);
+        if (r.error !== "") {
+            showPassiveNotification(r.error);
+            return;
+        }
+        externalWanted = r.mediaId;
+        externalModel.folder = r.known ? r.folder : "";
+        externalModel.onlyId = r.known ? 0 : r.mediaId;
+        externalModel.reload();
+        if (externalModel.rowForMedia(r.mediaId) >= 0) {
+            finishExternal();
+        } // otherwise onReloaded continues
+    }
+    function finishExternal(): void {
+        const row = externalModel.rowForMedia(externalWanted);
+        if (externalWanted !== 0 && row >= 0) {
+            externalWanted = 0;
+            root.raise();
+            root.requestActivate();
+            pageStack.push(viewerPage, {gridModel: externalModel, startRow: row});
+        }
+    }
+    Connections {
+        target: externalModel
+        function onReloaded() { if (root.externalWanted !== 0) root.finishExternal(); }
+    }
+    Connections {
+        target: OpenFileController
+        function onOpenRequested(paths) {
+            if (paths.length > 0) {
+                root.openExternal(paths[0]);
+            } else {
+                root.raise();
+                root.requestActivate();
+            }
+        }
+    }
+
     function openEditor(mediaId: double): void {
         pageStack.push(editorPage, {mediaId: mediaId});
     }
@@ -386,5 +432,10 @@ Kirigami.ApplicationWindow {
     }
 
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
-    Component.onCompleted: pageStack.push(galleryPage)
+    Component.onCompleted: {
+        pageStack.push(galleryPage);
+        if (OpenFileController.startupFiles.length > 0) {
+            Qt.callLater(() => root.openExternal(OpenFileController.startupFiles[0]));
+        }
+    }
 }

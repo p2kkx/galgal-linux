@@ -101,9 +101,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Modify `data/org.galgal.linux.desktop`, `main.cpp` (Dateiargumente), `GalleryController`/`ViewerController` (Einzelansicht für unbekannte Dateien), Test `tests/tst_openfile.cpp`
 
-- [ ] **Step 1: Tests** – `knownFileOpensInTheViewerAtItsPosition`, `unknownFileOpensAsSingleView` (kein Eintrag in der Datenbank), `relativeAndFileUrlArgumentsAreResolved`, `unsupportedFileGivesAMessage`, `secondInstanceHandsTheFileToTheRunningOne` (KDBusService oder lokaler Socket; Test mit zwei Prozessen über `QProcess`).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Commit `Open files: default viewer support`.
+- [x] **Step 1: Tests** – `knownFileOpensInTheViewerAtItsPosition`, `unknownFileOpensAsSingleView` (kein Eintrag in der Datenbank), `relativeAndFileUrlArgumentsAreResolved`, `unsupportedFileGivesAMessage`, `secondInstanceHandsTheFileToTheRunningOne` (KDBusService oder lokaler Socket; Test mit zwei Prozessen über `QProcess`).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Commit `Open files: default viewer support`. (Abweichungen: Schema v10 `media.external` für temporäre Zeilen unbekannter Dateien (`MediaFilter.onlyId`, nie in Listen/Suche/Karte), `SingleInstance` per `QLocalServer` statt KDBusService (Test in-process mit Thread plus ein echter Zwei-Prozess-Lauf mit `GALGAL_INSTANCE_NAME` und Temp-Profil), `OpenFile`/`OpenFileController`, Desktop-Datei mit konkreten MimeTypes.)
 
 ### Task 7: Kindermodus
 
