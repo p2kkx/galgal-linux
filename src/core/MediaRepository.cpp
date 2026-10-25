@@ -97,7 +97,7 @@ qint64 MediaRepository::upsert(const MediaRecord &r)
         " mtime_ms=excluded.mtime_ms, ctime_ms=excluded.ctime_ms, birth_ms=excluded.birth_ms,"
         " exif_taken_ms=excluded.exif_taken_ms, smart_ms=excluded.smart_ms, width=excluded.width,"
         " height=excluded.height, orientation=excluded.orientation, media_type=excluded.media_type,"
-        " duration_ms=excluded.duration_ms, latitude=excluded.latitude, longitude=excluded.longitude"
+        " duration_ms=excluded.duration_ms, latitude=excluded.latitude, longitude=excluded.longitude, external=0"
         " RETURNING id"));
     q.addBindValue(r.path);
     q.addBindValue(r.folder);
@@ -152,7 +152,7 @@ QHash<QString, MediaRecord> MediaRepository::byFolderPrefix(const QString &prefi
     QHash<QString, MediaRecord> out;
     QSqlQuery q(Database::connection());
     // folder = prefix or a subfolder of it
-    q.prepare(QStringLiteral("SELECT %1 FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/'").arg(columns));
+    q.prepare(QStringLiteral("SELECT %1 FROM media WHERE external = 0 AND (folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/')").arg(columns));
     q.bindValue(QStringLiteral(":p"), prefix);
     if (q.exec()) {
         while (q.next()) {
@@ -296,7 +296,7 @@ QStringList MediaRepository::allFolders() const
 {
     QStringList out;
     QSqlQuery q(Database::connection());
-    q.exec(QStringLiteral("SELECT DISTINCT folder FROM media"));
+    q.exec(QStringLiteral("SELECT DISTINCT folder FROM media WHERE external = 0"));
     while (q.next()) {
         out.append(q.value(0).toString());
     }
@@ -357,4 +357,23 @@ int MediaRepository::removeExternal()
     drop.exec(QStringLiteral("DELETE FROM search_fts WHERE rowid IN (SELECT id FROM media WHERE external = 1)"));
     QSqlQuery q(Database::connection());
     return q.exec(QStringLiteral("DELETE FROM media WHERE external = 1")) ? q.numRowsAffected() : 0;
+}
+
+std::optional<MediaRecord> MediaRepository::byPath(const QString &path) const
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("SELECT %1 FROM media WHERE path = ?").arg(columns));
+    q.addBindValue(path);
+    if (q.exec() && q.next()) {
+        return fromQuery(q);
+    }
+    return std::nullopt;
+}
+
+bool MediaRepository::isExternal(qint64 id) const
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(QStringLiteral("SELECT external FROM media WHERE id = ?"));
+    q.addBindValue(id);
+    return q.exec() && q.next() && q.value(0).toInt() == 1;
 }

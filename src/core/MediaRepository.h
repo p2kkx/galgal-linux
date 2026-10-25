@@ -78,6 +78,8 @@ public:
     // Positions only (light query for the map); `bounds` none = everywhere.
     QList<GeoRow> geoRows(const std::optional<GeoBounds> &bounds) const;
     void markExternal(qint64 id);
+    bool isExternal(qint64 id) const;
+    std::optional<MediaRecord> byPath(const QString &path) const;
     int removeExternal(); // temporary rows of pictures opened from outside the library; returns how many
     void updateGps(qint64 id, std::optional<double> lat, std::optional<double> lon); // none clears the position
     // Cloud bookkeeping is only changed here, never by upsert (a local scan must not reset it).

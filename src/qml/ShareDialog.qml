@@ -9,12 +9,14 @@ Kirigami.Dialog {
     id: dialog
 
     property var shareData: ({})
+    property bool waiting: false // only the dialog that asked reacts (the viewer sits on top of a gallery with its own dialog)
 
     function shareIds(ids: var): void {
         if (!ShareController.available) {
             applicationWindow().showPassiveNotification(i18n("Sharing is not available: the KDE Purpose module is not installed."));
             return;
         }
+        waiting = true;
         ShareController.prepare(ids);
     }
 
@@ -25,6 +27,10 @@ Kirigami.Dialog {
     Connections {
         target: ShareController
         function onPrepared(r) {
+            if (!dialog.waiting) {
+                return;
+            }
+            dialog.waiting = false;
             if (r.urls.length === 0) {
                 applicationWindow().showPassiveNotification(i18n("There is no file to share."));
                 return;

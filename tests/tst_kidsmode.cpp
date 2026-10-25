@@ -9,7 +9,10 @@
 #include "GalleryController.h"
 #include "KidsMode.h"
 #include "KidsModeController.h"
+#include "FakeNextcloud.h"
 #include "MediaRepository.h"
+#include "MemoryCredentialStore.h"
+#include "NextcloudController.h"
 #include "ShareController.h"
 #include "TagController.h"
 
@@ -74,6 +77,37 @@ private Q_SLOTS:
         KidsMode::setActive(false);
         tags.addTags({id}, "free");
         QCOMPARE(TagRepository().tagsOf(id).size(), 1);
+    }
+    void cloudPicturesCannotBeDeletedOrRotatedInKidsMode()
+    {
+        FakeNextcloud nc;
+        nc.putFile("/P/a.jpg", "cloud picture");
+        MediaRecord r;
+        r.path = "nextcloud:/P/a.jpg";
+        r.folder = "nextcloud:/P";
+        r.name = "a.jpg";
+        r.size = 13;
+        r.mtimeMs = 1000;
+        r.type = MediaType::Photo;
+        r.source = 1;
+        const qint64 id = MediaRepository().upsert(r);
+        MediaRepository().updateCloud(id, 1, "/P/a.jpg", "e", 0);
+        NextcloudController nextcloud(std::unique_ptr<CredentialStore>(new MemoryCredentialStore), work.filePath("cache"), work.filePath("data"));
+        nextcloud.setAccount(NextcloudAccount{nc.url(), "alice"}, "secret");
+        KidsMode::setActive(true);
+        nextcloud.remove({id}, int(CloudOps::DeleteScope::CloudOnly));
+        nextcloud.rotate(id, true);
+        nextcloud.saveLocally({id});
+        QTest::qWait(1200);
+        QVERIFY(nc.exists("/P/a.jpg"));                    // not deleted
+        QCOMPARE(nc.requestCount("PUT"), 0);               // not rotated and re-uploaded
+        QCOMPARE(nc.requestCount("DELETE"), 0);
+        QCOMPARE(nc.requestCount("GET"), 0);               // not downloaded either
+        nextcloud.setSelectedFolders({"/P"});              // settings of the account stay as they are
+        QVERIFY(nextcloud.selectedFolders().isEmpty());
+        KidsMode::setActive(false);
+        nextcloud.remove({id}, int(CloudOps::DeleteScope::CloudOnly));
+        QTRY_VERIFY_WITH_TIMEOUT(!nc.exists("/P/a.jpg"), 5000); // works as soon as kids mode is over
     }
     void leavingNeedsConfirmation()
     {

@@ -248,6 +248,7 @@ Kirigami.Page {
             onTriggered: { tagField.text = ""; tagDialog.open(); tagField.forceActiveFocus(); }
         },
         Kirigami.Action {
+            enabled: !KidsModeController.active
             text: i18n("Delete")
             icon.name: "edit-delete"
             visible: model.selectedCount > 0
@@ -405,7 +406,7 @@ Kirigami.Page {
             Layout.fillHeight: true
             gridModel: model
             onOpenRequested: gridRow => page.openMedia(model, gridRow)
-            onDayFilmRequested: mediaId => dayFilm.play(EasterEggController.dayFilm(mediaId))
+            onDayFilmRequested: mediaId => dayFilm.play(EasterEggController.dayFilm(mediaId, Settings.excludedFolders))
             onKonami: shakePile.drop(model.allMediaIds())
         }
 

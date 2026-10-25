@@ -1,5 +1,8 @@
 #include <KLocalizedString>
+#include <QCryptographicHash>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QtConcurrent>
 #include <QFile>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -188,6 +191,43 @@ private Q_SLOTS:
         QVERIFY(!nc.exists("/Backup/p1/moving.txt"));
         QCOMPARE(runner.runPair(p, nullptr).uploaded, 1); // quiet now
         QCOMPARE(nc.file("/Backup/p1/moving.txt"), QByteArray("version one and more"));
+    }
+    void fileChangingDuringTheUploadIsNotRecordedAsDone()
+    {
+        FakeNextcloud nc;
+        write("moving.txt", "version one");
+        const BackupPair p = addPair();
+        BackupRunner runner(factory(nc), {});
+        runner.setAfterUploadHook([&](const QString &path) {
+            QFile f(path);
+            f.open(QIODevice::Append);
+            f.write(" and more");
+        });
+        const QByteArray oldHash = QCryptographicHash::hash("version one", QCryptographicHash::Sha256).toHex();
+        const auto s = runner.runPair(p, nullptr);
+        QCOMPARE(s.failed, 1);
+        QCOMPARE(s.uploaded, 0);
+        QVERIFY(!BackupRepository().uploadByHash(QString::fromLatin1(oldHash))); // the server copy is not what was hashed
+        QVERIFY(!BackupRepository().fileState(p.id, "moving.txt"));
+        runner.setAfterUploadHook({});
+        QCOMPARE(runner.runPair(p, nullptr).uploaded, 1); // tried again, quiet now
+    }
+    void cancelAbortsARunningUpload()
+    {
+        FakeNextcloud nc;
+        write("big.bin", QByteArray(100000, 'x'));
+        const BackupPair p = addPair();
+        nc.setSilent(true); // the server accepts and never answers: the upload hangs
+        std::atomic_bool cancel{false};
+        BackupRunner runner(factory(nc), {});
+        QElapsedTimer t;
+        t.start();
+        auto future = QtConcurrent::run([&] { return runner.runPair(p, &cancel); });
+        QTest::qWait(400);
+        cancel = true;
+        future.waitForFinished();
+        QVERIFY2(t.elapsed() < 2500, qPrintable(QString("%1 ms").arg(t.elapsed()))); // the transfer timeout of the client is 3 s
+        QVERIFY(future.result().cancelled);
     }
     void specialCharactersInNames()
     {

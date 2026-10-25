@@ -30,7 +30,7 @@ QList<qint64> EasterEggController::pickRandom(const QList<qint64> &ids, int coun
     return pool.mid(0, count);
 }
 
-QList<qint64> EasterEggController::dayFilm(qint64 mediaId) const
+QList<qint64> EasterEggController::dayFilm(qint64 mediaId, const QStringList &excludedFolders) const
 {
     if (!m_enabled) {
         return {};
@@ -45,7 +45,11 @@ QList<qint64> EasterEggController::dayFilm(qint64 mediaId) const
     filter.smartFrom = day.startOfDay().toMSecsSinceEpoch();
     filter.smartTo = day.endOfDay().toMSecsSinceEpoch();
     QList<qint64> ids;
+    filter.excludedFolders = excludedFolders;
     for (const MediaRecord &r : MediaRepository().list(SortMode::Smart, filter)) {
+        if (r.folder.contains(QStringLiteral("/."))) {
+            continue; // hidden folders stay hidden
+        }
         ids.prepend(r.id); // the list is newest first: the film runs from morning to night
     }
     return ids;

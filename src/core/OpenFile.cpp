@@ -59,11 +59,9 @@ OpenFile::Opened OpenFile::prepare(const QString &path)
     const QString abs = fi.absoluteFilePath();
     MediaRepository repo;
     o.folder = fi.absolutePath();
-    const QHash<QString, MediaRecord> inFolder = repo.byFolderPrefix(o.folder);
-    if (const auto it = inFolder.constFind(abs); it != inFolder.constEnd()) {
-        o.mediaId = it->id;
-        o.known = !repo.get(it->id) ? false : true;
-        // a leftover temporary row of the same file is a known one for this purpose
+    if (const auto row = repo.byPath(abs)) {
+        o.mediaId = row->id;
+        o.known = !repo.isExternal(row->id); // a temporary row of the same file is still a single view
         return o;
     }
     repo.removeExternal(); // the previous temporary picture

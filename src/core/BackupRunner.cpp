@@ -70,7 +70,6 @@ BackupRunner::Stats BackupRunner::runPair(const BackupPair &pair, std::atomic_bo
     // a pair that insists on an unmetered connection waits; the machine-wide switch does not apply to pairs without it
     AnalysisConditions conditions = m_conditions;
     conditions.onlyUnmetered = conditions.onlyUnmetered && pair.unmeteredOnly;
-    conditions.onlyOnAc = conditions.onlyOnAc;
     if (!conditions.allowed()) {
         stats.paused = true;
         return stats;
@@ -80,6 +79,7 @@ BackupRunner::Stats BackupRunner::runPair(const BackupPair &pair, std::atomic_bo
         stats.unauthorized = true;
         return stats;
     }
+    dav->setCancelFlag(cancel);
 
     const QSet<QString> excluded = extensionSet(pair.excludedExt);
     QStringList files;
@@ -147,6 +147,10 @@ BackupRunner::Stats BackupRunner::runPair(const BackupPair &pair, std::atomic_bo
         const QString wanted = (target.endsWith(QLatin1Char('/')) ? target : target + QLatin1Char('/')) + rel;
         const DavResult dir = dav->mkcolRecursive(parentOf(wanted));
         auto stopOn = [&](const DavResult &r) {
+            if (r.status == 0 && cancel && cancel->load()) { // aborted by the user, not offline
+                stats.cancelled = true;
+                return true;
+            }
             if (r.status == 0) {
                 stats.offline = true;
                 repo.log(pair.id, rel, {}, false, r.error);
@@ -181,6 +185,16 @@ BackupRunner::Stats BackupRunner::runPair(const BackupPair &pair, std::atomic_bo
         }
         if (!put.ok()) {
             repo.log(pair.id, rel, remote, false, put.error);
+            ++stats.failed;
+            continue;
+        }
+        if (m_afterUpload) {
+            m_afterUpload(path);
+        }
+        const QFileInfo sent(path);
+        if (sent.size() != size || sent.lastModified().toMSecsSinceEpoch() != mtime) {
+            // the stream may contain a mix of old and new content: what the server holds is not what was hashed
+            repo.log(pair.id, rel, remote, false, i18n("The file changed while it was uploaded; it is tried again next time."));
             ++stats.failed;
             continue;
         }

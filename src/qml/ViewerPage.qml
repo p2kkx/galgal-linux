@@ -85,7 +85,7 @@ Kirigami.Page {
             text: i18n("Delete")
             icon.name: "edit-delete"
             shortcut: "Delete"
-            enabled: viewer.mediaId !== 0
+            enabled: viewer.mediaId !== 0 && !KidsModeController.active
             onTriggered: viewer.source !== 0 ? cloudDelete.open() : deleteDialog.open()
         },
         Kirigami.Action {

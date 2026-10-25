@@ -94,6 +94,16 @@ private Q_SLOTS:
         QCOMPARE(c.dayFilm(noon), (QList<qint64>{early, noon, late})); // photos only, in the order they were taken
         QVERIFY(c.dayFilm(999999).isEmpty());
     }
+    void dayFilmSkipsExcludedAndHiddenFolders()
+    {
+        const QDate day(2024, 5, 17);
+        const qint64 shown = add("a.jpg", QDateTime(day, QTime(10, 0)), MediaType::Photo, "/pics/ok");
+        add("b.jpg", QDateTime(day, QTime(11, 0)), MediaType::Photo, "/pics/private/sub");
+        add("c.jpg", QDateTime(day, QTime(12, 0)), MediaType::Photo, "/pics/.hidden");
+        EasterEggController c;
+        QCOMPARE(c.dayFilm(shown, {"/pics/private"}), (QList<qint64>{shown}));
+        QCOMPARE(c.dayFilm(shown, {}).size(), 2); // hidden folders never, the excluded one only when it is listed
+    }
     void konamiSequenceDetectorAcceptsExactSequenceOnly()
     {
         const QList<int> code{Qt::Key_Up, Qt::Key_Up, Qt::Key_Down, Qt::Key_Down, Qt::Key_Left, Qt::Key_Right, Qt::Key_Left, Qt::Key_Right, Qt::Key_B, Qt::Key_A};

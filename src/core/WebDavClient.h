@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QHash>
+#include <atomic>
 #include <QList>
 #include <QString>
 #include <optional>
@@ -36,6 +37,8 @@ public:
     WebDavClient(const NextcloudAccount &account, const QString &appPassword, int timeoutMs = 30000);
 
     const NextcloudAccount &account() const { return m_account; }
+    // A running request is aborted (status 0) soon after this flag becomes true; polled from the request's event loop.
+    void setCancelFlag(const std::atomic_bool *cancel) { m_cancel = cancel; }
 
     // Direct children (Depth 1), the folder itself is left out. Empty on any problem; `result` tells which.
     QList<DavEntry> list(const QString &dir, DavResult *result = nullptr);
@@ -59,4 +62,5 @@ private:
     NextcloudAccount m_account;
     QByteArray m_authorization;
     int m_timeoutMs;
+    const std::atomic_bool *m_cancel = nullptr;
 };

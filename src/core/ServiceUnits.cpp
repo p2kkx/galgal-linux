@@ -47,7 +47,8 @@ QString serviceUnit(Kind kind, const Spec &spec)
                "ExecStart=%2 %3\n"
                "CPUQuota=100%%\n"
                "Nice=19\n"
-               "IOSchedulingClass=idle\n")
+               "IOSchedulingClass=idle\n"
+               "SuccessExitStatus=75 78\n")
         .arg(kind == Kind::Analyze ? QStringLiteral("galgal-linux background analysis (faces, labels, text)") : QStringLiteral("galgal-linux background backup to Nextcloud"),
              quoted(spec.exePath), kind == Kind::Analyze ? QStringLiteral("--analyze") : QStringLiteral("--backup"));
 }

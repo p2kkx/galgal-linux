@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 5 (Duplikate, Backup, Teilen, Standard-Viewer, Kindermodus, Easter Eggs, 100k-Budgets, UI-Politur) umgesetzt, Tasks 0–10 committet, 60/60 Tests grün, Voll-Build `-j1` ohne eigene Warnungen (nur alte Test-Warnungen). Als Nächstes: Review M5 (frischer Opus-Reviewer), Befunde beheben; danach M6 (Handy-App) laut Roadmap. Plan M5: `docs/superpowers/plans/2026-10-25-m5-duplicates-backup-share-kids-polish.md`.
+Meilenstein 5 (Duplikate, Backup, Teilen, Standard-Viewer, Kindermodus, Easter Eggs, 100k-Budgets, UI-Politur) umgesetzt, Tasks 0–10 committet, 60/60 Tests grün, Voll-Build `-j1` ohne eigene Warnungen (nur alte Test-Warnungen). Review M5 behoben (siehe unten). Als Nächstes: M6 (Handy-App) laut Roadmap. Plan M5: `docs/superpowers/plans/2026-10-25-m5-duplicates-backup-share-kids-polish.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -146,3 +146,10 @@ Meilenstein 5 (Duplikate, Backup, Teilen, Standard-Viewer, Kindermodus, Easter E
 - UI: Einstellungen in Rubriken (Liste links, Karten rechts), Looks System / Modern hell / Modern dunkel (`DesignPalettes`, WCAG-Kontrast getestet), 32-px-Icons in Seitenleiste und Rubrikliste, `SettingsCatalog` bindet jede Einstellung an genau eine Rubrik. Per Offscreen-`grabToImage` geprüft (hell/dunkel Einstellungen, Galerie). **Bekannt:** Die Kirigami-Kopfleiste behält im Offscreen-Render die Desktop-Farben (heller Balken im dunklen Look) – im echten Plasma-Lauf prüfen.
 - Übersetzung: 430 Meldungen, `msgfmt -c` ok.
 - NICHT interaktiv geprüft: alle neuen QML-Dialoge (Backup-Paar, Teilen, Ort setzen), Kiosk-Navigation, Easter-Egg-Effekte, `qt6-location-plugins` (Nutzer muss `scripts/setup-toolchain.sh` ausführen, sonst Platzhalter statt Karte).
+
+## Review M5 – behoben
+- Kindermodus: Personen umbenennen, Backup-Paare ändern, Nextcloud trennen/Ordner wählen/drehen/löschen/lokal speichern sind jetzt gesperrt.
+- Temporäre Zeilen geöffneter Fremddateien (`external = 1`) tauchen nicht mehr in Ordnerzählung, Ordnerliste, Duplikaten, Suchindex-Nachlauf und `byFolderPrefix` auf; `upsert` setzt `external=0`; `OpenFile::prepare` sucht per `byPath`.
+- Backup: Abbruch bricht laufende Anfragen ab (`WebDavClient::setCancelFlag`, 100-ms-Poll), `stopOn` wertet Abbruch als `cancelled` statt „offline“; Datei, die sich während des Uploads ändert, wird nicht als erledigt verbucht (neuer Versuch beim nächsten Lauf).
+- Duplikate: Cloud-Zeilen ohne Größe entscheiden nur über den Hash. Tagesfilm: ausgeschlossene und versteckte Ordner bleiben draußen. Dienst-Units: `SuccessExitStatus=75 78`. Einzelinstanz-Socket liegt in `XDG_RUNTIME_DIR`.
+- Tests 60/60 grün; `tst_mapclustering` ist ein Timing-Test und kann unter `ctest -j2` einmal wackeln (einzeln grün).

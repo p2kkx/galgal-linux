@@ -26,9 +26,11 @@ public:
     Stats runPair(const BackupPair &pair, std::atomic_bool *cancel);
     // tests: called after a file was hashed and before it is uploaded
     void setAfterHashHook(std::function<void(const QString &path)> hook) { m_afterHash = std::move(hook); }
+    // tests: called after the upload returned and before the file is checked for changes
+    void setAfterUploadHook(std::function<void(const QString &path)> hook) { m_afterUpload = std::move(hook); }
 
 private:
     std::function<std::unique_ptr<WebDavClient>()> m_factory;
     AnalysisConditions m_conditions;
-    std::function<void(const QString &)> m_afterHash;
+    std::function<void(const QString &)> m_afterHash, m_afterUpload;
 };

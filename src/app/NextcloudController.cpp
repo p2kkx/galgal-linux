@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "NextcloudController.h"
 
 #include <KLocalizedString>
@@ -134,6 +135,9 @@ void NextcloudController::cancelLogin()
 
 void NextcloudController::disconnectAccount()
 {
+    if (KidsMode::active()) {
+        return;
+    }
     m_flow.cancel();
     const NextcloudAccount old = account();
     if (old.isValid()) {
@@ -205,6 +209,9 @@ QStringList NextcloudController::selectedFolders() const
 
 void NextcloudController::setSelectedFolders(const QStringList &remoteFolders)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     OnlineFolderRepository().setSelected(remoteFolders);
     refreshNow(true);
 }
@@ -288,6 +295,9 @@ void NextcloudController::runOperation(Work work)
 
 void NextcloudController::rotate(qint64 mediaId, bool clockwise)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     runOperation([mediaId, clockwise](CloudOps &ops, MediaRepository &repo) {
         const auto row = repo.get(mediaId);
         if (!row) {
@@ -300,6 +310,9 @@ void NextcloudController::rotate(qint64 mediaId, bool clockwise)
 
 void NextcloudController::remove(const QList<qint64> &mediaIds, int scope)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     runOperation([mediaIds, scope](CloudOps &ops, MediaRepository &repo) {
         int failed = 0;
         QString firstError;
@@ -318,6 +331,9 @@ void NextcloudController::remove(const QList<qint64> &mediaIds, int scope)
 
 void NextcloudController::saveLocally(const QList<qint64> &mediaIds)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const QString dir = m_downloadFolder.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) : m_downloadFolder;
     runOperation([mediaIds, dir](CloudOps &ops, MediaRepository &repo) {
         int saved = 0;

@@ -13,6 +13,7 @@ QtObject {
     readonly property var theme: target.Kirigami.Theme
 
     function c(role: string): color {
+        DesignController.style; // a change of the look re-evaluates every binding that asks for a colour
         return DesignController.color(role);
     }
 

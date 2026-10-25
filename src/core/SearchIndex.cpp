@@ -91,7 +91,7 @@ void SearchIndex::syncMissing()
     QSqlQuery(db).exec(QStringLiteral("DELETE FROM search_fts WHERE rowid NOT IN (SELECT id FROM media) OR rowid != media_id"));
     QList<qint64> missing;
     QSqlQuery q(db);
-    if (q.exec(QStringLiteral("SELECT id FROM media WHERE id NOT IN (SELECT rowid FROM search_fts)"))) {
+    if (q.exec(QStringLiteral("SELECT id FROM media WHERE external = 0 AND id NOT IN (SELECT rowid FROM search_fts)"))) {
         while (q.next()) {
             missing << q.value(0).toLongLong();
         }

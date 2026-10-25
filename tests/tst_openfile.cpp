@@ -84,6 +84,44 @@ private Q_SLOTS:
         const auto b = OpenFile::prepare(other);
         QCOMPARE(a.mediaId, b.mediaId);
     }
+    void aFileTheScannerFindsLaterBecomesAnOrdinaryPicture()
+    {
+        const QString p = makeJpeg("lib/new.jpg");
+        const auto o = OpenFile::prepare(p);
+        QVERIFY(!o.known);
+        // the library scan reaches the file: it must show up in the gallery and survive the clean-up at quit
+        MediaRecord r = *MediaRepository().get(o.mediaId);
+        MediaRepository().upsert(r);
+        QCOMPARE(MediaRepository().list(SortMode::Name, MediaFilter{}).size(), 1);
+        OpenFile::clearExternal();
+        QVERIFY(MediaRepository().get(o.mediaId).has_value());
+    }
+    void openingTheSameForeignFileAgainStillWorks()
+    {
+        const QString p = makeJpeg("elsewhere/again.jpg");
+        const auto first = OpenFile::prepare(p);
+        const auto second = OpenFile::prepare(p);
+        QCOMPARE(second.mediaId, first.mediaId);
+        QVERIFY(!second.known); // still a temporary single view, not "in the library"
+        MediaFilter only;
+        only.onlyId = second.mediaId;
+        QCOMPARE(MediaRepository().list(SortMode::Name, only).size(), 1);
+    }
+    void temporaryRowsStayOutOfFolderListsAndLookups()
+    {
+        const QString p = makeJpeg("elsewhere/hidden.jpg");
+        OpenFile::prepare(p);
+        QVERIFY(MediaRepository().byFolderPrefix(QFileInfo(p).absolutePath()).isEmpty());
+        QCOMPARE(MediaRepository().allFolders().size(), 0);
+    }
+    void socketLivesInTheRuntimeDirectory()
+    {
+        QTemporaryDir runtime;
+        qputenv("XDG_RUNTIME_DIR", runtime.path().toUtf8());
+        QVERIFY(SingleInstance::defaultName().startsWith(runtime.path()));
+        qunsetenv("XDG_RUNTIME_DIR");
+        QVERIFY(!SingleInstance::defaultName().isEmpty());
+    }
     void relativeAndFileUrlArgumentsAreResolved()
     {
         const QString p = makeJpeg("rel/pic.jpg");

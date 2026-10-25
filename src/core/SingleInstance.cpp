@@ -32,6 +32,11 @@ QString SingleInstance::defaultName()
     if (qEnvironmentVariableIsSet("GALGAL_INSTANCE_NAME")) { // tests and experiments must never talk to a window of the real session
         return qEnvironmentVariable("GALGAL_INSTANCE_NAME");
     }
+    // the runtime directory belongs to the user alone; a name in the shared /tmp could be taken over by anybody
+    const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (!runtime.isEmpty()) {
+        return runtime + QStringLiteral("/galgal-linux.sock");
+    }
     return QStringLiteral("galgal-linux-%1").arg(getuid());
 }
 

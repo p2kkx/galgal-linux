@@ -23,6 +23,7 @@ private Q_SLOTS:
         QVERIFY(service.contains("Nice=19"));
         QVERIFY(service.contains("IOSchedulingClass=idle"));
         QVERIFY(service.contains("Type=oneshot"));
+        QVERIFY(service.contains("SuccessExitStatus=75 78")); // "busy" and "nothing to do" are not failures
         QVERIFY(service.contains("ExecStart=\"/usr/bin/galgal-linux\" --analyze"));
         const QString timer = ServiceUnits::analyzeTimer(spec);
         QVERIFY(timer.contains("OnUnitActiveSec=45min"));

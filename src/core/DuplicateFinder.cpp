@@ -90,7 +90,7 @@ int DuplicateFinder::hashMissing(std::atomic_bool *cancel, const std::function<v
     QHash<qint64, qint64> stamps;
     {
         QSqlQuery q(Database::connection());
-        if (q.exec(QStringLiteral("SELECT id, phash_stamp FROM media WHERE media_type = 0"))) {
+        if (q.exec(QStringLiteral("SELECT id, phash_stamp FROM media WHERE media_type = 0 AND external = 0"))) {
             while (q.next()) {
                 stamps.insert(q.value(0).toLongLong(), q.value(1).isNull() ? -1 : q.value(1).toLongLong());
             }
@@ -138,7 +138,7 @@ QList<DuplicateGroup> DuplicateFinder::groups(const QStringList &excludedFolders
     QList<Item> items;
     {
         QSqlQuery q(Database::connection());
-        if (q.exec(QStringLiteral("SELECT id, phash, width, height, orientation, size, folder FROM media WHERE phash IS NOT NULL AND media_type = 0"))) {
+        if (q.exec(QStringLiteral("SELECT id, phash, width, height, orientation, size, folder FROM media WHERE phash IS NOT NULL AND media_type = 0 AND external = 0"))) {
             while (q.next()) {
                 const QString folder = q.value(6).toString();
                 if (hiddenFolder(folder) || excluded(folder, excludedFolders)) {
@@ -176,7 +176,8 @@ QList<DuplicateGroup> DuplicateFinder::groups(const QStringList &excludedFolders
                 if (uf.find(i) == uf.find(j)) {
                     continue;
                 }
-                const bool aspectOk = items[i].aspect > 0 && items[j].aspect > 0 && std::abs(items[i].aspect / items[j].aspect - 1.0) <= 0.02;
+                // cloud rows come without a size: then the hash alone decides
+                const bool aspectOk = items[i].aspect <= 0 || items[j].aspect <= 0 || std::abs(items[i].aspect / items[j].aspect - 1.0) <= 0.02;
                 if (aspectOk && PerceptualHash::hamming(items[i].hash, items[j].hash) <= kMaxBits) {
                     uf.join(i, j);
                 }

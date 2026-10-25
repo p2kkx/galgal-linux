@@ -41,7 +41,7 @@ QList<FolderInfo> FolderRepository::folders(const MediaFilter &filter) const
 int FolderRepository::countRecursive(const QString &path) const
 {
     QSqlQuery q(Database::connection());
-    q.prepare(QStringLiteral("SELECT COUNT(*) FROM media WHERE folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/'"));
+    q.prepare(QStringLiteral("SELECT COUNT(*) FROM media WHERE external = 0 AND (folder = :p OR substr(folder, 1, length(:p) + 1) = :p || '/')"));
     q.bindValue(QStringLiteral(":p"), path);
     return q.exec() && q.next() ? q.value(0).toInt() : 0;
 }
@@ -50,7 +50,7 @@ QList<QPair<QString, int>> FolderRepository::folderCounts() const
 {
     QList<QPair<QString, int>> out;
     QSqlQuery q(Database::connection());
-    if (q.exec(QStringLiteral("SELECT folder, COUNT(*) FROM media GROUP BY folder"))) {
+    if (q.exec(QStringLiteral("SELECT folder, COUNT(*) FROM media WHERE external = 0 GROUP BY folder"))) {
         while (q.next()) {
             out.append({q.value(0).toString(), q.value(1).toInt()});
         }

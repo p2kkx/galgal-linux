@@ -23,7 +23,7 @@ public:
     // `count` distinct ids of `ids`, at random (all of them if there are fewer)
     Q_INVOKABLE QList<qint64> pickRandom(const QList<qint64> &ids, int count) const;
     // The photos of the local day of this picture, in the order they were taken
-    Q_INVOKABLE QList<qint64> dayFilm(qint64 mediaId) const;
+    Q_INVOKABLE QList<qint64> dayFilm(qint64 mediaId, const QStringList &excludedFolders = {}) const;
     Q_INVOKABLE void startShuffle(const QList<qint64> &ids);
     Q_INVOKABLE qint64 nextShuffled(); // 0 if nothing was started
     // true when this key completes the Konami code

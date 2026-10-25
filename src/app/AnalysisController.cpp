@@ -171,6 +171,9 @@ bool AnalysisController::setServiceEnabled(bool on, int intervalMinutes)
 
 bool AnalysisController::renamePerson(qint64 personId, const QString &name)
 {
+    if (KidsMode::active()) {
+        return false;
+    }
     FaceRepository repo;
     const auto r = repo.rename(personId, name);
     switch (r.kind) {

@@ -180,6 +180,36 @@ private Q_SLOTS:
         f.hashMissing(nullptr, {});
         QCOMPARE(f.groups({}).size(), 1);
     }
+    void cloudPicturesWithoutKnownSizeStillGroup()
+    {
+        const QImage a = pattern(80);
+        add("local.png", a, "/x", 0);
+        // a cloud row as the online folder listing creates it: no width/height
+        images.insert("cloud.png", a);
+        MediaRecord r;
+        r.path = "nextcloud:/P/cloud.png";
+        r.folder = "nextcloud:/P";
+        r.name = "cloud.png";
+        r.mtimeMs = 1;
+        r.type = MediaType::Photo;
+        r.source = 1;
+        const qint64 cloud = MediaRepository().upsert(r);
+        auto f = finder();
+        QCOMPARE(f.hashMissing(nullptr, {}), 2);
+        const auto g = f.groups({});
+        QCOMPARE(g.size(), 1);
+        QVERIFY(g[0].mediaIds.contains(cloud));
+    }
+    void temporaryRowsOfOpenedFilesAreNotReported()
+    {
+        const QImage a = pattern(81);
+        add("one.png", a, "/x");
+        const qint64 ext = add("two.png", a, "/y");
+        MediaRepository().markExternal(ext);
+        auto f = finder();
+        f.hashMissing(nullptr, {});
+        QVERIFY(f.groups({}).isEmpty());
+    }
     void excludedAndHiddenFoldersAreSkipped()
     {
         const QImage a = pattern(50);

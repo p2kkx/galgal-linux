@@ -2,6 +2,7 @@
 
 #include <KLocalizedString>
 #include <QEventLoop>
+#include <QTimer>
 #include <QLocale>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -55,6 +56,16 @@ DavResult WebDavClient::request(const QByteArray &verb, const QUrl &url, const Q
     QNetworkReply *reply = bodyDevice ? nam.sendCustomRequest(req, verb, bodyDevice) : nam.sendCustomRequest(req, verb, body);
     QEventLoop loop;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QTimer cancelPoll;
+    if (m_cancel) {
+        cancelPoll.setInterval(100);
+        QObject::connect(&cancelPoll, &QTimer::timeout, reply, [this, reply] {
+            if (m_cancel->load()) {
+                reply->abort();
+            }
+        });
+        cancelPoll.start();
+    }
     loop.exec();
 
     DavResult result;

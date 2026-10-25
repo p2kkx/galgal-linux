@@ -73,6 +73,9 @@ QString BackupController::normalisedRemote(const QString &remote, QString *error
 
 QString BackupController::applyPair(qint64 id, const QString &localPath, const QString &remotePath, const QVariantMap &options)
 {
+    if (KidsMode::active()) {
+        return i18n("Not available in kids mode.");
+    }
     if (!QFileInfo(localPath).isDir()) {
         return i18n("The local folder does not exist.");
     }
