@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Stand
-Meilenstein 4 fertig und reviewt (Befunde behoben, Minor im Ledger). Meilenstein 5 (Duplikate, Backup, Teilen, Kindermodus, Standard-Viewer, Easter Eggs, 100k, UI-Politur) ist geplant (`docs/superpowers/plans/2026-10-25-m5-duplicates-backup-share-kids-polish.md`) und wird ohne Wartezeit auf Durchsicht umgesetzt (Nutzer afk). Die UI-Politur (Task 10: Einstellungen aufräumen, auswählbares modernes Design, größere Menü-Icons) kommt zuletzt.
+Meilenstein 5 (Duplikate, Backup, Teilen, Standard-Viewer, Kindermodus, Easter Eggs, 100k-Budgets, UI-Politur) umgesetzt, Tasks 0–10 committet, 60/60 Tests grün, Voll-Build `-j1` ohne eigene Warnungen (nur alte Test-Warnungen). Als Nächstes: Review M5 (frischer Opus-Reviewer), Befunde beheben; danach M6 (Handy-App) laut Roadmap. Plan M5: `docs/superpowers/plans/2026-10-25-m5-duplicates-backup-share-kids-polish.md`.
 
 ## Bindende Entscheidungen
 - Siehe Spec §9 und `CLAUDE.md`. Commits direkt auf `master`, kein Push.
@@ -133,3 +133,16 @@ Meilenstein 4 fertig und reviewt (Befunde behoben, Minor im Ledger). Meilenstein
 - Messungen: Suche 10 000 Zeilen < 1 ms (Index-Aufbau 1,4 s), Kartenclustering 50 000 Punkte < 200 ms (Test), Video-Export Testvideo 11 Tests in 8 s. Pipeline-Durchsatz mit echten Modellen nicht gemessen (keine Modelle).
 - NICHT interaktiv geprüft: Personen-Raster/Umbenennen-Dialog, Protokoll, Einstellungen „Analyse“, Suchleiste, Karte (Kacheln), „Ort setzen“-Dialog – nur Offscreen-Smoke ohne QML-Fehler. Protokoll-Einträge öffnen kein Bild.
 - Übersetzung: 363 Meldungen, `msgfmt -c` ok.
+
+## Hinweise M5
+- Schema v8 (`media.phash`, `phash_stamp`), v9 (Backup-Tabellen), v10 (`media.external` für temporäre Zeilen geöffneter Fremddateien; `MediaFilter` blendet sie überall aus, `onlyId` zeigt genau eine).
+- Duplikate: dHash 64 Bit, ≤ 5 Bit, Seitenverhältnis ±2 %, Pigeonhole mit 6 Blöcken (kein O(n²)); Seite listet nur, löscht nichts; Cloud-Bilder über 128-px-Vorschau. Lücke: keine Aktionen (Löschen/Lokal speichern) auf der Seite, `showInGallery` unverbunden.
+- Backup: nur lokal → Cloud, nie überschreiben (belegter Name → „x (2).ext“, auch bei geänderter lokaler Datei), SHA-256-Dedup über alle Paare, `putFile` streamt; Dienst `galgal-linux-backup.*` (`--backup`, Exit 0/1/69/75/78), eigene Sperrdatei; Verknüpfung nur für hochgeladene, unveränderte Dateien (`CloudLinker::linkTo`). Nextcloud-Zielordner wird als Text eingegeben (kein Server-Baum).
+- Teilen: KDE-Purpose-QML-Modul (`PurposeView.qml` lazy), Warnung wenn die Datei Tags/Personen/Ort enthält; Cloud-Bilder werden vorher geladen. Dialog nur per Offscreen-Smoke geprüft.
+- Standard-Viewer: `.desktop` mit MimeTypes, Dateiargumente, Einzelinstanz per `QLocalServer` (`GALGAL_INSTANCE_NAME` überschreibt den Namen – Tests/Experimente erreichen nie das echte Fenster).
+- Kindermodus: prozessweiter `KidsMode`-Schalter, den die Controller vor jeder Änderung prüfen (Löschen, Tags, Alben, Editor, Teilen, Karte, Backup, Analyse); Toolbar weg, Vollbild, Verlassen mit Strg+Alt+K + Bestätigung; nie persistiert.
+- Easter Eggs: Glücksrad (Dreifachklick Titel), Tagesfilm (Doppelklick Datum), Konami → Schüttelhaufen; abschaltbar. Effekte nicht per Screenshot geprüft.
+- 100k (Test `GALGAL_SCALE_TESTS=1`): Raster-Liste 0,6 s, Suche 1 ms / 102 ms (Präfix auf 14 000), Karte 0,13 s, Duplikatgruppen 1,6 s, Scan unverändert 0,5 s je 20 000 Dateien; Erst-Scan 20 000 Dateien 5,2 s; Suchindex-Aufbau 100k per Repositories ≈ 14 s (einmalig, im Hintergrund).
+- UI: Einstellungen in Rubriken (Liste links, Karten rechts), Looks System / Modern hell / Modern dunkel (`DesignPalettes`, WCAG-Kontrast getestet), 32-px-Icons in Seitenleiste und Rubrikliste, `SettingsCatalog` bindet jede Einstellung an genau eine Rubrik. Per Offscreen-`grabToImage` geprüft (hell/dunkel Einstellungen, Galerie). **Bekannt:** Die Kirigami-Kopfleiste behält im Offscreen-Render die Desktop-Farben (heller Balken im dunklen Look) – im echten Plasma-Lauf prüfen.
+- Übersetzung: 430 Meldungen, `msgfmt -c` ok.
+- NICHT interaktiv geprüft: alle neuen QML-Dialoge (Backup-Paar, Teilen, Ort setzen), Kiosk-Navigation, Easter-Egg-Effekte, `qt6-location-plugins` (Nutzer muss `scripts/setup-toolchain.sh` ausführen, sonst Platzhalter statt Karte).

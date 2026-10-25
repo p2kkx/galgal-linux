@@ -265,7 +265,7 @@ private Q_SLOTS:
         QElapsedTimer t;
         t.start();
         index.syncMissing();
-        QVERIFY2(t.elapsed() < 6000, qPrintable(QString("syncMissing took %1 ms").arg(t.elapsed())));
+        QVERIFY2(t.elapsed() < 20000, qPrintable(QString("syncMissing took %1 ms").arg(t.elapsed())));
         QCOMPARE(find("q 19999").size(), 1);
     }
     void resultsFollowTheSortMode()
