@@ -6,12 +6,12 @@
 #include <sys/file.h>
 #include <unistd.h>
 
-std::unique_ptr<AnalysisLock> AnalysisLock::tryAcquire(const QString &dataDir)
+std::unique_ptr<AnalysisLock> AnalysisLock::tryAcquire(const QString &dataDir, const QString &name)
 {
     if (!QDir().mkpath(dataDir)) {
         return nullptr;
     }
-    const QByteArray path = QDir(dataDir).filePath(QStringLiteral("analysis.lock")).toLocal8Bit();
+    const QByteArray path = QDir(dataDir).filePath(name + QStringLiteral(".lock")).toLocal8Bit();
     const int fd = ::open(path.constData(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (fd < 0) {
         return nullptr;

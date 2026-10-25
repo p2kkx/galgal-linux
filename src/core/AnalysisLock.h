@@ -8,7 +8,8 @@
 class AnalysisLock
 {
 public:
-    static std::unique_ptr<AnalysisLock> tryAcquire(const QString &dataDir); // nullptr: held elsewhere or not writable
+    // `name` picks the lock file (<name>.lock): analysis and backup lock independently
+    static std::unique_ptr<AnalysisLock> tryAcquire(const QString &dataDir, const QString &name = QStringLiteral("analysis")); // nullptr: held elsewhere or not writable
     ~AnalysisLock();
     AnalysisLock(const AnalysisLock &) = delete;
     AnalysisLock &operator=(const AnalysisLock &) = delete;

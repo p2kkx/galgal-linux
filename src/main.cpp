@@ -20,6 +20,8 @@
 
 #include "AlbumController.h"
 #include "HeadlessAnalysis.h"
+#include "HeadlessBackup.h"
+#include "BackupController.h"
 #include "AlbumModel.h"
 #include "AnalysisController.h"
 #include "DuplicatesController.h"
@@ -51,12 +53,14 @@
 int main(int argc, char *argv[])
 {
     for (int i = 1; i < argc; ++i) {
-        if (QByteArrayView(argv[i]) == "--analyze") {
+        if (QByteArrayView(argv[i]) == "--analyze" || QByteArrayView(argv[i]) == "--backup") {
+            const bool backup = QByteArrayView(argv[i]) == "--backup";
             new QCoreApplication(argc, argv); // never deleted: the thread-local database connection outlives main()
             QCoreApplication::setOrganizationName(QStringLiteral("galgal"));
             QCoreApplication::setApplicationName(QStringLiteral("galgal-linux"));
             KLocalizedString::setApplicationDomain("galgal-linux");
-            const int code = HeadlessAnalysis::run(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/galgal-linux"));
+            const QString headlessDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/galgal-linux");
+            const int code = backup ? HeadlessBackup::run(headlessDir) : HeadlessAnalysis::run(headlessDir);
             fflush(stdout);
             std::_Exit(code); // skips static destruction, where the thread-local database connections would complain
         }
@@ -194,6 +198,10 @@ int main(int argc, char *argv[])
 
     auto *duplicates = new DuplicatesController(nextcloud->cloudThumbnails(), &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "DuplicatesController", duplicates);
+
+    auto *backups = new BackupController(dataDir, [nextcloud] { return nextcloud->makeClient(); }, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "BackupController", backups);
+    QObject::connect(backups, &BackupController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

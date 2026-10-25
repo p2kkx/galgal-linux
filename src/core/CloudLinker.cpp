@@ -36,6 +36,11 @@ void CloudLinker::link(qint64 mediaId, const QString &localPath) const
     if (remote.isEmpty()) {
         return;
     }
+    linkTo(mediaId, remote);
+}
+
+void CloudLinker::linkTo(qint64 mediaId, const QString &remote)
+{
     QString etag;
     QSqlQuery q(Database::connection());
     q.prepare(QStringLiteral("SELECT id, remote_etag FROM media WHERE source = 1 AND remote_path = ? AND id != ?"));

@@ -113,6 +113,12 @@ Kirigami.ApplicationWindow {
                 onTriggered: root.show("duplicates", duplicatesPage)
             },
             Kirigami.Action {
+                text: i18n("Backup")
+                icon.name: "folder-sync"
+                checked: root.currentPage === "backup"
+                onTriggered: root.show("backup", backupPage)
+            },
+            Kirigami.Action {
                 text: i18n("Settings")
                 icon.name: "configure"
                 checked: root.currentPage === "settings"
@@ -138,6 +144,11 @@ Kirigami.ApplicationWindow {
 
     function openViewer(model, row: int): void {
         pageStack.push(viewerPage, {gridModel: model, startRow: row});
+    }
+
+    Component {
+        id: backupPage
+        BackupPage {}
     }
 
     Component {

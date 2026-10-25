@@ -51,6 +51,7 @@ add_library(galgalcore STATIC
     core/DuplicateFinder.cpp
     core/BackupRepository.cpp
     core/BackupRunner.cpp
+    core/BackupService.cpp
     core/PowerState.cpp
     core/ServiceUnits.cpp
     core/ModelLocator.cpp
@@ -91,13 +92,14 @@ add_library(galgalapp STATIC
     app/SearchController.cpp
     app/MapController.cpp
     app/DuplicatesController.cpp
+    app/BackupController.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
 
 add_executable(galgal-linux main.cpp)
 kconfig_add_kcfg_files(GALGAL_SETTINGS GENERATE_MOC app/Settings.kcfgc)
-target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp app/TrashImageProvider.cpp app/EditorImageProvider.cpp app/HeadlessAnalysis.cpp)
+target_sources(galgal-linux PRIVATE ${GALGAL_SETTINGS} app/ThumbnailImageProvider.cpp app/ViewerImageProvider.cpp app/TrashImageProvider.cpp app/EditorImageProvider.cpp app/HeadlessAnalysis.cpp app/HeadlessBackup.cpp)
 target_include_directories(galgal-linux PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(galgal-linux PRIVATE galgalapp galgalcore Qt6::Quick Qt6::QuickControls2 Qt6::Widgets
     KF6::Kirigami KF6::I18n KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::KIOCore)
@@ -124,6 +126,7 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/LogPage.qml
     qml/MapPage.qml
     qml/DuplicatesPage.qml
+    qml/BackupPage.qml
     qml/AddToAlbumDialog.qml
     qml/LocalOnlyDialog.qml
     qml/OnlineFoldersPage.qml

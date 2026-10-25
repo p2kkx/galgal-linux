@@ -20,6 +20,8 @@ public:
     QString remoteFor(const QString &localPath) const { return NextcloudClientConfig::remoteFor(m_folders, localPath); }
     // Marks the local row as local + cloud (no-op outside the sync folders).
     void link(qint64 mediaId, const QString &localPath) const;
+    // The same for a known remote path (backup pairs): merges a cloud-only row of it into the local row.
+    static void linkTo(qint64 mediaId, const QString &remote);
     // The local files of these rows are gone. Rows that were local + cloud turn into cloud-only rows (same id, so
     // favourites and tags stay); returns the rows that really have to be deleted.
     QList<MediaRecord> unlink(const QList<MediaRecord> &goneRows) const;

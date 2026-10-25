@@ -9,8 +9,6 @@
 namespace ServiceUnits {
 
 namespace {
-const QString kService = QStringLiteral("galgal-linux-analyze.service");
-const QString kTimer = QStringLiteral("galgal-linux-analyze.timer");
 
 // systemd: double quotes protect spaces, backslash and quote are escaped, '%' is a specifier and must be doubled
 QString quoted(const QString &s)
@@ -33,35 +31,52 @@ bool write(const QString &path, const QString &content)
 }
 }
 
-QString analyzeService(const Spec &spec)
+QString unitName(Kind kind, bool timer)
+{
+    return QStringLiteral("galgal-linux-%1.%2").arg(kind == Kind::Analyze ? QStringLiteral("analyze") : QStringLiteral("backup"), timer ? QStringLiteral("timer") : QStringLiteral("service"));
+}
+
+QString serviceUnit(Kind kind, const Spec &spec)
 {
     return QStringLiteral(
                "[Unit]\n"
-               "Description=galgal-linux background analysis (faces, labels, text)\n"
+               "Description=%1\n"
                "\n"
                "[Service]\n"
                "Type=oneshot\n"
-               "ExecStart=%1 --analyze\n"
+               "ExecStart=%2 %3\n"
                "CPUQuota=100%%\n"
                "Nice=19\n"
                "IOSchedulingClass=idle\n")
-        .arg(quoted(spec.exePath));
+        .arg(kind == Kind::Analyze ? QStringLiteral("galgal-linux background analysis (faces, labels, text)") : QStringLiteral("galgal-linux background backup to Nextcloud"),
+             quoted(spec.exePath), kind == Kind::Analyze ? QStringLiteral("--analyze") : QStringLiteral("--backup"));
 }
 
-QString analyzeTimer(const Spec &spec)
+QString timerUnit(Kind kind, const Spec &spec)
 {
     return QStringLiteral(
                "[Unit]\n"
-               "Description=Runs the galgal-linux background analysis regularly\n"
+               "Description=%1\n"
                "\n"
                "[Timer]\n"
                "OnBootSec=10min\n"
-               "OnUnitActiveSec=%1min\n"
+               "OnUnitActiveSec=%2min\n"
                "Persistent=true\n"
                "\n"
                "[Install]\n"
                "WantedBy=timers.target\n")
+        .arg(kind == Kind::Analyze ? QStringLiteral("Runs the galgal-linux background analysis regularly") : QStringLiteral("Runs the galgal-linux backup regularly"))
         .arg(qMax(15, spec.intervalMinutes));
+}
+
+QString analyzeService(const Spec &spec)
+{
+    return serviceUnit(Kind::Analyze, spec);
+}
+
+QString analyzeTimer(const Spec &spec)
+{
+    return timerUnit(Kind::Analyze, spec);
 }
 
 QString defaultUnitDir()
@@ -69,16 +84,16 @@ QString defaultUnitDir()
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/systemd/user");
 }
 
-bool install(const QString &unitDir, const Spec &spec)
+bool install(const QString &unitDir, const Spec &spec, Kind kind)
 {
-    return QDir().mkpath(unitDir) && write(unitDir + QLatin1Char('/') + kService, analyzeService(spec))
-        && write(unitDir + QLatin1Char('/') + kTimer, analyzeTimer(spec));
+    return QDir().mkpath(unitDir) && write(unitDir + QLatin1Char('/') + unitName(kind, false), serviceUnit(kind, spec))
+        && write(unitDir + QLatin1Char('/') + unitName(kind, true), timerUnit(kind, spec));
 }
 
-bool remove(const QString &unitDir)
+bool remove(const QString &unitDir, Kind kind)
 {
     bool ok = true;
-    for (const QString &name : {kService, kTimer}) {
+    for (const QString &name : {unitName(kind, false), unitName(kind, true)}) {
         const QString p = unitDir + QLatin1Char('/') + name;
         ok = (!QFile::exists(p) || QFile::remove(p)) && ok;
     }
@@ -98,21 +113,24 @@ Runner systemctlRunner()
     };
 }
 
-bool enable(const Runner &run)
+bool enable(const Runner &run, Kind kind)
 {
+    const QString kTimer = unitName(kind, true);
     return run({QStringLiteral("--user"), QStringLiteral("daemon-reload")}).exitCode == 0
         && run({QStringLiteral("--user"), QStringLiteral("enable"), QStringLiteral("--now"), kTimer}).exitCode == 0;
 }
 
-bool disable(const Runner &run)
+bool disable(const Runner &run, Kind kind)
 {
+    const QString kTimer = unitName(kind, true);
     const bool off = run({QStringLiteral("--user"), QStringLiteral("disable"), QStringLiteral("--now"), kTimer}).exitCode == 0;
     run({QStringLiteral("--user"), QStringLiteral("daemon-reload")});
     return off;
 }
 
-Status status(const QString &unitDir, const Runner &run)
+Status status(const QString &unitDir, const Runner &run, Kind kind)
 {
+    const QString kService = unitName(kind, false), kTimer = unitName(kind, true);
     Status st;
     st.installed = QFile::exists(unitDir + QLatin1Char('/') + kService) && QFile::exists(unitDir + QLatin1Char('/') + kTimer);
     if (!st.installed) {

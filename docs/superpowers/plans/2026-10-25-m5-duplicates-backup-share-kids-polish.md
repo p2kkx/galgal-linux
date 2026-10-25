@@ -84,16 +84,16 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Modify `src/core/ServiceUnits.*` (Parameter `ServiceKind { Analyze, Backup }`, Unit-Namen `galgal-linux-backup.*`), Create `src/app/HeadlessBackup.*`, `src/app/BackupController.*`, `src/qml/BackupPage.qml`; Modify `main.cpp` (`--backup`), `AnalysisLock` (Sperrdatei je Dienst), `CloudLinker` (Verknüpfung: nur Dateien, die ein Paar hochgeladen hat, werden mit der lokalen Zeile verbunden, rückwirkend); Test `tests/tst_backupservice.cpp`, `tests/tst_backupcontroller.cpp`
 
-- [ ] **Step 1: Tests** – `unitsForBothServicesDoNotCollide`, `locksAreSeparatePerService`, `linkerMergesOnlyUploadedFiles`, `headlessBackupExitCodes` (0, 1 Fehler, 75 gesperrt, 78 nichts zu tun), `controllerAddsEditsRemovesPairsAndValidatesPaths` (Remote-Pfad nie leer oder `/`, lokaler Pfad existiert), `runNowReportsProgress`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML: Paarliste mit letztem Lauf, „+" mit Dialog (lokaler Ordner, Nextcloud-Ordner wählen/anlegen, Optionen), Protokoll-Dialog, Einstellungen Intervall/Bedingungen/Dienst, „Jetzt sichern".
-- [ ] **Step 6:** Commit `Backup: service, linking and page`.
+- [x] **Step 1: Tests** – `unitsForBothServicesDoNotCollide`, `locksAreSeparatePerService`, `linkerMergesOnlyUploadedFiles`, `headlessBackupExitCodes` (0, 1 Fehler, 75 gesperrt, 78 nichts zu tun), `controllerAddsEditsRemovesPairsAndValidatesPaths` (Remote-Pfad nie leer oder `/`, lokaler Pfad existiert), `runNowReportsProgress`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** QML: Paarliste mit letztem Lauf, „+" mit Dialog (lokaler Ordner, Nextcloud-Ordner wählen/anlegen, Optionen), Protokoll-Dialog, Einstellungen Intervall/Bedingungen/Dienst, „Jetzt sichern". (Abweichungen: Logik als `BackupService` im Kern (Exit-Codes 0/1/69/75/78), `HeadlessBackup` ruft sie auf; Verknüpfung über `CloudLinker::linkTo` + `BackupService::linkUploaded`; Datei-Auswahl für den Nextcloud-Ordner per Texteingabe (kein Server-Ordnerbaum im Dialog); nur Offscreen-Smoke der Seite.)
+- [x] **Step 6:** Commit `Backup: service, linking and page`.
 
 ### Task 5: Teilen (KDE Purpose)
 
 **Files:** Create `src/app/ShareController.{h,cpp}`; Modify `GalleryPage.qml`, `ViewerPage.qml`, `CMakeLists.txt` (KF6::Purpose optional); Test `tests/tst_share.cpp`
 
-- [ ] **Step 1: Tests** – `onlyExistingLocalFilesAreShared` (Cloud-Zeilen werden vorher temporär geladen, fehlende Dateien gemeldet), `metadataWarningIsDecidedBySettings` (Warnung, wenn Tags/Personen/Ort in der Datei stehen), `sharingNothingDoesNothing`, `fallsBackToOpenWithoutPurpose` (ohne Purpose-Bibliothek ist die Aktion ausgeblendet).
+- [x] **Step 1: Tests** – `onlyExistingLocalFilesAreShared` (Cloud-Zeilen werden vorher temporär geladen, fehlende Dateien gemeldet), `metadataWarningIsDecidedBySettings` (Warnung, wenn Tags/Personen/Ort in der Datei stehen), `sharingNothingDoesNothing`, `fallsBackToOpenWithoutPurpose` (ohne Purpose-Bibliothek ist die Aktion ausgeblendet).
 - [ ] **Step 2–4:** FAIL → implementieren → PASS.
 - [ ] **Step 5:** Aktion „Teilen…" in Galerie-Auswahl und Viewer mit Warnhinweis-Dialog. Commit `Share: purpose integration`.
 
