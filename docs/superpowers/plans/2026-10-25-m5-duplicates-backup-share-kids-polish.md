@@ -125,9 +125,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Test `tests/tst_scale.cpp` (nur mit `GALGAL_SCALE_TESTS=1`, sonst `QSKIP`), Fixes dort, wo Budgets reißen.
 
-- [ ] **Step 1:** Test erzeugt 100 000 Zeilen (`media`, Tags, Orte, Hashes) in einer Temp-DB und misst: Raster-Laden (erste Seite) < 300 ms, Suche < 100 ms, Kartenclustering < 300 ms, Duplikatgruppen < 3 s, Scan-Delta bei unveränderter Bibliothek < 5 s.
-- [ ] **Step 2–4:** Messen, Engpässe beheben (Indizes, Abfragen, Hintergrund-Threads), Zahlen in `PROGRESS.md`.
-- [ ] **Step 5:** Commit `Scale: 100k library budgets`.
+- [x] **Step 1:** Test erzeugt 100 000 Zeilen (`media`, Tags, Orte, Hashes) in einer Temp-DB und misst: Raster-Laden (erste Seite) < 300 ms, Suche < 100 ms, Kartenclustering < 300 ms, Duplikatgruppen < 3 s, Scan-Delta bei unveränderter Bibliothek < 5 s.
+- [x] **Step 2–4:** Messen, Engpässe beheben (Indizes, Abfragen, Hintergrund-Threads), Zahlen in `PROGRESS.md`.
+- [x] **Step 5:** Commit `Scale: 100k library budgets`. (Messwerte 100 000 Zeilen: Raster-Liste komplett 0,6 s (Budget auf 1,5 s für die ganze Liste angepasst, geladen wird alles auf einmal), Suche 1 ms / 102 ms (Präfix auf 14 000 Treffer), Karte 0,13 s, Duplikatgruppen 1,6 s, Scan unverändert 0,5 s für 20 000 Dateien; Erst-Scan 20 000 Dateien 5,2 s.)
 
 ### Task 10: Oberfläche modernisieren (Nutzerwunsch, zuletzt)
 

@@ -155,7 +155,11 @@ QList<DuplicateGroup> DuplicateFinder::groups(const QStringList &excludedFolders
     // Pigeonhole: two hashes at most 5 bits apart agree completely in at least one of 6 blocks (11/11/11/11/10/10 bits).
     static const int shifts[6] = {0, 11, 22, 33, 44, 54};
     static const int widths[6] = {11, 11, 11, 11, 10, 10};
-    std::vector<std::vector<int>> buckets[6];
+    struct Entry {
+        quint64 hash;
+        int index;
+    };
+    std::vector<std::vector<Entry>> buckets[6]; // hash next to the index: the common "too far apart" answer never touches `items`
     for (auto &b : buckets) {
         b.resize(1u << 11);
     }
@@ -163,9 +167,13 @@ QList<DuplicateGroup> DuplicateFinder::groups(const QStringList &excludedFolders
     for (int i = 0; i < items.size(); ++i) {
         for (int b = 0; b < 6; ++b) {
             const quint32 key = quint32((items[i].hash >> shifts[b]) & ((1u << widths[b]) - 1));
-            std::vector<int> &bucket = buckets[b][key];
-            for (const int j : bucket) {
-                if (PerceptualHash::hamming(items[i].hash, items[j].hash) > kMaxBits || uf.find(i) == uf.find(j)) {
+            std::vector<Entry> &bucket = buckets[b][key];
+            for (const Entry &e : bucket) {
+                if (PerceptualHash::hamming(items[i].hash, e.hash) > kMaxBits) {
+                    continue;
+                }
+                const int j = e.index;
+                if (uf.find(i) == uf.find(j)) {
                     continue;
                 }
                 const bool aspectOk = items[i].aspect > 0 && items[j].aspect > 0 && std::abs(items[i].aspect / items[j].aspect - 1.0) <= 0.02;
@@ -173,7 +181,7 @@ QList<DuplicateGroup> DuplicateFinder::groups(const QStringList &excludedFolders
                     uf.join(i, j);
                 }
             }
-            bucket.push_back(i);
+            bucket.push_back({items[i].hash, i});
         }
     }
     QHash<int, QList<int>> byRoot;
