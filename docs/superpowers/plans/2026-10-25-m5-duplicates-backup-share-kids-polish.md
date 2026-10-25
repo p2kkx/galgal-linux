@@ -94,8 +94,8 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 **Files:** Create `src/app/ShareController.{h,cpp}`; Modify `GalleryPage.qml`, `ViewerPage.qml`, `CMakeLists.txt` (KF6::Purpose optional); Test `tests/tst_share.cpp`
 
 - [x] **Step 1: Tests** – `onlyExistingLocalFilesAreShared` (Cloud-Zeilen werden vorher temporär geladen, fehlende Dateien gemeldet), `metadataWarningIsDecidedBySettings` (Warnung, wenn Tags/Personen/Ort in der Datei stehen), `sharingNothingDoesNothing`, `fallsBackToOpenWithoutPurpose` (ohne Purpose-Bibliothek ist die Aktion ausgeblendet).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Aktion „Teilen…" in Galerie-Auswahl und Viewer mit Warnhinweis-Dialog. Commit `Share: purpose integration`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Aktion „Teilen…" in Galerie-Auswahl und Viewer mit Warnhinweis-Dialog. Commit `Share: purpose integration`. (Abweichungen: Purpose als QML-Modul `org.kde.purpose` (kein C++-Link), `PurposeView.qml` wird nur geladen, wenn das Modul existiert; Cloud-Bilder werden asynchron über `fullFile` geladen; der eigentliche Share-Dialog wurde nicht interaktiv geprüft.)
 
 ### Task 6: Standard-Bildbetrachter
 

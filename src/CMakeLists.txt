@@ -93,6 +93,7 @@ add_library(galgalapp STATIC
     app/MapController.cpp
     app/DuplicatesController.cpp
     app/BackupController.cpp
+    app/ShareController.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
@@ -127,6 +128,8 @@ ecm_target_qml_sources(galgal-linux SOURCES
     qml/MapPage.qml
     qml/DuplicatesPage.qml
     qml/BackupPage.qml
+    qml/ShareDialog.qml
+    qml/PurposeView.qml
     qml/AddToAlbumDialog.qml
     qml/LocalOnlyDialog.qml
     qml/OnlineFoldersPage.qml

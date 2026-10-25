@@ -26,6 +26,7 @@
 #include "AnalysisController.h"
 #include "DuplicatesController.h"
 #include "LogModel.h"
+#include "ShareController.h"
 #include "MapController.h"
 #include "SearchController.h"
 #include "PersonsModel.h"
@@ -202,6 +203,9 @@ int main(int argc, char *argv[])
     auto *backups = new BackupController(dataDir, [nextcloud] { return nextcloud->makeClient(); }, &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "BackupController", backups);
     QObject::connect(backups, &BackupController::cloudDataChanged, &gallery, &GalleryController::notifyChanged);
+
+    auto *share = new ShareController([nextcloud](const MediaRecord &row) { return nextcloud->cloudThumbnails()->fullFile(row); }, &app);
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "ShareController", share);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

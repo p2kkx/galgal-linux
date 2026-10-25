@@ -227,6 +227,12 @@ Kirigami.Page {
             onTriggered: { AlbumController.removeFromAlbum(page.albumId, model.selectedIds()); model.clearSelection(); model.reload(); }
         },
         Kirigami.Action {
+            text: i18n("Share…")
+            icon.name: "emblem-shared-symbolic"
+            visible: model.selectedCount > 0 && ShareController.available
+            onTriggered: shareDialog.shareIds(model.selectedIds())
+        },
+        Kirigami.Action {
             text: i18n("Set location…")
             icon.name: "mark-location"
             visible: model.selectedCount > 0
@@ -376,6 +382,10 @@ Kirigami.Page {
     CloudDeleteDialog {
         id: cloudDeleteDialog
         onChosen: scope => { NextcloudController.remove(ids, scope); model.clearSelection(); }
+    }
+
+    ShareDialog {
+        id: shareDialog
     }
 
     DeleteDialog {

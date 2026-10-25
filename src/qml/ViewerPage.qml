@@ -55,6 +55,13 @@ Kirigami.Page {
             onTriggered: viewer.source === 1 ? NextcloudController.rotate(viewer.mediaId, true) : viewer.rotate(true)
         },
         Kirigami.Action {
+            text: i18n("Share…")
+            icon.name: "emblem-shared-symbolic"
+            enabled: viewer.mediaId !== 0
+            visible: ShareController.available
+            onTriggered: shareDialog.shareIds([viewer.mediaId])
+        },
+        Kirigami.Action {
             text: i18n("Add to album")
             icon.name: "bookmark-new"
             enabled: viewer.mediaId !== 0
@@ -196,5 +203,9 @@ Kirigami.Page {
             Layout.fillHeight: true
             info: page.info
         }
+    }
+
+    ShareDialog {
+        id: shareDialog
     }
 }
