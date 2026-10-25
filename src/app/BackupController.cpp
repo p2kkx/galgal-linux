@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "BackupController.h"
 
 #include <KLocalizedString>
@@ -110,6 +111,9 @@ QString BackupController::updatePair(qint64 id, const QString &localPath, const 
 
 void BackupController::removePair(qint64 id)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     BackupRepository().removePair(id);
     Q_EMIT pairsChanged();
 }
@@ -132,6 +136,9 @@ void BackupController::setConditions(bool onlyOnAc, bool onlyUnmetered)
 
 void BackupController::runNow()
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (m_running) {
         return;
     }

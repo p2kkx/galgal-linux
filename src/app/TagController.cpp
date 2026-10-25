@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "TagController.h"
 
 #include "SearchIndex.h"
@@ -59,6 +60,9 @@ void TagController::queueFiles(const QList<qint64> &ids) const
 
 void TagController::addTags(const QList<qint64> &ids, const QString &input)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const QStringList names = TagRepository::splitInput(input);
     if (names.isEmpty() || ids.isEmpty()) {
         return;
@@ -76,6 +80,9 @@ void TagController::addTags(const QList<qint64> &ids, const QString &input)
 
 void TagController::removeTag(const QList<qint64> &ids, const QString &name)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     QSqlDatabase db = Database::connection();
     db.transaction();
     m_tags.remove(ids, name, TagSource::Manual);
@@ -88,6 +95,9 @@ void TagController::removeTag(const QList<qint64> &ids, const QString &name)
 
 void TagController::renameTag(const QString &from, const QString &to)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const QList<qint64> affected = m_tags.rename(from, to);
     queueFiles(affected);
     reindex(affected);
@@ -96,6 +106,9 @@ void TagController::renameTag(const QString &from, const QString &to)
 
 void TagController::setColor(const QString &name, const QString &color)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     m_tags.setColor(name, color);
     Q_EMIT tagsChanged();
 }

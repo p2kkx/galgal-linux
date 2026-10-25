@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "AlbumController.h"
 
 #include <KLocalizedString>
@@ -86,6 +87,9 @@ void AlbumController::setUploadsFolder(const QString &folder)
 
 qint64 AlbumController::createAlbum(const QString &name)
 {
+    if (KidsMode::active()) {
+        return 0;
+    }
     const qint64 id = AlbumRepository().create(name);
     if (id > 0) {
         Q_EMIT albumsChanged();
@@ -96,6 +100,9 @@ qint64 AlbumController::createAlbum(const QString &name)
 
 void AlbumController::renameAlbum(qint64 albumId, const QString &name)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     AlbumRepository().rename(albumId, name);
     Q_EMIT albumsChanged();
     scheduleSync();
@@ -103,6 +110,9 @@ void AlbumController::renameAlbum(qint64 albumId, const QString &name)
 
 void AlbumController::addToAlbum(qint64 albumId, const QList<qint64> &mediaIds)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     MediaRepository media;
     QList<qint64> now, ask;
     for (const qint64 id : mediaIds) {
@@ -124,6 +134,9 @@ void AlbumController::addToAlbum(qint64 albumId, const QList<qint64> &mediaIds)
 
 void AlbumController::decideLocalOnly(qint64 albumId, const QList<qint64> &mediaIds, bool upload)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!upload) {
         AlbumRepository().addMedia(albumId, mediaIds);
         Q_EMIT albumsChanged();
@@ -160,6 +173,9 @@ void AlbumController::decideLocalOnly(qint64 albumId, const QList<qint64> &media
 
 void AlbumController::removeFromAlbum(qint64 albumId, const QList<qint64> &mediaIds)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     AlbumRepository().removeMedia(albumId, mediaIds);
     Q_EMIT albumsChanged();
     scheduleSync();
@@ -167,6 +183,9 @@ void AlbumController::removeFromAlbum(qint64 albumId, const QList<qint64> &media
 
 void AlbumController::deleteAlbum(qint64 albumId, bool alsoFiles)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const QList<qint64> members = AlbumRepository().deleteAlbum(albumId);
     Q_EMIT albumsChanged();
     scheduleSync();

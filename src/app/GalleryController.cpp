@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "GalleryController.h"
 
 #include <QSqlDatabase>
@@ -55,6 +56,9 @@ void GalleryController::rescan()
 
 void GalleryController::setFavorite(const QList<qint64> &ids, bool favorite)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     QSqlDatabase db = Database::connection();
     db.transaction();
     MediaRepository repo;

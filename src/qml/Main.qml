@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import QtQuick.Window
 import org.galgal.linux
 
 Kirigami.ApplicationWindow {
@@ -23,7 +24,31 @@ Kirigami.ApplicationWindow {
         pageStack.push(component);
     }
 
+    // kids mode: fullscreen, no menu, nothing to press (the controllers refuse changes as well)
+    visibility: KidsModeController.active ? Window.FullScreen : Window.Windowed
+    Shortcut {
+        sequence: "Ctrl+Alt+K"
+        onActivated: KidsModeController.requestExit()
+    }
+    Connections {
+        target: KidsModeController
+        function onExitConfirmationRequested() { kidsExitDialog.open(); }
+        function onActiveChanged() {
+            root.currentPage = "";
+            root.show("gallery", galleryPage);
+        }
+    }
+    Kirigami.PromptDialog {
+        id: kidsExitDialog
+        title: i18n("Leave kids mode?")
+        subtitle: i18n("Everything is available again after this.")
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        onAccepted: KidsModeController.confirmExit()
+    }
+
     globalDrawer: Kirigami.GlobalDrawer {
+        enabled: !KidsModeController.active
+        drawerOpen: KidsModeController.active ? false : drawerOpen
         isMenu: false
         modal: root.width < 900
         collapsible: false
@@ -117,6 +142,12 @@ Kirigami.ApplicationWindow {
                 icon.name: "folder-sync"
                 checked: root.currentPage === "backup"
                 onTriggered: root.show("backup", backupPage)
+            },
+            Kirigami.Action {
+                text: i18n("Kids mode")
+                icon.name: "face-smile"
+                visible: KidsModeController.enabled
+                onTriggered: KidsModeController.enter()
             },
             Kirigami.Action {
                 text: i18n("Settings")

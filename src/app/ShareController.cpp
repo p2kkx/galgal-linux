@@ -6,6 +6,7 @@
 #include <QUrl>
 #include <QtConcurrent>
 
+#include "KidsMode.h"
 #include "MetadataReader.h"
 #include "XmpTags.h"
 
@@ -28,6 +29,10 @@ bool ShareController::purposeAvailable()
 
 void ShareController::prepare(const QList<qint64> &ids)
 {
+    if (KidsMode::active()) { // nothing leaves in kids mode
+        Q_EMIT prepared({{QStringLiteral("urls"), QStringList()}, {QStringLiteral("mimeType"), QString()}, {QStringLiteral("missing"), int(ids.size())}, {QStringLiteral("hasMetadata"), false}});
+        return;
+    }
     if (m_watcher.isRunning()) {
         return;
     }

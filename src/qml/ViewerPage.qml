@@ -14,7 +14,7 @@ Kirigami.Page {
 
     title: viewer.name
     padding: 0
-    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.ToolBar
+    globalToolBarStyle: KidsModeController.active ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.ToolBar
 
     signal closeRequested
     signal editRequested(double mediaId)

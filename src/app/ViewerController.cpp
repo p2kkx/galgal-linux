@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "ViewerController.h"
 
 #include <KFormat>
@@ -106,6 +107,9 @@ void ViewerController::previous()
 
 void ViewerController::rotate(bool clockwise)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!m_record || isVideo()) {
         return;
     }
@@ -134,6 +138,9 @@ void ViewerController::rotate(bool clockwise)
 
 void ViewerController::toggleFavorite()
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!m_record) {
         return;
     }
@@ -147,6 +154,9 @@ void ViewerController::toggleFavorite()
 
 void ViewerController::trashCurrent()
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!m_record || !m_gallery || !m_model || m_pendingTrash.contains(m_record->id)) {
         return;
     }

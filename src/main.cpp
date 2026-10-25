@@ -26,6 +26,7 @@
 #include "AlbumModel.h"
 #include "AnalysisController.h"
 #include "DuplicatesController.h"
+#include "KidsModeController.h"
 #include "LogModel.h"
 #include "OpenFile.h"
 #include "OpenFileController.h"
@@ -224,6 +225,10 @@ int main(int argc, char *argv[])
     auto *openFiles = new OpenFileController(startupFiles, &app);
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "OpenFileController", openFiles);
     QObject::connect(&singleInstance, &SingleInstance::filesReceived, openFiles, [openFiles](const QStringList &paths) { openFiles->deliver(OpenFile::resolveArguments(paths, QDir::currentPath())); });
+
+    auto *kids = new KidsModeController(&app);
+    kids->setEnabled(Settings::kidsModeEnabled());
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "KidsModeController", kids);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

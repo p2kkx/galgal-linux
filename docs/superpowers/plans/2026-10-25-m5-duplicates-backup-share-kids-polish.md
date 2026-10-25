@@ -109,9 +109,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Create `src/app/KidsModeController.{h,cpp}`, `src/qml/KidsModeWindow.qml`; Modify `Main.qml`, `SettingsPage.qml`; Test `tests/tst_kidsmode.cpp`
 
-- [ ] **Step 1: Tests** – `kidsModeBlocksActions` (Controller verweigert Löschen/Teilen/Einstellungen/Tag-Änderungen, solange aktiv), `leavingNeedsConfirmation` (Tastenkombination allein beendet nicht), `stateSurvivesRestartOnlyIfEnabled` (nach Neustart kein ungewolltes Gefangensein: beim Start fragt die App nach), `entryOnlyVisibleWhenEnabledInSettings`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML: Vollbild ohne Seitenleiste/Aktionen, nur Bilder durchblättern, `Strg+Alt+K` → Bestätigungsdialog. Commit `Kids mode`.
+- [x] **Step 1: Tests** – `kidsModeBlocksActions` (Controller verweigert Löschen/Teilen/Einstellungen/Tag-Änderungen, solange aktiv), `leavingNeedsConfirmation` (Tastenkombination allein beendet nicht), `stateSurvivesRestartOnlyIfEnabled` (nach Neustart kein ungewolltes Gefangensein: beim Start fragt die App nach), `entryOnlyVisibleWhenEnabledInSettings`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** QML: Vollbild ohne Seitenleiste/Aktionen, nur Bilder durchblättern, `Strg+Alt+K` → Bestätigungsdialog. Commit `Kids mode`. (Abweichungen: Sperre als `KidsMode`-Schalter in den Controllern (Galerie, Viewer, Tags, Alben, Editor, Video, Teilen, Karte, Backup, Analyse) statt eigenem Fenster; Toolbar per `globalToolBarStyle: None` ausgeblendet; Vollbild per Fenster-Visibility; nur Offscreen-Smoke, Navigation im Kiosk nicht interaktiv geprüft.)
 
 ### Task 8: Easter Eggs
 

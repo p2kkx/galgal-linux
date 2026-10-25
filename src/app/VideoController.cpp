@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "VideoController.h"
 
 #include <KLocalizedString>
@@ -24,6 +25,9 @@ qint64 VideoController::clampSeek(qint64 positionMs, qint64 deltaMs, qint64 dura
 
 void VideoController::startExport(qint64 mediaId, qint64 startMs, qint64 endMs, const QRectF &cropFraction, bool replaceOriginal)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const auto row = MediaRepository().get(mediaId);
     if (!row) {
         Q_EMIT exportFinished(false, i18n("The video is no longer in the library."));

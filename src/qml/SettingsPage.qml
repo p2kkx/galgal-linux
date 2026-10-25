@@ -285,6 +285,18 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: i18n("Kids mode")
+    }
+    FormCard.FormCard {
+        FormCard.FormSwitchDelegate {
+            text: i18n("Offer kids mode in the menu")
+            description: i18n("Shows the pictures fullscreen without any actions. You leave it with Ctrl+Alt+K and a confirmation.")
+            checked: KidsModeController.enabled
+            onToggled: { Settings.kidsModeEnabled = checked; Settings.save(); KidsModeController.enabled = checked; }
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Appearance")
     }
     FormCard.FormCard {

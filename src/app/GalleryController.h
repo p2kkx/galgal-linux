@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KidsMode.h"
+
 #include <QObject>
 
 #include "LibraryScanner.h"
@@ -23,11 +25,11 @@ public:
     Q_INVOKABLE void rescan();
     TrashService *trashService() { return &m_trash; }
     WriteQueue *writeQueue() { return &m_writeQueue; }
-    Q_INVOKABLE void trash(const QList<qint64> &mediaIds) { m_trash.trash(mediaIds); }
-    Q_INVOKABLE void deleteFilesPermanently(const QList<qint64> &mediaIds) { m_trash.deleteFilesPermanently(mediaIds); }
-    Q_INVOKABLE void restoreFromTrash(const QList<qint64> &recordIds) { m_trash.restore(recordIds); }
-    Q_INVOKABLE void deleteFromTrash(const QList<qint64> &recordIds) { m_trash.deletePermanently(recordIds); }
-    Q_INVOKABLE void emptyTrash() { m_trash.emptyAll(); }
+    Q_INVOKABLE void trash(const QList<qint64> &mediaIds) { if (!KidsMode::active()) m_trash.trash(mediaIds); }
+    Q_INVOKABLE void deleteFilesPermanently(const QList<qint64> &mediaIds) { if (!KidsMode::active()) m_trash.deleteFilesPermanently(mediaIds); }
+    Q_INVOKABLE void restoreFromTrash(const QList<qint64> &recordIds) { if (!KidsMode::active()) m_trash.restore(recordIds); }
+    Q_INVOKABLE void deleteFromTrash(const QList<qint64> &recordIds) { if (!KidsMode::active()) m_trash.deletePermanently(recordIds); }
+    Q_INVOKABLE void emptyTrash() { if (!KidsMode::active()) m_trash.emptyAll(); }
     Q_INVOKABLE void reconcileTrash() { m_trash.reconcile(); }
     Q_INVOKABLE void notifyChanged() { Q_EMIT libraryChanged(); }
     Q_INVOKABLE void setFavorite(const QList<qint64> &ids, bool favorite);

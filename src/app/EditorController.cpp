@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "EditorController.h"
 
 #include <KLocalizedString>
@@ -229,6 +230,9 @@ void EditorController::redo()
 
 void EditorController::save(bool replaceOriginal)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!m_editor) {
         Q_EMIT failed(i18n("There is no photo to save."));
         return;

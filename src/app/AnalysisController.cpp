@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "AnalysisController.h"
 
 #include <QCoreApplication>
@@ -85,6 +86,9 @@ void AnalysisController::setProgress(int done, int total)
 
 void AnalysisController::start()
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (m_running) {
         return;
     }
@@ -185,6 +189,9 @@ bool AnalysisController::renamePerson(qint64 personId, const QString &name)
 
 void AnalysisController::mergePersons(qint64 from, qint64 into)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     const QList<qint64> media = FaceRepository().mediaOfPerson(from);
     FaceRepository().merge(from, into);
     SearchIndex index;
@@ -196,6 +203,9 @@ void AnalysisController::mergePersons(qint64 from, qint64 into)
 
 void AnalysisController::writeMetadataNow(bool tags, bool faces)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (m_writeWatcher.isRunning()) {
         return;
     }

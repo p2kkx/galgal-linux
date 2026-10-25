@@ -172,6 +172,8 @@ Kirigami.Page {
         Settings.save();
     }
 
+    // kids mode: no toolbar at all (the actions are refused by the controllers as well)
+    globalToolBarStyle: KidsModeController.active ? Kirigami.ApplicationHeaderStyle.None : Kirigami.ApplicationHeaderStyle.Auto
     actions: [
         Kirigami.Action {
             text: page.favoritesOnly ? i18n("Remove from favorites") : i18n("Favorite")

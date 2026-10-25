@@ -1,3 +1,4 @@
+#include "KidsMode.h"
 #include "MapController.h"
 
 #include <QtConcurrent>
@@ -43,6 +44,9 @@ int MapController::pictureCount() const
 
 void MapController::setLocation(const QList<qint64> &mediaIds, double lat, double lon)
 {
+    if (KidsMode::active()) {
+        return;
+    }
     if (!std::isfinite(lat) || !std::isfinite(lon) || std::fabs(lat) > 90 || std::fabs(lon) > 180) {
         return;
     }
