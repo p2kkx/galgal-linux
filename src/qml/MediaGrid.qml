@@ -14,6 +14,15 @@ ListView {
     property alias rowsModel: rows
 
     signal openRequested(int gridRow)
+    signal dayFilmRequested(double mediaId)
+    signal konami()
+
+    Keys.onPressed: event => {
+        if (EasterEggController.feedKey(event.key)) {
+            konami();
+        }
+        event.accepted = false;
+    }
 
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -101,7 +110,11 @@ ListView {
                 }
                 TapHandler {
                     onTapped: list.gridModel.toggleSection(row.sectionIndex)
-                    // double click is reserved for the day film (milestone 5)
+                }
+                TapHandler {
+                    // double click on a date header: the day as a film
+                    enabled: EasterEggController.enabled
+                    onDoubleTapped: list.dayFilmRequested(list.gridModel.mediaIdAt(row.firstRow))
                 }
             }
         }

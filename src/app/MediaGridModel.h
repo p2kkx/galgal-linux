@@ -93,6 +93,7 @@ public:
     bool isSectionCollapsed(int s) const { return m_collapsed.contains(m_sections.value(s).label); }
     Q_INVOKABLE int rowForMedia(qint64 id) const;
     Q_INVOKABLE qint64 mediaIdAt(int row) const;
+    Q_INVOKABLE QList<qint64> allMediaIds() const; // every picture of the current view, in grid order
     // Next/previous medium row skipping headers; -1 at the ends.
     Q_INVOKABLE int nextMediaRow(int row, int step) const;
 

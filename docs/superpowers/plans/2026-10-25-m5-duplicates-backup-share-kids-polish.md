@@ -117,9 +117,9 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Create `src/qml/LuckyWheel.qml`, `DayFilm.qml`, `ShakePile.qml`, `src/app/EasterEggController.*`; Modify `GalleryPage.qml`, `MediaGrid.qml`; Test `tests/tst_eastereggs.cpp`
 
-- [ ] **Step 1: Tests** – `luckyWheelPicksSevenDistinctFromTheCurrentView` (weniger als 7 Bilder → alle), `wheelResultOpensEndlessShuffleWithoutRepeatsUntilAllSeen`, `dayFilmUsesOnlyThatDay` (sortiert nach Aufnahmezeit, nur Fotos), `konamiSequenceDetectorAcceptsExactSequenceOnly` (Fehlversuch setzt zurück), `eggsCanBeSwitchedOff`.
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** QML-Umsetzung der drei Effekte (Rad, Flip-Book mit Sepia/Korn/Perforation, Polaroid-Haufen), Offscreen-Smoke. Commit `Easter eggs`.
+- [x] **Step 1: Tests** – `luckyWheelPicksSevenDistinctFromTheCurrentView` (weniger als 7 Bilder → alle), `wheelResultOpensEndlessShuffleWithoutRepeatsUntilAllSeen`, `dayFilmUsesOnlyThatDay` (sortiert nach Aufnahmezeit, nur Fotos), `konamiSequenceDetectorAcceptsExactSequenceOnly` (Fehlversuch setzt zurück), `eggsCanBeSwitchedOff`.
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** QML-Umsetzung der drei Effekte (Rad, Flip-Book mit Sepia/Korn/Perforation, Polaroid-Haufen), Offscreen-Smoke. Commit `Easter eggs`. (Abweichungen: Logik in `ShuffleQueue`, `KonamiDetector`, `EasterEggController`; die Effekte (Rad, Flip-Book, Polaroid-Haufen) nur per Offscreen-Smoke geprüft — ein Screenshot-Versuch scheiterte (Bildschirm vermutlich gesperrt); der Glücksrad-Gewinner öffnet eine eigene Zufalls-Diashow (`ShuffleViewer`) statt des normalen Viewers.)
 
 ### Task 9: Skalierung 100 000
 

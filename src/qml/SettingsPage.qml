@@ -285,6 +285,18 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: i18n("Surprises")
+    }
+    FormCard.FormCard {
+        FormCard.FormSwitchDelegate {
+            text: i18n("Little surprises")
+            description: i18n("Lucky wheel (triple click on the title), day film (double click on a date), shake pile (↑ ↑ ↓ ↓ ← → ← → B A).")
+            checked: EasterEggController.enabled
+            onToggled: { Settings.easterEggs = checked; Settings.save(); EasterEggController.enabled = checked; }
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Kids mode")
     }
     FormCard.FormCard {

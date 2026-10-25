@@ -33,6 +33,7 @@
     <entry name="backupBackground" type="Bool"><default>false</default></entry>
     <entry name="backupIntervalMinutes" type="Int"><default>1440</default><min>60</min><max>10080</max></entry>
     <entry name="kidsModeEnabled" type="Bool"><default>false</default></entry>
+    <entry name="easterEggs" type="Bool"><default>true</default></entry>
     <entry name="mlFaces" type="Bool"><default>true</default></entry>
     <entry name="mlTags" type="Bool"><default>true</default></entry>
     <entry name="mlOcr" type="Bool"><default>false</default></entry>

@@ -501,3 +501,13 @@ void MediaGridModel::selectIds(const QList<qint64> &ids, bool additive)
     }
     emitSelectionRoleChanged();
 }
+
+QList<qint64> MediaGridModel::allMediaIds() const
+{
+    QList<qint64> ids;
+    ids.reserve(m_records.size());
+    for (const MediaRecord &r : m_records) {
+        ids << r.id;
+    }
+    return ids;
+}

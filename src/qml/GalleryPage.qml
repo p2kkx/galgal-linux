@@ -405,6 +405,8 @@ Kirigami.Page {
             Layout.fillHeight: true
             gridModel: model
             onOpenRequested: gridRow => page.openMedia(model, gridRow)
+            onDayFilmRequested: mediaId => dayFilm.play(EasterEggController.dayFilm(mediaId))
+            onKonami: shakePile.drop(model.allMediaIds())
         }
 
         TimeJumpScrollbar {
@@ -474,5 +476,39 @@ Kirigami.Page {
         function onLocationWritten(written, databaseOnly, failed) {
             applicationWindow().showPassiveNotification(i18n("Location saved: %1 files written, %2 only in the database, %3 failed", written, databaseOnly, failed));
         }
+    }
+
+    // Easter eggs (see EasterEggController): triple click on the title, double click on a date header, Konami code
+    titleDelegate: Item {
+        implicitWidth: titleLabel.implicitWidth
+        implicitHeight: titleLabel.implicitHeight
+        QQC2.Label {
+            id: titleLabel
+            anchors.verticalCenter: parent.verticalCenter
+            text: page.title
+            font.bold: true
+        }
+        TapHandler {
+            enabled: EasterEggController.enabled && !KidsModeController.active
+            onTapped: if (tapCount === 3) luckyWheel.open(model.allMediaIds())
+        }
+    }
+    LuckyWheel {
+        id: luckyWheel
+        z: 100
+        onPicked: mediaId => shuffleViewer.begin(model.allMediaIds(), mediaId)
+    }
+    ShuffleViewer {
+        id: shuffleViewer
+        z: 101
+        onShowInGrid: mediaId => page.showMedia(mediaId)
+    }
+    DayFilm {
+        id: dayFilm
+        z: 100
+    }
+    ShakePile {
+        id: shakePile
+        z: 100
     }
 }

@@ -27,6 +27,7 @@
 #include "AnalysisController.h"
 #include "DuplicatesController.h"
 #include "KidsModeController.h"
+#include "EasterEggController.h"
 #include "LogModel.h"
 #include "OpenFile.h"
 #include "OpenFileController.h"
@@ -229,6 +230,10 @@ int main(int argc, char *argv[])
     auto *kids = new KidsModeController(&app);
     kids->setEnabled(Settings::kidsModeEnabled());
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "KidsModeController", kids);
+
+    auto *eggs = new EasterEggController(&app);
+    eggs->setEnabled(Settings::easterEggs());
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "EasterEggController", eggs);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
