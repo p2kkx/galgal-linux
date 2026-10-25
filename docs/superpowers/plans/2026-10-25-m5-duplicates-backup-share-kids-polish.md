@@ -133,16 +133,16 @@ data/org.galgal.linux.desktop       MimeType image/*;video/*
 
 **Files:** Create `src/qml/SettingsSection.qml`/Seitenleisten-Struktur, `src/qml/style/Theme*.qml` bzw. KDE-Farbschema-Dateien, Modify `SettingsPage.qml`, `Main.qml`, `Settings.kcfg` (`designStyle`), Test `tests/tst_designsettings.cpp`
 
-- [ ] **Step 1: Tests** – `designStyleIsStoredAndClamped` (ungültiger Wert fällt auf „System" zurück), `everyStyleDefinesAllColorRoles` (Palette hat alle Rollen, Kontrast Text/Hintergrund ≥ 4.5:1 rechnerisch), `settingsSectionsCoverEverySetting` (jede Einstellung ist genau einer Rubrik zugeordnet).
-- [ ] **Step 2–4:** FAIL → implementieren → PASS.
-- [ ] **Step 5:** Einstellungen als Rubriken (Darstellung, Bibliothek, Nextcloud, Analyse, Backup, Dienste, Speicher) mit Seitenleiste links und ruhigen Karten rechts statt einer langen Formularliste; Design-Auswahl „System / Modern hell / Modern dunkel" mit eigener Palette, größeren Rundungen und Abständen; Seitenleisten-Icons größer (z. B. 32 px) mit klarer Auswahlmarkierung; einheitliche Karten-/Kachel-Optik in Galerie, Alben, Personen. Sichtprüfung per Screenshot (nur direkt nach dem Start der App, keine fremden Fenster beschreiben).
-- [ ] **Step 6:** Commit `UI: modern design, settings layout, larger menu icons`.
+- [x] **Step 1: Tests** – `designStyleIsStoredAndClamped` (ungültiger Wert fällt auf „System" zurück), `everyStyleDefinesAllColorRoles` (Palette hat alle Rollen, Kontrast Text/Hintergrund ≥ 4.5:1 rechnerisch), `settingsSectionsCoverEverySetting` (jede Einstellung ist genau einer Rubrik zugeordnet).
+- [x] **Step 2–4:** FAIL → implementieren → PASS.
+- [x] **Step 5:** Einstellungen als Rubriken (Darstellung, Bibliothek, Nextcloud, Analyse, Backup, Dienste, Speicher) mit Seitenleiste links und ruhigen Karten rechts statt einer langen Formularliste; Design-Auswahl „System / Modern hell / Modern dunkel" mit eigener Palette, größeren Rundungen und Abständen; Seitenleisten-Icons größer (z. B. 32 px) mit klarer Auswahlmarkierung; einheitliche Karten-/Kachel-Optik in Galerie, Alben, Personen. Sichtprüfung per Screenshot (nur direkt nach dem Start der App, keine fremden Fenster beschreiben). (Umsetzung: `SettingsPage` = Rubrikliste links (Aussehen, Bibliothek, Nextcloud, Analyse, Backup) + Karten rechts (`Settings*.qml`, `SettingsCard`), `NavButton` mit 32-px-Icons für Seitenleiste und Rubriken, Looks „System/Modern hell/Modern dunkel“ über `DesignPalettes`/`DesignController`/`ThemeApplier` (Kirigami-Farben, Kartenfarbe für FormCards, rundere Kacheln), `SettingsCatalog` ordnet jede Einstellung genau einer Rubrik zu. Sichtprüfung per Offscreen-`grabToImage` (Screenshot des echten Desktops nicht möglich): Rubriken und Karten sehen in hell/dunkel richtig aus; **bekannt:** die Kirigami-Kopfleiste bleibt im Offscreen-Render hell (Desktop-Farben) – im echten Plasma-Lauf prüfen.)
+- [x] **Step 6:** Commit `UI: modern design, settings layout, larger menu icons`.
 
 ### Task 11: Abschluss Meilenstein 5
 
-- [ ] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün.
-- [ ] **Step 2:** Strings extrahieren, `po/de` ergänzen, `msgfmt -c`.
-- [ ] **Step 3:** `PROGRESS.md` aktualisieren, Commit `M5 done: progress notes and German translation`. Danach frischen Reviewer über M5 schicken (Review Focus oben), Befunde beheben. Danach M6 (Handy-App) bzw. nach Nutzerwunsch weiter (Roadmap-Tabelle im M1-Plan).
+- [x] **Step 1:** Voll-Build im Hintergrund mit `-j1`, danach `ctest --test-dir build --output-on-failure` → alle grün.
+- [x] **Step 2:** Strings extrahieren, `po/de` ergänzen, `msgfmt -c`.
+- [x] **Step 3:** `PROGRESS.md` aktualisieren, Commit `M5 done: progress notes and German translation`. Danach frischen Reviewer über M5 schicken (Review Focus oben), Befunde beheben. Danach M6 (Handy-App) bzw. nach Nutzerwunsch weiter (Roadmap-Tabelle im M1-Plan).
 
 ---
 

@@ -25,6 +25,8 @@
 #include "BackupController.h"
 #include "AlbumModel.h"
 #include "AnalysisController.h"
+#include "DesignController.h"
+#include "DesignPalettes.h"
 #include "DuplicatesController.h"
 #include "KidsModeController.h"
 #include "EasterEggController.h"
@@ -88,10 +90,13 @@ int main(int argc, char *argv[])
 
     const auto applyTheme = [] {
         static constexpr Qt::ColorScheme schemes[] = {Qt::ColorScheme::Unknown, Qt::ColorScheme::Light, Qt::ColorScheme::Dark};
-        QGuiApplication::styleHints()->setColorScheme(schemes[qBound(0, Settings::themeMode(), 2)]);
+        // a modern look decides light or dark itself; with the System look the chosen colour scheme counts
+        const int style = DesignPalettes::clampStyle(Settings::designStyle());
+        QGuiApplication::styleHints()->setColorScheme(style == 1 ? Qt::ColorScheme::Light : style == 2 ? Qt::ColorScheme::Dark : schemes[qBound(0, Settings::themeMode(), 2)]);
     };
     applyTheme();
     QObject::connect(Settings::self(), &Settings::themeModeChanged, &app, applyTheme);
+    QObject::connect(Settings::self(), &Settings::designStyleChanged, &app, applyTheme);
 
     // "Open with galgal": files from the command line; a window that is open already takes them over
     const QStringList startupFiles = OpenFile::resolveArguments(app.arguments().mid(1), QDir::currentPath());
@@ -234,6 +239,10 @@ int main(int argc, char *argv[])
     auto *eggs = new EasterEggController(&app);
     eggs->setEnabled(Settings::easterEggs());
     qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "EasterEggController", eggs);
+
+    auto *design = new DesignController(&app);
+    design->setStyle(Settings::designStyle());
+    qmlRegisterSingletonInstance("org.galgal.linux", 1, 0, "DesignController", design);
 
     engine.addImageProvider(QStringLiteral("trash"), new TrashImageProvider(gallery.trashService()));
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));

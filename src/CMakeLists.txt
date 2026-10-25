@@ -55,6 +55,8 @@ add_library(galgalcore STATIC
     core/OpenFile.cpp
     core/SingleInstance.cpp
     core/ShuffleQueue.cpp
+    core/DesignPalettes.cpp
+    core/SettingsCatalog.cpp
     core/PowerState.cpp
     core/ServiceUnits.cpp
     core/ModelLocator.cpp
@@ -100,6 +102,7 @@ add_library(galgalapp STATIC
     app/OpenFileController.cpp
     app/KidsModeController.cpp
     app/EasterEggController.cpp
+    app/DesignController.cpp
 )
 target_include_directories(galgalapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_link_libraries(galgalapp PUBLIC galgalcore Qt6::Core Qt6::Gui KF6::CoreAddons KF6::I18n)
@@ -115,6 +118,14 @@ ecm_add_qml_module(galgal-linux URI "org.galgal.linux" VERSION 1.0 GENERATE_PLUG
 ecm_target_qml_sources(galgal-linux SOURCES
     qml/Main.qml
     qml/SettingsPage.qml
+    qml/SettingsAppearance.qml
+    qml/SettingsLibrary.qml
+    qml/SettingsNextcloud.qml
+    qml/SettingsAnalysis.qml
+    qml/SettingsBackup.qml
+    qml/NavButton.qml
+    qml/SettingsCard.qml
+    qml/ThemeApplier.qml
     qml/GalleryPage.qml
     qml/FavoritesPage.qml
     qml/MediaGrid.qml

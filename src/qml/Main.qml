@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import QtQuick.Window
 import org.galgal.linux
@@ -46,114 +47,90 @@ Kirigami.ApplicationWindow {
         onAccepted: KidsModeController.confirmExit()
     }
 
+    // The side bar: big icons, rounded selection. `key` is the page name used by root.show(); `run` opens it.
+    readonly property var navItems: [
+        {key: "gallery", text: i18n("Gallery"), icon: "view-list-icons"},
+        {key: "camera", text: i18n("Camera folder"), icon: "camera-photo"},
+        {key: "favorites", text: i18n("Favorites"), icon: "bookmark-new"},
+        {key: "videos", text: i18n("Videos"), icon: "video-x-generic"},
+        {key: "albums", text: i18n("Albums"), icon: "view-media-album-cover"},
+        {key: "map", text: i18n("Map"), icon: "map-globe"},
+        {key: "search", text: i18n("Search"), icon: "edit-find"},
+        {key: "people", text: i18n("People"), icon: "im-user"},
+        {key: "online", text: i18n("Online folders"), icon: "folder-cloud"},
+        {key: "folders", text: i18n("Folders"), icon: "folder"},
+        {key: "foldertree", text: i18n("Folder tree"), icon: "view-list-tree"},
+        {key: "tags", text: i18n("Tags"), icon: "tag"},
+        {key: "trash", text: i18n("Trash"), icon: "user-trash"}
+    ]
+    readonly property var navItemsBottom: [
+        {key: "duplicates", text: i18n("Find duplicates"), icon: "edit-copy"},
+        {key: "backup", text: i18n("Backup"), icon: "folder-sync"},
+        {key: "kids", text: i18n("Kids mode"), icon: "face-smile", visible: KidsModeController.enabled},
+        {key: "settings", text: i18n("Settings"), icon: "configure"}
+    ]
+    function navigate(key: string): void {
+        switch (key) {
+        case "gallery": show("gallery", galleryPage); break;
+        case "camera": show("camera", Settings.cameraFolder !== "" ? cameraPage : cameraMissingPage); break;
+        case "favorites": show("favorites", favoritesPage); break;
+        case "videos": show("videos", videosPage); break;
+        case "albums": show("albums", albumsPage); break;
+        case "map": show("map", mapPage); break;
+        case "search": show("search", searchPage); break;
+        case "people": show("people", personsPage); break;
+        case "online": show("online", onlineFoldersPage); break;
+        case "folders": show("folders", foldersPage); break;
+        case "foldertree": show("foldertree", folderTreePage); break;
+        case "tags": show("tags", tagsPage); break;
+        case "trash": show("trash", trashPage); break;
+        case "duplicates": show("duplicates", duplicatesPage); break;
+        case "backup": show("backup", backupPage); break;
+        case "kids": KidsModeController.enter(); break;
+        case "settings": show("settings", settingsPage); break;
+        }
+    }
+
+    // the chosen look reaches the pages, the side bar and the dialogs through the Kirigami theme
+    ThemeApplier { target: root.contentItem }
+    ThemeApplier { target: root.pageStack }
+    ThemeApplier { target: sideBar }
+
     globalDrawer: Kirigami.GlobalDrawer {
         enabled: !KidsModeController.active
         drawerOpen: KidsModeController.active ? false : drawerOpen
         isMenu: false
         modal: root.width < 900
         collapsible: false
-        actions: [
-            Kirigami.Action {
-                text: i18n("Gallery")
-                icon.name: "view-list-icons"
-                checked: root.currentPage === "gallery"
-                onTriggered: root.show("gallery", galleryPage)
-            },
-            Kirigami.Action {
-                text: i18n("Camera folder")
-                icon.name: "camera-photo"
-                checked: root.currentPage === "camera"
-                onTriggered: root.show("camera", Settings.cameraFolder !== "" ? cameraPage : cameraMissingPage)
-            },
-            Kirigami.Action {
-                text: i18n("Favorites")
-                icon.name: "bookmark-new"
-                checked: root.currentPage === "favorites"
-                onTriggered: root.show("favorites", favoritesPage)
-            },
-            Kirigami.Action {
-                text: i18n("Videos")
-                icon.name: "video-x-generic"
-                checked: root.currentPage === "videos"
-                onTriggered: root.show("videos", videosPage)
-            },
-            Kirigami.Action {
-                text: i18n("Albums")
-                icon.name: "view-media-album-cover"
-                checked: root.currentPage === "albums"
-                onTriggered: root.show("albums", albumsPage)
-            },
-            Kirigami.Action {
-                text: i18n("Map")
-                icon.name: "map-globe"
-                checked: root.currentPage === "map"
-                onTriggered: root.show("map", mapPage)
-            },
-            Kirigami.Action {
-                text: i18n("Search")
-                icon.name: "edit-find"
-                checked: root.currentPage === "search"
-                onTriggered: root.show("search", searchPage)
-            },
-            Kirigami.Action {
-                text: i18n("People")
-                icon.name: "im-user"
-                checked: root.currentPage === "people"
-                onTriggered: root.show("people", personsPage)
-            },
-            Kirigami.Action {
-                text: i18n("Online folders")
-                icon.name: "folder-cloud"
-                checked: root.currentPage === "online"
-                onTriggered: root.show("online", onlineFoldersPage)
-            },
-            Kirigami.Action {
-                text: i18n("Folders")
-                icon.name: "folder"
-                checked: root.currentPage === "folders"
-                onTriggered: root.show("folders", foldersPage)
-            },
-            Kirigami.Action {
-                text: i18n("Folder tree")
-                icon.name: "view-list-tree"
-                checked: root.currentPage === "foldertree"
-                onTriggered: root.show("foldertree", folderTreePage)
-            },
-            Kirigami.Action {
-                text: i18n("Tags")
-                icon.name: "tag"
-                checked: root.currentPage === "tags"
-                onTriggered: root.show("tags", tagsPage)
-            },
-            Kirigami.Action {
-                text: i18n("Trash")
-                icon.name: "user-trash"
-                checked: root.currentPage === "trash"
-                onTriggered: root.show("trash", trashPage)
-            },
-            Kirigami.Action {
-                text: i18n("Find duplicates")
-                icon.name: "edit-copy"
-                checked: root.currentPage === "duplicates"
-                onTriggered: root.show("duplicates", duplicatesPage)
-            },
-            Kirigami.Action {
-                text: i18n("Backup")
-                icon.name: "folder-sync"
-                checked: root.currentPage === "backup"
-                onTriggered: root.show("backup", backupPage)
-            },
-            Kirigami.Action {
-                text: i18n("Kids mode")
-                icon.name: "face-smile"
-                visible: KidsModeController.enabled
-                onTriggered: KidsModeController.enter()
-            },
-            Kirigami.Action {
-                text: i18n("Settings")
-                icon.name: "configure"
-                checked: root.currentPage === "settings"
-                onTriggered: root.show("settings", settingsPage)
+        width: Kirigami.Units.gridUnit * 15
+        actions: []
+        topContent: [
+            ColumnLayout {
+                id: sideBar
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                Repeater {
+                    model: root.navItems
+                    delegate: NavButton {
+                        required property var modelData
+                        text: modelData.text
+                        iconName: modelData.icon
+                        selected: root.currentPage === modelData.key
+                        onClicked: root.navigate(modelData.key)
+                    }
+                }
+                Kirigami.Separator { Layout.fillWidth: true; Layout.topMargin: Kirigami.Units.smallSpacing; Layout.bottomMargin: Kirigami.Units.smallSpacing }
+                Repeater {
+                    model: root.navItemsBottom
+                    delegate: NavButton {
+                        required property var modelData
+                        visible: modelData.visible ?? true
+                        text: modelData.text
+                        iconName: modelData.icon
+                        selected: root.currentPage === modelData.key
+                        onClicked: root.navigate(modelData.key)
+                    }
+                }
             }
         ]
     }
@@ -463,6 +440,8 @@ Kirigami.ApplicationWindow {
     }
 
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
+    // the modern looks colour the toolbar like the page (the "Header" colour set would bring back the desktop colours)
+    pageStack.globalToolBar.colorSet: DesignController.custom ? Kirigami.Theme.Window : Kirigami.Theme.Header
     Component.onCompleted: {
         pageStack.push(galleryPage);
         if (OpenFileController.startupFiles.length > 0) {

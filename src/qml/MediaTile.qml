@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.galgal.linux
 
 // One grid cell: thumbnail, video badge, favorite star and selection frame.
 Item {
@@ -51,7 +52,7 @@ Item {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: Kirigami.Units.smallSpacing
-            radius: Kirigami.Units.smallSpacing
+            radius: DesignController.custom ? DesignController.radius / 2 : Kirigami.Units.smallSpacing
             color: "#99000000"
             width: badge.implicitWidth + Kirigami.Units.largeSpacing
             height: badge.implicitHeight + Kirigami.Units.smallSpacing
