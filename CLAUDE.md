@@ -16,7 +16,7 @@ KDE-Desktop-Version der Android-App `../galgal` (C++20/Qt6/Kirigami). Kommunikat
   Befunde beheben, dann den Plan für den nächsten Meilenstein schreiben (`superpowers:writing-plans`,
   Roadmap-Tabelle am Ende des M1-Plans) und dem Nutzer zur Durchsicht geben.
 - Regelmäßige, kleine Commits auf `master`, Nachrichten auf Englisch. Git-Identität ist im Repo gesetzt
-  (`Alex <alex.lange@posteo.de>`), nicht ändern. Nicht pushen (kein Remote).
+  (`Alex <alex.lange@posteo.de>`), nicht ändern. Das Remote ist `github.com/p2kkx/galgal-linux` (Standardzweig `main`).
 - Entscheidungen, die nicht im Plan/Spec stehen und das Ergebnis für den Nutzer ändern: fragen.
   Kleine technische Entscheidungen selbst treffen und in `PROGRESS.md` unter "Entscheidungen" notieren.
 - Abweichungen vom Plan (z.B. API existiert in KF6 6.13 anders) nicht stillschweigend: kurz im Plan
